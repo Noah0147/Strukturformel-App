@@ -63,7 +63,7 @@
 
   $('sub').textContent = CARDS.length + ' Moleküle aus Alltag und Biochemie. Erst raten, dann umdrehen.';
   var ver = (window.DATA_VERSION || '').split('-');
-  $('foot').textContent = CARDS.length + ' Karten' + (ver.length === 3 ? ' · Stand ' + parseInt(ver[2], 10) + '.' + ver[1] + '.' + ver[0] : '') + ' · Version 59';
+  $('foot').textContent = CARDS.length + ' Karten' + (ver.length === 3 ? ' · Stand ' + parseInt(ver[2], 10) + '.' + ver[1] + '.' + ver[0] : '') + ' · Version 60';
 
   function buildCatOptions() {
     var html = '<option value="all">Alle Kategorien (' + CARDS.length + ')</option>';
@@ -418,6 +418,7 @@
     var db = which === 'db', pa = which === 'path', sa = which === 'stats';
     $('view-db').hidden = !db; $('view-path').hidden = !pa; $('view-stats').hidden = !sa; $('view-learn').hidden = db || pa || sa;
     $('tab-db').setAttribute('aria-selected', db); $('tab-path').setAttribute('aria-selected', pa); $('tab-stats').setAttribute('aria-selected', sa); $('tab-learn').setAttribute('aria-selected', !db && !pa && !sa);
+    $('h-toggle').hidden = pa || sa;
     $('sub').textContent = sa ? 'Dein Lernfortschritt und deine Erfolge.' : pa ? 'Stoffwechselwege verstehen und üben.' : db ? CARDS.length + ' Strukturen zum Nachschlagen.' : CARDS.length + ' Moleküle aus Alltag und Biochemie. Erst raten, dann umdrehen.';
     if (pa && window.PathUI) window.PathUI.open();
     if (sa && window.StatsUI) window.StatsUI.open();
