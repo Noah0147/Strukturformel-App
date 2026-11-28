@@ -2,14 +2,17 @@
    Der Zustand der Zeichnung ist eine reine Funktion der Zeit t (0..T), dadurch funktionieren Regler und Schrittsprünge. */
 (function () {
   'use strict';
-  var NS = 'http://www.w3.org/2000/svg', T = 40, W = 720, Y0 = 56, H = 484;
+  var NS = 'http://www.w3.org/2000/svg', T = 44, W = 720, Y0 = 20, H = 540;
   var C = { lumen: '#E6F0FB', lumenH: '#F3B7AE', stroma: '#E7F3E1', mem: '#E9D6A4', memLine: '#C9AE6A', ps: '#3F8A4E', b6f: '#8A5FB5', atp: '#E08A2C',
     e: '#1B3A8A', h: '#D0402F', ph: '#F2B600', water: '#4E9AD6', ink: '#1E2B33', mute: '#4D5B63', pq: '#B97B2E', pc: '#3D7BD6', fd: '#C75B7A', fnr: '#7A6A3A', nadp: '#8E989E', nadph: '#2E9E5B' };
   var FONT = 'system-ui, -apple-system, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif';
 
+  /* Die App hat globale CSS-Regeln für svg text/line (Schrift, Strich). Diese Eigenschaften setzen wir inline, damit sie gewinnen. */
+  var STY = { text: ['font-family', 'font-size', 'font-weight'], line: ['stroke', 'stroke-width', 'stroke-linecap', 'stroke-dasharray', 'fill'] };
   function el(tag, a, parent, txt) {
-    var n = document.createElementNS(NS, tag), k;
-    for (k in a) n.setAttribute(k, a[k]);
+    var n = document.createElementNS(NS, tag), k, st = '', L = STY[tag] || [];
+    for (k in a) { if (L.indexOf(k) >= 0) st += k + ':' + (k === 'font-size' ? a[k] + 'px' : a[k]) + ';'; else n.setAttribute(k, a[k]); }
+    if (st) n.setAttribute('style', st);
     if (txt != null) n.textContent = txt;
     if (parent) parent.appendChild(n);
     return n;
@@ -47,27 +50,61 @@
       shift = tg;
     });
   }
+  var cv = document.createElement('canvas').getContext('2d');
+  function parts(s) {
+    var out = [], re = /([\^_])(.)|([^\^_]+)/g, m;
+    while ((m = re.exec(s))) out.push(m[3] != null ? { t: m[3], k: 0 } : { t: m[2], k: m[1] === '^' ? 1 : -1 });
+    return out;
+  }
+  /* Tintenbereich (sichtbare Glyphen) eines Textes, damit er exakt mittig sitzt */
+  function ink(s, size, weight) {
+    var x = 0, L = 1e9, R = -1e9, Tp = 1e9, B = -1e9, m, ok = true;
+    parts(s).forEach(function (p) {
+      var sz = p.k ? size * 0.84 : size, sh = (p.k === 1 ? -0.3 : p.k === -1 ? 0.18 : 0) * size;
+      cv.font = weight + ' ' + sz + 'px ' + FONT; m = cv.measureText(p.t);
+      if (m.actualBoundingBoxAscent == null) { ok = false; m = { actualBoundingBoxLeft: 0, actualBoundingBoxRight: m.width, actualBoundingBoxAscent: size * 0.72, actualBoundingBoxDescent: 0, width: m.width }; }
+      L = Math.min(L, x - m.actualBoundingBoxLeft); R = Math.max(R, x + m.actualBoundingBoxRight);
+      Tp = Math.min(Tp, sh - m.actualBoundingBoxAscent); B = Math.max(B, sh + m.actualBoundingBoxDescent);
+      x += m.width;
+    });
+    return { x: -(L + R) / 2, y: -(Tp + B) / 2, w: R - L, h: B - Tp };
+  }
+  function width(s, size, weight) { cv.font = weight + ' ' + size + 'px ' + FONT; return cv.measureText(s.replace(/[\^_]/g, '')).width; }
   function text(parent, x, y, s, size, fill, weight, anchor) {
     var t = el('text', { x: x, y: y, 'font-size': size, fill: fill, 'font-weight': weight || 500, 'text-anchor': anchor || 'start', 'font-family': FONT }, parent);
     rich(t, s, size); return t;
   }
+  /* Mittig gesetzter Text (Mittelpunkt der sichtbaren Glyphen = cx, cy) */
+  function ctext(parent, cx, cy, s, size, fill, weight) {
+    var t = el('text', { 'font-size': size, fill: fill, 'font-weight': weight || 700, 'font-family': FONT }, parent);
+    t._p = { cx: cx, cy: cy, size: size, weight: weight || 700 }; setC(t, s); return t;
+  }
+  function setC(t, s) {
+    if (t._s === s) return; t._s = s;
+    var p = t._p, m = ink(s, p.size, p.weight);
+    rich(t, s, p.size); t.setAttribute('x', (p.cx + m.x).toFixed(2)); t.setAttribute('y', (p.cy + m.y).toFixed(2)); t._ink = [m.w, m.h];
+  }
   function ball(parent, r, fill, label, lsz) {
     var g = el('g', { opacity: 0 }, parent);
     el('circle', { r: r, fill: fill }, g);
-    if (label) g._t = text(g, 0, lsz * 0.34, label, lsz, '#fff', 700, 'middle');
+    if (label) g._t = ctext(g, 0, 0, label, lsz, '#fff', 700);
     g._rad = r; g._reg = 'ball'; return g;
   }
   function pill(parent, w, h, fill, label, lsz) {
     var g = el('g', { opacity: 0 }, parent);
     g._r = el('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: h / 2, fill: fill }, g);
-    g._t = text(g, 0, lsz * 0.34, label, lsz, '#fff', 700, 'middle');
+    g._t = ctext(g, 0, 0, label, lsz, '#fff', 700);
     g._reg = 'pill'; g._lsz = lsz; return g;
   }
+  function hex(c) { return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]; }
+  function mix(a, b, u) { var x = hex(a), y = hex(b); return 'rgb(' + [0, 1, 2].map(function (i) { return Math.round(x[i] + (y[i] - x[i]) * u); }).join(',') + ')'; }
+  function html(s) { return s.replace(/\^(.)/g, '<sup>$1</sup>').replace(/_(.)/g, '<sub>$1</sub>'); }
 
   var WAVE = [[0.4, 1.7, 30, 78, 92, 236], [1.2, 2.5, 30, 78, 92, 236], [14.6, 15.8, 505, 78, 452, 234], [19.0, 20.2, 505, 78, 452, 234]];
   var SLOT = [[128, 138], [168, 176], [235, 146], [360, 110], [205, 200], [400, 112]];
   var HSPAWN = [[95, 192, 5.0], [95, 192, 5.3], [232, 244, 12.6], [346, 244, 12.5], [232, 244, 13.4], [346, 244, 13.6]];
-  var HFLOW = [26.8, 27.5, 28.2, 28.9, 29.6, 30.3];
+  var HFLOW = [26.8, 27.7, 28.6, 29.5, 30.4, 31.3];
+  var STEP_DEG = 360 / 14, BETA = ['#F3D9AE', '#F0A650', '#D2691E'];
   var OFF = [0, -31];
   var PQK = [[0, 182, 302], [8.4, 182, 302], [11.4, 218, 302], [12.6, 218, 302], [14.8, 182, 302]];
   var PCK = [[0, 305, 210], [13.8, 305, 210], [15.4, 432, 210], [16.0, 432, 210], [17.2, 305, 210], [17.6, 305, 210], [19.2, 432, 210], [19.9, 432, 210], [21.4, 305, 210]];
@@ -81,11 +118,37 @@
     [11.6, 15.0, 'Cytochrom b₆f: Q-Zyklus', 'Netto gelangen pro Elektronenpaar <b>4 H⁺ ins Lumen</b>. Die Elektronen gehen auf <b>Plastocyanin</b> (PC) über.', 239, 224, 102, 102],
     [15.0, 20.4, 'Plastocyanin zu Photosystem I', 'PC bringt die Elektronen <b>einzeln</b> zu P700⁺. Ein <b>Photon</b> regt P700 an, das Elektron geht auf Ferredoxin.', 394, 224, 117, 102],
     [20.4, 26.4, 'NADPH-Bildung im Stroma', 'Ferredoxin (Fd) trägt je <b>1 e⁻</b> zur FNR. <b>NADP⁺ + 2 e⁻ + H⁺ → NADPH</b>.', 428, 326, 142, 122],
-    [26.4, 34.0, 'ATP-Synthese', 'Die H⁺ strömen durch F₀ ins Stroma und drehen den Rotor. F₁ bildet <b>ADP + Pᵢ → ATP</b> (ca. 4,7 H⁺ pro ATP).', 574, 226, 142, 202],
-    [34.0, 41, 'Bilanz pro Elektronenpaar', '<b>4 Photonen</b> → <b>½ O₂</b>, <b>1 NADPH</b>, ca. <b>1,3 ATP</b>. Im Lumen sammeln sich 6 H⁺ pro Elektronenpaar.', 0, 0, 0, 0]
+    [26.4, 35.4, 'ATP-Synthese', 'Die H⁺ strömen durch die a-Untereinheit und drehen den <b>c-Ring</b> samt γ-Welle. In F₁ wechseln die drei β-Zentren (offen → lose → fest): pro 120° entsteht <b>1 ATP</b>.', 572, 226, 146, 210],
+    [35.4, 44, 'Bilanz pro Elektronenpaar', '<b>4 Photonen</b> → <b>½ O₂</b>, <b>1 NADPH</b>, ca. <b>1,3 ATP</b>. Im Lumen sammeln sich 6 H⁺ pro Elektronenpaar.', 0, 0, 0, 0]
   ];
 
   function stepOf(t) { for (var i = STEPS.length - 1; i >= 0; i--) if (t >= STEPS[i][0]) return i; return 0; }
+
+  var LEG = [
+    ['e', 'c', C.e, '#fff', 'e^−', 'Elektron (e⁻)', 'Wandert durch die Kette. Die Energie dafür stammt aus dem Licht.'],
+    ['h', 'c', C.h, '#fff', 'H^+', 'Proton (H⁺)', 'Sammelt sich im Lumen an und treibt die ATP-Synthase an.'],
+    ['ph', 'c', C.ph, '#3A2A00', 'hν', 'Photon (Lichtteilchen)', 'Regt P680 in PS II und P700 in PS I an.'],
+    ['ps2', 'r', C.ps, '#fff', 'PS II', 'Photosystem II (P680)', 'Spaltet Wasser und gibt angeregte Elektronen an Plastochinon ab.'],
+    ['b6f', 'r', C.b6f, '#fff', 'Cyt b_6f', 'Cytochrom b₆f', 'Überträgt Elektronen von PQH₂ auf Plastocyanin und bringt H⁺ ins Lumen (Q-Zyklus).'],
+    ['ps1', 'r', C.ps, '#fff', 'PS I', 'Photosystem I (P700)', 'Gibt angeregte Elektronen an Ferredoxin ab.'],
+    ['atp', 'r', C.atp, '#fff', 'F_0F_1', 'ATP-Synthase', 'F₀ (c-Ring und a-Untereinheit) steckt in der Membran und dreht sich durch den H⁺-Fluss. F₁ ist der Kopf mit 3 β-Zentren und bildet ATP.'],
+    ['pq', 'p', C.pq, '#fff', 'PQ', 'Plastochinon (PQ)', 'Beweglicher Träger in der Membran. Nimmt 2 e⁻ und 2 H⁺ aus dem Stroma auf (PQH₂).'],
+    ['pc', 'c', C.pc, '#fff', 'PC', 'Plastocyanin (PC)', 'Kupferprotein im Lumen. Trägt je 1 e⁻ vom Cytochrom b₆f zu PS I.'],
+    ['fd', 'c', C.fd, '#fff', 'Fd', 'Ferredoxin (Fd)', 'Eisen-Schwefel-Protein im Stroma. Trägt je 1 e⁻ von PS I zur FNR.'],
+    ['fnr', 'r', C.fnr, '#fff', 'FNR', 'FNR (Ferredoxin-NADP⁺-Reduktase)', 'Überträgt 2 e⁻ und 1 H⁺ auf NADP⁺, dabei entsteht NADPH.'],
+    ['h2o', 'p', C.water, '#fff', 'H_2O', 'Wasser (H₂O)', 'Elektronenquelle für P680⁺. Liefert außerdem O₂ und H⁺.'],
+    ['o2', 'c', '#D65A4A', '#fff', '½O_2', 'Sauerstoff (O₂)', 'Entsteht bei der Wasserspaltung (ein O₂ erst nach 4 Photonen).'],
+    ['nadp', 'p', C.nadph, '#fff', 'NADPH', 'NADP⁺ / NADPH', 'Elektronenüberträger. NADP⁺ wird zu NADPH reduziert und geht in den Calvin-Zyklus.'],
+    ['atpm', 'p', '#C0561F', '#fff', 'ATP', 'ATP (aus ADP + Pᵢ)', 'Energiewährung der Zelle. Entsteht in F₁ der ATP-Synthase.']
+  ];
+  /* Namens-Blitze: [Start, Ende, Name, Farbe, Ankerx, Ankery] (Anker 'pq' | 'pc' | 'fd' folgt dem Träger) */
+  var FLASH = [
+    [0.2, 3.2, 'Photosystem II', C.ps, 95, 232], [4.0, 6.6, 'Wasserspaltungs-Komplex', C.water, 95, 196], [8.0, 10.9, 'Plastochinon (PQ)', C.pq, 'pq'],
+    [11.7, 13.7, 'Cytochrom b₆f', C.b6f, 290, 232], [14.0, 15.4, 'Plastocyanin (PC)', C.pc, 'pc'], [15.6, 17.4, 'Photosystem I', C.ps, 452, 232],
+    [17.5, 18.5, 'Plastocyanin (PC)', C.pc, 'pc'], [18.6, 19.9, 'Ferredoxin (Fd)', C.fd, 'fd'], [20.0, 21.4, 'Photosystem I', C.ps, 452, 232],
+    [21.9, 23.0, 'Ferredoxin (Fd)', C.fd, 'fd'], [23.1, 24.8, 'FNR (Ferredoxin-NADP⁺-Reduktase)', C.fnr, 520, 382],
+    [26.8, 29.0, 'ATP-Synthase', C.atp, 621, 236], [29.2, 30.8, 'c-Ring dreht sich', '#B5651D', 621, 302], [30.9, 33.4, 'F₁: katalytischer Kopf', '#B5651D', 621, 330]
+  ];
 
   function Anim(box) {
     var S = {}, svg, dyn, t = 0, play = true, speed = 0.35, lastTs = null, lastStep = -1, drag = false;
@@ -97,63 +160,89 @@
       '<div class="pa-ctl"><button type="button" class="tbtn" id="pa-prev" aria-label="Voriger Schritt">‹</button><button type="button" class="tbtn pa-play" id="pa-play">Pause</button><button type="button" class="tbtn" id="pa-next" aria-label="Nächster Schritt">›</button>' +
       '<select class="sel" id="pa-speed" aria-label="Tempo (Geschwindigkeit)"><option value="0.35" selected>1×</option><option value="0.525">1,5×</option><option value="0.7">2×</option><option value="1.05">3×</option></select></div>' +
       '<input type="range" id="pa-r" min="0" max="' + T + '" step="0.01" value="0" aria-label="Zeitleiste">' +
-      '<p class="pa-tip">Tipp: Handy quer halten, dann sind die Beschriftungen in der Zeichnung größer. Vereinfacht: PS II und PS I liegen nicht nebeneinander (PS II überwiegend in den Grana, PS I und ATP-Synthase in den Stromalamellen), und Elektronenpaare laufen gemeinsam durch die Kette.</p>' +
+      '<div class="pa-leg" id="pa-leg" role="group" aria-label="Legende">' + LEG.map(function (l, i) { return '<button type="button" class="pa-lb" data-l="' + i + '" aria-pressed="false" aria-label="' + l[5] + '"><span class="pa-sym pa-' + l[1] + '" style="background:' + l[2] + ';color:' + l[3] + '">' + html(l[4]) + '</span></button>'; }).join('') + '</div>' +
+      '<p class="pa-leg-info" id="pa-leg-info" aria-live="polite">Tippe auf ein Symbol, um den Namen zu sehen.</p>' +
+      '<p class="pa-tip">Tipp: Handy quer halten, dann sind die Beschriftungen in der Zeichnung größer. Vereinfacht: PS II und PS I liegen nicht nebeneinander (PS II überwiegend in den Grana, PS I und ATP-Synthase in den Stromalamellen), Elektronenpaare laufen gemeinsam durch die Kette, und jedes H⁺ wird in der ATP-Synthase vom c-Ring fast eine ganze Umdrehung mitgenommen.</p>' +
       '</div>';
     svg = box.querySelector('#pa-svg');
     var $ = function (id) { return box.querySelector('#' + id); };
 
+    function chipRow(parent, items, cy, size) {
+      var ws = items.map(function (it) { return width(it[0], size, 800) + 30; }), tot = ws.reduce(function (a, b) { return a + b; }, 0) + 34 * (items.length - 1), x = (W - tot) / 2;
+      items.forEach(function (it, i) {
+        el('rect', { x: x, y: cy - 17, width: ws[i], height: 34, rx: 17, fill: it[1] }, parent);
+        ctext(parent, x + ws[i] / 2, cy, it[0], size, it[2] || '#fff', 800);
+        x += ws[i];
+        if (i < items.length - 1) { ctext(parent, x + 17, cy, '+', 24, C.mute, 700); x += 34; }
+      });
+    }
+
     function build() {
       svg.setAttribute('viewBox', '0 ' + Y0 + ' ' + W + ' ' + H);
       el('rect', { y: Y0, width: W, height: H, fill: '#FBFCFB' }, svg);
-      el('rect', { x: 0, y: Y0, width: W, height: 194, fill: C.lumen }, svg);
-      S.grad = el('rect', { x: 0, y: Y0, width: W, height: 194, fill: C.lumenH, opacity: 0 }, svg);
+      el('rect', { x: 0, y: 56, width: W, height: 194, fill: C.lumen }, svg);
+      S.grad = el('rect', { x: 0, y: 56, width: W, height: 194, fill: C.lumenH, opacity: 0 }, svg);
       el('rect', { x: 0, y: 300, width: W, height: 188, fill: C.stroma }, svg);
       el('rect', { x: 0, y: 250, width: W, height: 50, fill: C.mem }, svg);
       el('line', { x1: 0, y1: 250, x2: W, y2: 250, stroke: C.memLine, 'stroke-width': 2 }, svg);
       el('line', { x1: 0, y1: 300, x2: W, y2: 300, stroke: C.memLine, 'stroke-width': 2 }, svg);
+      el('rect', { x: 0, y: 20, width: W, height: 36, fill: '#FFFFFF' }, svg);
+      el('line', { x1: 0, y1: 56, x2: W, y2: 56, stroke: '#DDE3E0' }, svg);
+      S.title = text(svg, W / 2, 44, 'Thylakoidmembran im Querschnitt', 15, C.mute, 700, 'middle');
       S.labels = [];
       function lab(x, y, s, size, fill, w, anc) { var q = text(svg, x, y, s, size, fill, w, anc); S.labels.push(q); return q; }
-      lab(W - 10, 76, 'Lumen (innen)', 15, C.mute, 700, 'end');
-      lab(330, 76, 'viele H^+ → rötlich, pH ↓', 13.5, C.mute, 600, 'middle');
+      function clab(cx, cy, s, size, fill, w) { var q = ctext(svg, cx, cy, s, size, fill, w); S.labels.push(q); return q; }
+      lab(W - 10, 80, 'Lumen (innen)', 15, C.mute, 700, 'end');
+      lab(330, 80, 'viele H^+ → rötlich, pH ↓', 13.5, C.mute, 600, 'middle');
       lab(10, 476, 'Stroma (außen)', 15, C.mute, 700);
 
       S.hl = el('rect', { rx: 16, fill: 'none', stroke: '#F2B600', 'stroke-width': 5, opacity: 0 }, svg);
-      function cplx(x, w, fill, l1, l2) {
+      function cplx(x, w, fill, l1, l2, s1, s2) {
         el('rect', { x: x, y: 230, width: w, height: 90, rx: 18, fill: fill, stroke: 'rgba(0,0,0,.2)', 'stroke-width': 1.5 }, svg);
-        var a = lab(x + w / 2, l2 ? 268 : 282, l1, 23, '#fff', 800, 'middle');
-        var b = l2 ? lab(x + w / 2, 292, l2, 17, '#fff', 700, 'middle') : null;
-        return b || a;
+        if (!l2) return clab(x + w / 2, 275, l1, 23, '#fff', 800);
+        clab(x + w / 2, 259, l1, s1, '#fff', 800);
+        return clab(x + w / 2, 288, l2, s2, '#fff', 700);
       }
-      S.p680 = cplx(40, 110, C.ps, 'PS II', 'P680');
+      S.p680 = cplx(40, 110, C.ps, 'PS II', 'P680', 25, 18);
       cplx(245, 90, C.b6f, 'Cyt b_6f');
-      S.p700 = cplx(400, 105, C.ps, 'PS I', 'P700');
-      el('rect', { x: 590, y: 236, width: 62, height: 78, rx: 12, fill: C.atp, stroke: 'rgba(0,0,0,.2)', 'stroke-width': 1.5 }, svg);
-      lab(631, 283, 'F_0', 19, '#fff', 800, 'middle');
-      el('rect', { x: 614, y: 314, width: 14, height: 14, fill: '#C97420' }, svg);
-      el('circle', { cx: 621, cy: 346, r: 32, fill: '#F0A650', stroke: 'rgba(0,0,0,.2)', 'stroke-width': 1.5 }, svg);
-      lab(621, 353, 'F_1', 19, '#fff', 800, 'middle');
-      lab(640, 397, 'ATP-', 12.5, '#7A400A', 800, 'middle');
-      lab(640, 412, 'Synthase', 12.5, '#7A400A', 800, 'middle');
-      S.rot = el('g', { opacity: 0 }, svg);
-      el('line', { x1: 0, y1: -16, x2: 0, y2: -28, stroke: '#FFFFFF', 'stroke-width': 4.5, 'stroke-linecap': 'round' }, S.rot);
-      el('rect', { x: 490, y: 380, width: 60, height: 32, rx: 8, fill: C.fnr }, svg);
-      lab(520, 402, 'FNR', 16, '#fff', 800, 'middle');
-      lab(154, 342, 'Plastochinon', 14, '#7A5E1F', 700, 'end');
-      lab(372, 156, 'Plastocyanin (Lumen)', 14, C.pc, 800, 'middle');
-      lab(428, 362, 'Ferredoxin', 14, C.fd, 800, 'end');
+      S.p700 = cplx(400, 105, C.ps, 'PS I', 'P700', 25, 18);
 
-      /* Legende */
-      el('rect', { x: 0, y: 488, width: W, height: 52, fill: '#FFFFFF' }, svg);
+      /* ATP-Synthase: F0 = c-Ring (14 Untereinheiten) + a-Untereinheit; F1 = Kopf mit 3 β-Zentren, γ-Welle, Stator b */
+      var AT = '#B5651D';
+      el('rect', { x: 658, y: 236, width: 38, height: 78, rx: 10, fill: AT, stroke: 'rgba(0,0,0,.2)', 'stroke-width': 1.5 }, svg);
+      el('rect', { x: 661, y: 238, width: 6, height: 30, rx: 3, fill: 'rgba(255,255,255,.4)' }, svg);
+      el('rect', { x: 661, y: 282, width: 6, height: 30, rx: 3, fill: 'rgba(255,255,255,.4)' }, svg);
+      clab(683, 275, 'a', 17, '#fff', 800);
+      el('polyline', { points: '677,314 677,346 656,362', fill: 'none', stroke: AT, 'stroke-width': 6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, svg);
+      el('rect', { x: 590, y: 236, width: 62, height: 78, rx: 12, fill: C.atp, stroke: 'rgba(0,0,0,.2)', 'stroke-width': 1.5 }, svg);
+      clab(621, 270, 'F_0', 19, '#fff', 800);
+      S.cs = []; for (var k = 0; k < 14; k++) S.cs.push(el('circle', { cy: 302, r: 5, fill: '#7A3E08' }, svg));
+      el('rect', { x: 617, y: 314, width: 8, height: 14, fill: '#7A3E08' }, svg);
+      el('circle', { cx: 621, cy: 366, r: 42, fill: '#F7E6CC', stroke: 'rgba(0,0,0,.2)', 'stroke-width': 1.5 }, svg);
+      S.beta = [[621, 345], [639.2, 376.5], [602.8, 376.5]].map(function (p) {
+        var c = el('circle', { cx: p[0], cy: p[1], r: 15, fill: BETA[0], stroke: 'rgba(0,0,0,.18)', 'stroke-width': 1.2 }, svg);
+        clab(p[0], p[1], 'β', 15, '#3A1E06', 800); return c;
+      });
+      S.gam = el('g', { opacity: 0 }, svg);
+      el('line', { x1: 6, y1: 0, x2: 17, y2: 0, stroke: '#FFFFFF', 'stroke-width': 4.5, 'stroke-linecap': 'round' }, S.gam);
+      clab(621, 424, 'F_1', 17, '#7A400A', 800);
+      el('rect', { x: 490, y: 380, width: 60, height: 32, rx: 8, fill: C.fnr }, svg);
+      clab(520, 396, 'FNR', 16, '#fff', 800);
+
+      /* Leiste unten: Symbole mit gleichem Abstand */
+      el('rect', { x: 0, y: 488, width: W, height: 72, fill: '#FFFFFF' }, svg);
       el('line', { x1: 0, y1: 488, x2: W, y2: 488, stroke: '#DDE3E0' }, svg);
       S.leg = [];
-      function legBall(cx, r, fill, l, lsz) {
-        var g = el('g', { transform: 'translate(' + cx + ' 514)' }, svg);
-        el('circle', { r: r, fill: fill }, g); if (l) g._t = text(g, 0, lsz * 0.34, l, lsz, '#fff', 700, 'middle');
-        g._rad = r; g._reg = 'ball'; S.leg.push(g);
-      }
-      legBall(22, 14, C.e, 'e^−', 11); text(svg, 42, 519, 'Elektron', 14.5, C.ink, 600);
-      legBall(138, 14, C.h, 'H^+', 10); text(svg, 158, 519, 'Proton', 14.5, C.ink, 600);
-      el('circle', { cx: 246, cy: 514, r: 8, fill: C.ph }, svg); text(svg, 260, 519, 'Photon', 14.5, C.ink, 600);
+      var items = [['Elektron', 14, C.e, 'e^−', 14], ['Proton', 15, C.h, 'H^+', 14], ['Photon', 9, C.ph, '', 0]], tw = items.map(function (it) { return width(it[0], 14.5, 600); }), sum = 0, x0;
+      items.forEach(function (it, i) { sum += it[1] * 2 + 10 + tw[i]; });
+      var gap = (W - 56 - sum) / (items.length - 1); x0 = 28;
+      items.forEach(function (it, i) {
+        var g = el('g', { transform: 'translate(' + (x0 + it[1]) + ' 510)' }, svg);
+        el('circle', { r: it[1], fill: it[2] }, g);
+        if (it[3]) { g._t = ctext(g, 0, 0, it[3], it[4], '#fff', 700); g._rad = it[1]; g._reg = 'ball'; S.leg.push(g); }
+        text(svg, x0 + it[1] * 2 + 10, 515, it[0], 14.5, C.ink, 600);
+        x0 += it[1] * 2 + 10 + tw[i] + gap;
+      });
 
       el('circle', { cx: 24, cy: 80, r: 9, fill: C.ph, opacity: .9 }, svg);
       el('circle', { cx: 505, cy: 80, r: 9, fill: C.ph, opacity: .9 }, svg);
@@ -161,28 +250,46 @@
       dyn = el('g', {}, svg);
       S.flash = el('circle', { r: 10, fill: 'none', stroke: C.ph, 'stroke-width': 5, opacity: 0 }, dyn);
       S.ph = WAVE.map(function () { var q = el('g', { opacity: 0 }, dyn); el('circle', { r: 14, fill: C.ph, opacity: .3 }, q); el('circle', { r: 7.5, fill: C.ph }, q); return q; });
-      S.hp = SLOT.map(function () { return ball(dyn, 14, C.h, 'H^+', 10); });
-      S.sp = [0, 1, 2, 3, 4].map(function () { return ball(dyn, 14, C.h, 'H^+', 10); });
-      S.water = pill(dyn, 54, 26, C.water, 'H_2O', 14);
-      S.o2 = ball(dyn, 25, '#D65A4A', '½O_2', 10.5);
-      S.we = [0, 1].map(function () { return ball(dyn, 14, C.e, 'e^−', 11); });
-      S.pq = pill(dyn, 52, 26, C.pq, 'PQ', 14);
-      S.pc = ball(dyn, 19, C.pc, 'PC', 12);
-      S.fd = ball(dyn, 19, C.fd, 'Fd', 12);
-      S.e = [0, 1].map(function () { return ball(dyn, 14, C.e, 'e^−', 11); });
-      S.nadp = pill(dyn, 78, 26, C.nadp, 'NADP^+', 13);
-      S.adp = pill(dyn, 84, 26, '#7F8E95', 'ADP+P_i', 13);
-      S.atpP = pill(dyn, 56, 26, '#C0561F', 'ATP', 14);
-      S.chips = [[330, '½ O_2', C.water], [430, '1 NADPH', C.nadph], [548, 'ca. 1,3 ATP', C.atp]].map(function (c) {
-        var q = el('g', { opacity: 0 }, dyn), w = c[1].replace(/[_^]/g, '').length * 9.5 + 26;
-        el('rect', { x: c[0], y: 496, width: w, height: 32, rx: 16, fill: c[2] }, q);
-        text(q, c[0] + w / 2, 518, c[1], 16, '#fff', 800, 'middle'); return q;
+      S.hp = SLOT.map(function () { return ball(dyn, 15, C.h, 'H^+', 14); });
+      S.sp = [0, 1, 2, 3, 4].map(function () { return ball(dyn, 15, C.h, 'H^+', 14); });
+      S.water = pill(dyn, 56, 28, C.water, 'H_2O', 15);
+      S.o2 = ball(dyn, 26, '#D65A4A', '½O_2', 15);
+      S.we = [0, 1].map(function () { return ball(dyn, 14, C.e, 'e^−', 14); });
+      S.pq = pill(dyn, 54, 28, C.pq, 'PQ', 16);
+      S.pc = ball(dyn, 20, C.pc, 'PC', 16);
+      S.fd = ball(dyn, 20, C.fd, 'Fd', 16);
+      S.e = [0, 1].map(function () { return ball(dyn, 14, C.e, 'e^−', 14); });
+      S.nadp = pill(dyn, 84, 28, C.nadp, 'NADP^+', 15);
+      S.adp = pill(dyn, 90, 28, '#7F8E95', 'ADP+P_i', 15);
+      S.atpP = pill(dyn, 58, 28, '#C0561F', 'ATP', 16);
+      /* Ergebnis-Chips (gleichmäßig verteilt) */
+      var cd = [['½ O_2', C.water], ['1 NADPH', C.nadph], ['ca. 1,3 ATP', C.atp]], cw = cd.map(function (c) { return width(c[0], 15, 800) + 30; }), cs = cw.reduce(function (a, b) { return a + b; }, 0), cg = (W - 56 - cs) / 2, cx = 28;
+      S.chips = cd.map(function (c, i) {
+        var q = el('g', { opacity: 0 }, dyn);
+        el('rect', { x: cx, y: 523, width: cw[i], height: 30, rx: 15, fill: c[1] }, q);
+        ctext(q, cx + cw[i] / 2, 538, c[0], 15, '#fff', 800); cx += cw[i] + cg; return q;
       });
+
+      /* Bilanz-Karte am Ende */
+      S.bil = el('g', { opacity: 0 }, svg);
+      el('rect', { x: 30, y: 92, width: 660, height: 296, rx: 22, fill: '#FFFFFF', 'fill-opacity': 0.97, stroke: '#CBD5D1', 'stroke-width': 2 }, S.bil);
+      ctext(S.bil, 360, 128, 'Bilanz pro Elektronenpaar', 23, C.ink, 800);
+      chipRow(S.bil, [['4 Photonen', C.ph, '#3A2A00'], ['1 H_2O', C.water], ['1 NADP^+', C.nadph], ['1 H^+', C.h]], 176, 17);
+      chipRow(S.bil, [['ca. 1,3 ADP', C.atp], ['ca. 1,3 P_i', C.atp]], 220, 17);
+      el('path', { d: 'M360 244 L360 274 M348 264 L360 276 L372 264', fill: 'none', stroke: C.mute, 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, S.bil);
+      chipRow(S.bil, [['½ O_2', C.water], ['1 NADPH', C.nadph], ['ca. 1,3 ATP', C.atp]], 318, 17);
+      ctext(S.bil, 360, 364, 'Pro O_2: 8 Photonen, 2 NADPH und ca. 2,7 ATP', 14.5, C.mute, 600);
+
+      /* Namens-Blitz */
+      S.tag = el('g', { opacity: 0 }, svg);
+      S.tagLine = el('line', { stroke: '#999', 'stroke-width': 2.5, 'stroke-dasharray': '5 4', 'stroke-linecap': 'round' }, S.tag);
+      S.tagRect = el('rect', { y: 23, height: 30, rx: 15 }, S.tag);
+      S.tagText = ctext(S.tag, 0, 38, 'x', 17, '#fff', 800);
     }
 
     function riding(tt, kf, off) { var p = track(tt, kf); return [p[0] + off[0], p[1] + off[1], 1]; }
     function setLabel(g, s, w) {
-      if (g._cur === s) return; g._cur = s; rich(g._t, s, g._lsz || 13);
+      if (g._cur === s) return; g._cur = s; setC(g._t, s);
       if (w) { g._r.setAttribute('width', w); g._r.setAttribute('x', -w / 2); }
     }
 
@@ -200,7 +307,9 @@
         if (h[6]) { S.hl.setAttribute('x', h[4]); S.hl.setAttribute('y', h[5]); S.hl.setAttribute('width', h[6]); S.hl.setAttribute('height', h[7]); }
       }
       S.hl.setAttribute('opacity', STEPS[s][6] ? (0.55 + 0.45 * Math.sin(tt * 4)).toFixed(2) : 0);
-      dyn.setAttribute('opacity', (1 - seg(tt, 39.3, 40)).toFixed(2));
+      var bo = seg(tt, 36.2, 36.8) * (1 - seg(tt, T - 0.9, T - 0.3));
+      S.bil.setAttribute('opacity', bo.toFixed(2));
+      dyn.setAttribute('opacity', ((1 - 0.88 * bo) * (1 - seg(tt, T - 0.7, T))).toFixed(2));
 
       WAVE.forEach(function (w, j) {
         var u = seg(tt, w[0], w[1]), x = w[2] + (w[4] - w[2]) * u + 5 * Math.sin(tt * 15 + j), y = w[3] + (w[5] - w[3]) * u;
@@ -208,20 +317,20 @@
         if (tt >= w[1] && tt < w[1] + 0.8) fl = [w[4], w[5], (tt - w[1]) / 0.8];
       });
       if (fl) { S.flash.setAttribute('cx', fl[0]); S.flash.setAttribute('cy', fl[1]); S.flash.setAttribute('r', 12 + 34 * fl[2]); S.flash.setAttribute('opacity', (0.85 * (1 - fl[2])).toFixed(2)); } else S.flash.setAttribute('opacity', 0);
-      rich(S.p680, (tt >= 1.7 && tt < 1.95) || (tt >= 2.5 && tt < 2.75) ? 'P680*' : (tt >= 1.95 && tt < 6.9 ? 'P680^+' : 'P680'), 17);
-      rich(S.p700, (tt >= 15.8 && tt < 16.3) || (tt >= 20.2 && tt < 20.7) ? 'P700*' : 'P700', 17);
+      setC(S.p680, (tt >= 1.7 && tt < 1.95) || (tt >= 2.5 && tt < 2.75) ? 'P680*' : (tt >= 1.95 && tt < 6.9 ? 'P680^+' : 'P680'));
+      setC(S.p700, (tt >= 15.8 && tt < 16.3) || (tt >= 20.2 && tt < 20.7) ? 'P700*' : 'P700');
 
       /* Wasserspaltung: H2O wackelt kurz, zerplatzt, die Produkte poppen in verschiedene Richtungen heraus */
       var wob = tt >= 4.7 && tt < 5.0 ? 2.5 * Math.sin(tt * 60) : 0;
       put(S.water, track(tt, [[3.4, 60, 108, 0], [3.7, 60, 108, 1], [4.7, 95, 192, 1], [5.0, 95, 192, 1], [5.06, 95, 192, 0]]).map(function (v, k) { return k === 0 ? v + wob : v; }));
       put(S.o2, track(tt, [[5.0, 95, 192, 0], [5.05, 95, 192, 1], [5.3, 72, 170, 1], [5.8, 42, 150, 1], [6.6, 42, 150, 1], [7.4, 26, 104, 0]]), pop(tt, 5.0));
-      put(S.we[0], track(tt, [[5.0, 95, 192, 0], [5.05, 95, 192, 1], [5.35, 88, 220, 1], [5.9, 74, 238, 1], [6.2, 74, 238, 1], [6.35, 74, 238, 0]]), pop(tt, 5.0));
-      put(S.we[1], track(tt, [[5.3, 95, 192, 0], [5.35, 95, 192, 1], [5.65, 106, 220, 1], [6.2, 118, 238, 1], [6.8, 118, 238, 1], [6.95, 118, 238, 0]]), pop(tt, 5.3));
+      put(S.we[0], track(tt, [[5.0, 95, 192, 0], [5.05, 95, 192, 1], [5.35, 80, 214, 1], [5.9, 62, 236, 1], [6.2, 62, 236, 1], [6.35, 62, 236, 0]]), pop(tt, 5.0));
+      put(S.we[1], track(tt, [[5.3, 95, 192, 0], [5.35, 95, 192, 1], [5.65, 110, 214, 1], [6.2, 128, 236, 1], [6.8, 128, 236, 1], [6.95, 128, 236, 0]]), pop(tt, 5.3));
 
       /* Träger */
       var PQ = track(tt, PQK), red = tt >= 8.2 && tt < 12.5;
       put(S.pq, [PQ[0], PQ[1], 1]);
-      setLabel(S.pq, red ? 'PQH_2' : 'PQ', red ? 64 : 52);
+      setLabel(S.pq, red ? 'PQH_2' : 'PQ', red ? 70 : 54);
       var PC = track(tt, PCK), FD = track(tt, FDK);
       put(S.pc, [PC[0], PC[1], 1]); put(S.fd, [FD[0], FD[1], 1]);
 
@@ -256,9 +365,11 @@
       put(S.sp[3], K([[11.6, 266, 400, 0], [11.8, 266, 395, 1], [12.6, 274, 336, 1], [12.8, 276, 330, 0]]));
       put(S.sp[4], K([[11.9, 316, 400, 0], [12.1, 316, 395, 1], [12.9, 308, 336, 1], [13.1, 306, 330, 0]]));
 
-      /* Protonen im Lumen; später durch F0 */
+      /* Protonen im Lumen; später durch die a-Untereinheit auf den c-Ring */
+      var phi = 0;
       SLOT.forEach(function (s0, j) {
         var sp = HSPAWN[j], t0 = sp[2], bx = s0[0] + 3 * Math.sin(tt * 1.9 + j * 2), by = s0[1] + 3 * Math.cos(tt * 1.6 + j), pp, f0 = HFLOW[j], sc = 1;
+        phi += STEP_DEG * ez(seg(tt, f0 + 2.2, f0 + 2.9));
         if (tt < t0) pp = [sp[0], sp[1], 0];
         else if (tt < f0) {
           var u = ez(seg(tt, t0, t0 + (j < 2 ? 0.7 : 1.6)));
@@ -266,24 +377,50 @@
           sc = pop(tt, t0);
           if (u >= 1) n++;
         } else {
-          pp = track(tt, [[f0, bx, by, 1], [f0 + 1.5, 600, 252, 1], [f0 + 2.1, 600, 308, 1], [f0 + 2.7, 574, 354, 0]]);
-          if (tt < f0 + 1.5) n += 0.5;
+          pp = track(tt, [[f0, bx, by, 1], [f0 + 1.4, 664, 226, 1], [f0 + 1.8, 664, 262, 1], [f0 + 2.2, 648, 300, 1], [f0 + 2.9, 648, 300, 1], [f0 + 3.3, 650, 322, 1], [f0 + 3.7, 654, 332, 0]]);
+          if (tt < f0 + 1.4) n += 0.5;
         }
         put(S.hp[j], pp, sc);
       });
       S.grad.setAttribute('opacity', (0.42 * Math.min(1, n / 6)).toFixed(2));
-      S.rot.setAttribute('transform', 'translate(621 346) rotate(' + (360 * seg(tt, 27.0, 33.0)).toFixed(1) + ')');
-      S.rot.setAttribute('opacity', (seg(tt, 26.8, 27.2) * (1 - seg(tt, 33.0, 33.4))).toFixed(2));
-      put(S.adp, K([[31.0, 500, 332, 0], [31.3, 500, 332, 1], [32.4, 543, 360, 1], [32.7, 543, 360, 0]]));
-      put(S.atpP, K([[32.7, 686, 356, 0], [32.8, 686, 356, 1], [34.4, 686, 450, 1]]), pop(tt, 32.7));
+
+      /* c-Ring (14 Untereinheiten, Seitenansicht), γ-Welle und β-Zentren */
+      S.cs.forEach(function (c, k) {
+        var th = (k * STEP_DEG + phi) * Math.PI / 180, cs = Math.cos(th);
+        c.setAttribute('cx', (621 + 24 * Math.sin(th)).toFixed(1));
+        c.setAttribute('r', (5.2 * (0.7 + 0.3 * cs)).toFixed(2));
+        c.setAttribute('opacity', cs > 0 ? (0.4 + 0.6 * cs).toFixed(2) : 0);
+      });
+      S.gam.setAttribute('transform', 'translate(621 366) rotate(' + (30 - phi).toFixed(1) + ')');
+      S.gam.setAttribute('opacity', (seg(tt, 28.7, 29.0) * (1 - seg(tt, 34.3, 34.6))).toFixed(2));
+      [2, 1, 0].forEach(function (base, k) {
+        var m = (((base + phi / 120) % 3) + 3) % 3, ii = Math.floor(m);
+        S.beta[k].setAttribute('fill', mix(BETA[ii], BETA[(ii + 1) % 3], m - ii));
+      });
+      put(S.adp, K([[28.7, 560, 432, 0], [28.9, 560, 432, 1], [29.9, 592, 392, 1], [30.2, 600, 384, 0]]));
+      put(S.atpP, K([[33.0, 639, 378, 0], [33.05, 639, 378, 1], [33.8, 690, 420, 1], [34.6, 690, 455, 1]]), pop(tt, 33.0));
 
       q = K([[20.8, 612, 440, 0], [21.0, 612, 440, 1], [22.4, 532, 428, 1], [25.8, 532, 428, 1], [27.0, 470, 462, 1]]);
       put(S.nadp, q);
       var done = tt >= 24.1;
-      setLabel(S.nadp, done ? 'NADPH' : 'NADP^+', done ? 84 : 78);
+      setLabel(S.nadp, done ? 'NADPH' : 'NADP^+', done ? 90 : 84);
       S.nadp._r.setAttribute('fill', done ? C.nadph : C.nadp);
-      var starts = [7.0, 25.8, 34.4];
-      S.chips.forEach(function (c, j) { var o = seg(tt, starts[j], starts[j] + 0.5); if (tt >= 34.6) o = 1; c.setAttribute('opacity', o.toFixed(2)); });
+      var starts = [7.0, 25.8, 33.6];
+      S.chips.forEach(function (c, j) { c.setAttribute('opacity', seg(tt, starts[j], starts[j] + 0.5).toFixed(2)); });
+
+      /* Namens-Blitz */
+      var fo = 0, fi = null;
+      FLASH.forEach(function (f) { if (tt >= f[0] && tt < f[1]) { fi = f; fo = Math.min(seg(tt, f[0], f[0] + 0.25), 1 - seg(tt, f[1] - 0.35, f[1])); } });
+      S.tag.setAttribute('opacity', fo.toFixed(2));
+      S.title.setAttribute('opacity', (1 - fo).toFixed(2));
+      if (fi) {
+        var ax = fi[4], ay = fi[5];
+        if (ax === 'pq') { ax = PQ[0]; ay = PQ[1] - 13; } else if (ax === 'pc') { ax = PC[0]; ay = PC[1] - 19; } else if (ax === 'fd') { ax = FD[0]; ay = FD[1] - 19; }
+        var tw2 = width(fi[2], 17, 800) + 30, cx2 = Math.max(tw2 / 2 + 6, Math.min(W - tw2 / 2 - 6, ax));
+        S.tagRect.setAttribute('x', (cx2 - tw2 / 2).toFixed(1)); S.tagRect.setAttribute('width', tw2.toFixed(1)); S.tagRect.setAttribute('fill', fi[3]);
+        S.tagText._p.cx = cx2; S.tagText._s = null; setC(S.tagText, fi[2]);
+        S.tagLine.setAttribute('x1', cx2.toFixed(1)); S.tagLine.setAttribute('y1', 53); S.tagLine.setAttribute('x2', ax.toFixed(1)); S.tagLine.setAttribute('y2', ay.toFixed(1)); S.tagLine.style.stroke = fi[3];
+      }
       if (!drag) $('pa-r').value = tt;
     }
 
@@ -295,6 +432,12 @@
       else if (b.id === 'pa-next') jump(stepOf(t) + 1 >= STEPS.length ? 0 : stepOf(t) + 1);
       else if (b.id === 'pa-prev') { var s = stepOf(t); jump(t - STEPS[s][0] > 1.5 ? s : s - 1); }
       else if (b.hasAttribute('data-s')) jump(parseInt(b.getAttribute('data-s'), 10));
+      else if (b.hasAttribute('data-l')) {
+        var l = LEG[parseInt(b.getAttribute('data-l'), 10)], on = b.getAttribute('aria-pressed') !== 'true', all = box.querySelectorAll('.pa-lb'), j;
+        for (j = 0; j < all.length; j++) all[j].setAttribute('aria-pressed', 'false');
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        $('pa-leg-info').innerHTML = on ? '<b>' + l[5] + '</b>: ' + l[6] : 'Tippe auf ein Symbol, um den Namen zu sehen.';
+      }
     });
     $('pa-speed').addEventListener('change', function () { speed = parseFloat(this.value); });
     var r = $('pa-r');
@@ -325,7 +468,8 @@
       'Der Mn₄CaO₅-Cluster von PS II spaltet Wasser auf der Lumenseite. Ein O₂ entsteht erst nach 4 Photonen (Kok-Zyklus): 2 H₂O → O₂ + 4 H⁺ + 4 e⁻.',
       'Plastochinon (PQ) ist ein beweglicher Träger in der Membran und nimmt 2 e⁻ und 2 H⁺ auf. Plastocyanin (Lumen) und Ferredoxin (Stroma) tragen nur je 1 Elektron.',
       'Der Q-Zyklus des Cytochrom b₆f bringt pro Elektronenpaar netto 4 H⁺ ins Lumen. Zusammen mit der Wasserspaltung sind es 6 H⁺ pro Elektronenpaar.',
-      'Die ATP-Synthase des Chloroplasten hat 14 c-Untereinheiten: 14 H⁺ pro Umdrehung für 3 ATP, also ca. 4,7 H⁺ pro ATP. Daraus folgt ca. 1,3 ATP pro Elektronenpaar.',
+      'Die ATP-Synthase ist ein Rotationsmotor: H⁺ strömen durch die a-Untereinheit, jedes H⁺ dreht den c-Ring um 1/14 Umdrehung. Der c-Ring dreht die γ-Welle, die in F₁ gegen α₃β₃ läuft. Pro 120° wechseln die drei β-Zentren (offen → lose → fest, Bindungswechsel-Mechanismus) und es entsteht 1 ATP.',
+      'Im Chloroplasten hat der c-Ring 14 Untereinheiten: 14 H⁺ pro Umdrehung für 3 ATP, also ca. 4,7 H⁺ pro ATP. 6 H⁺ drehen den Ring um 154°, das ergibt ca. 1,3 ATP pro Elektronenpaar.',
       'Im Licht beträgt der pH im Lumen ca. 5 bis 6, im Stroma ca. 8. Beim Chloroplasten besteht die protonenmotorische Kraft fast nur aus dem pH-Gradienten.',
       'Der Calvin-Zyklus braucht ATP : NADPH = 3 : 2 (1,5). Die lineare Kette liefert nur ca. 1,3. Den Rest gleicht der zyklische Elektronenfluss um PS I aus, der ATP ohne NADPH und ohne O₂ bildet.'
     ],
@@ -338,6 +482,7 @@
       mc('Was nimmt Plastochinon bei der Reduktion zu PQH₂ auf?', ['1 e⁻ und 1 H⁺', '2 e⁻ und 2 H⁺ aus dem Stroma', '2 e⁻ und 2 H⁺ aus dem Lumen', '4 e⁻'], 1, 'PQ + 2 e⁻ + 2 H⁺ (Stroma) → PQH₂.'),
       mc('Wo sammeln sich die Protonen an?', ['Im Stroma', 'Im Thylakoidlumen', 'Im Intermembranraum', 'Im Cytosol'], 1, 'Wasserspaltung und Cytochrom b₆f geben H⁺ ins Lumen ab, das dadurch sauer wird.'),
       mc('Auf welcher Seite der Membran sitzt F₁ der ATP-Synthase?', ['Lumenseite', 'Stromaseite', 'Mitten in der Membran', 'Im Zellkern'], 1, 'F₁ ragt ins Stroma und bildet dort ATP.'),
+      mc('Wie viele ATP entstehen bei einer vollen Drehung (360°) der γ-Welle in F₁?', ['1', '2', '3', '14'], 2, 'Pro 120° durchlaufen die drei β-Zentren einen Zustandswechsel und setzen je ein ATP frei: 3 ATP pro Umdrehung.'),
       mc('Wie viele H⁺ gelangen pro Elektronenpaar insgesamt ins Lumen?', ['2', '4', '6', '12'], 2, '2 H⁺ aus der Wasserspaltung und 4 H⁺ vom Q-Zyklus des Cytochrom b₆f.'),
       mc('Warum reicht die lineare Elektronentransportkette allein nicht für den Calvin-Zyklus?', ['Es entsteht kein NADPH', 'Das ATP : NADPH-Verhältnis ist mit ca. 1,3 zu niedrig', 'Es entsteht zu viel O₂', 'Photosystem II fehlt'], 1, 'Der Calvin-Zyklus braucht 3 ATP pro 2 NADPH (1,5). Der zyklische Elektronenfluss um PS I liefert zusätzliches ATP.'),
       mc('Was geschieht mit P680, nachdem es durch ein Photon angeregt wurde und ein Elektron abgegeben hat?', ['Es wird durch Elektronen aus der Wasserspaltung wieder reduziert', 'Es bleibt als P680⁺ dauerhaft oxidiert', 'Es nimmt Elektronen von Plastocyanin auf', 'Es wird zu P700'], 0, 'P680⁺ ist stark oxidierend und entzieht dem Wasserspaltungskomplex Elektronen.')

@@ -470,3 +470,13 @@ i.good { background: var(--accent); } i.mid { background: var(--warn); } i.low {
 .pa-ctl .sel { margin-left: auto; min-height: 44px; padding: 7px 8px; }
 .pa input[type=range] { width: 100%; accent-color: var(--accent); }
 .pa-tip { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+.pa-leg { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.pa-lb { background: transparent; border: 2px solid transparent; border-radius: 14px; padding: 4px; min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.pa-lb[aria-pressed="true"] { border-color: var(--accent); background: var(--surface); }
+.pa-sym { display: inline-flex; align-items: center; justify-content: center; height: 32px; min-width: 32px; padding: 0 10px; font-weight: 800; font-size: 13px; line-height: 1; white-space: nowrap; }
+.pa-sym.pa-c { width: 36px; height: 36px; padding: 0; border-radius: 50%; }
+.pa-sym.pa-p { border-radius: 16px; }
+.pa-sym.pa-r { border-radius: 8px; }
+.pa-sym sup, .pa-sym sub { font-size: .75em; line-height: 0; }
+.pa-leg-info { margin: 0; min-height: 3em; font-size: 15px; line-height: 1.4; }
+.pa-leg-info b { color: var(--accent); }
