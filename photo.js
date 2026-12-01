@@ -603,6 +603,267 @@
     requestAnimationFrame(frame);
   }
 
+  /* ================= Dunkelreaktion: Calvin-Zyklus (pro 3 CO₂) ================= */
+  var TCV = 41;
+  var CP = { ru: [360, 160], pga: [536, 246], bpg: [469, 386], g3p: [251, 386], ru5: [184, 246], m1: [469, 184], m2: [536, 324], m3: [360, 410], m4: [184, 324], m5: [251, 184], src: [360, 285] };
+  var OLIVE = '#7A6A3A', CC = { c: '#4A5A66', r: '#D65A4A', p: '#E08A2C', atp: '#C0561F', gr: '#8E989E' };
+  var CENZ = { rubisco: [610, 112, 100, 30, 'RubisCO'], pgk: [652, 322, 100, 30, 'PGK'], gapdh: [360, 462, 100, 30, 'GAPDH'], regen: [88, 322, 112, 30, 'Regeneration'], prk: [190, 150, 90, 30, 'PRK'], src: [360, 285, 150, 56, ''] };
+  var CFLASH = [
+    [3.0, 6.2, 'RubisCO', OLIVE, 'rubisco'], [10.0, 13.4, 'Phosphoglycerat-Kinase (PGK)', OLIVE, 'pgk'], [14.0, 17.2, 'GAP-Dehydrogenase (GAPDH)', OLIVE, 'gapdh'],
+    [21.2, 23.6, 'Regeneration (Transketolase u. a.)', OLIVE, 'regen'], [27.2, 30.0, 'Phosphoribulokinase (PRK)', OLIVE, 'prk']
+  ];
+  var CSTEPS = [
+    [0, 9.4, 'CO₂-Fixierung', 'Die <b>RubisCO</b> bindet <b>3 CO₂</b> an <b>3 RuBP</b> (C₅). Die instabilen C₆-Moleküle zerfallen sofort in <b>6 × 3-PGA</b> (C₃).'],
+    [9.4, 13.4, 'Reduktion, Teil 1: ATP', 'Die <b>Phosphoglycerat-Kinase</b> phosphoryliert 6 × 3-PGA mit <b>6 ATP</b> zu 1,3-Bisphosphoglycerat.'],
+    [13.4, 19.0, 'Reduktion, Teil 2: NADPH', 'Die <b>GAP-Dehydrogenase</b> reduziert 6 × 1,3-BPG mit <b>6 NADPH</b> zu G3P, 6 Pᵢ werden frei.'],
+    [19.0, 26.4, 'Ausgang und Regeneration', '<b>1 G3P</b> verlässt den Zyklus (Stärke, Saccharose). Aus <b>5 G3P</b> (C₃) entstehen <b>3 Ru5P</b> (C₅).'],
+    [26.4, 33.4, 'RuBP wird zurückgebildet', 'Die <b>Phosphoribulokinase</b> phosphoryliert 3 Ru5P mit <b>3 ATP</b> zu 3 RuBP. Der Zyklus ist geschlossen.'],
+    [33.4, TCV, 'Bilanz pro 3 CO₂', '<b>9 ATP</b> und <b>6 NADPH</b> → <b>1 G3P</b>. Pro CO₂ sind das <b>3 ATP</b> und <b>2 NADPH</b>.']
+  ];
+  var CLEG = [
+    ['c', 'c', CC.c, '#fff', 'C', 'Kohlenstoff-Atom', 'Jede Perle ist ein C-Atom. So lässt sich zählen: RuBP hat 5, 3-PGA hat 3.', null],
+    ['r', 'c', CC.r, '#fff', 'C', 'Neues C aus CO₂', 'Rot markiert: das C-Atom, das die RubisCO aus CO₂ gebunden hat.', null],
+    ['p', 'c', CC.p, '#fff', 'P', 'Phosphat (P)', 'Phosphatgruppe, zum Beispiel an beiden Enden von RuBP.', null],
+    ['n', 'p', '#1E2B33', '#fff', '×3', 'Anzahl der Moleküle', 'Pro Durchlauf mit 3 CO₂ gibt es 3 RuBP, 6 × 3-PGA usw.', null],
+    ['co2', 'p', CC.gr, '#fff', 'CO_2', 'Kohlenstoffdioxid', 'Wird von der RubisCO an RuBP gebunden.', null],
+    ['atp', 'p', CC.atp, '#fff', 'ATP', 'ATP und ADP', 'Liefert Energie: ATP wird zu ADP + Pᵢ. Stammt aus der Lichtreaktion.', null],
+    ['nadph', 'p', C.nadph, '#fff', 'NADPH', 'NADPH und NADP⁺', 'Liefert Elektronen für die Reduktion und wird zu NADP⁺. Stammt aus der Lichtreaktion.', null],
+    ['rubisco', 'r', OLIVE, '#fff', 'RubisCO', 'RubisCO', 'Ribulose-1,5-bisphosphat-Carboxylase/Oxygenase: bindet CO₂ an RuBP. Häufigstes Enzym der Erde.', 'rubisco'],
+    ['pgk', 'r', OLIVE, '#fff', 'PGK', 'Phosphoglycerat-Kinase', 'Überträgt mit ATP eine Phosphatgruppe auf 3-PGA.', 'pgk'],
+    ['gapdh', 'r', OLIVE, '#fff', 'GAPDH', 'GAP-Dehydrogenase (NADP⁺)', 'Reduziert 1,3-BPG mit NADPH zu G3P.', 'gapdh'],
+    ['regen', 'r', OLIVE, '#fff', 'Regen.', 'Regenerationsphase', 'Mehrere Enzyme (Transketolase, Aldolase u. a.) bauen aus 5 G3P drei Ru5P auf.', 'regen'],
+    ['prk', 'r', OLIVE, '#fff', 'PRK', 'Phosphoribulokinase', 'Bildet mit ATP aus Ru5P wieder RuBP.', 'prk']
+  ];
+  function lin(t, kf) {
+    var i, a, b, u;
+    if (t <= kf[0][0]) return [kf[0][1], kf[0][2], kf[0][3] == null ? 1 : kf[0][3]];
+    for (i = 0; i < kf.length - 1; i++) { a = kf[i]; b = kf[i + 1]; if (t <= b[0]) { u = (t - a[0]) / (b[0] - a[0]); return [a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u, (a[3] == null ? 1 : a[3]) + ((b[3] == null ? 1 : b[3]) - (a[3] == null ? 1 : a[3])) * u]; } }
+    var l = kf[kf.length - 1]; return [l[1], l[2], l[3] == null ? 1 : l[3]];
+  }
+  function shiftY(kf, dy) { return kf.map(function (k) { return [k[0], k[1], k[2] + dy, k[3]]; }); }
+  function mkChain(parent) { var g = el('g', { opacity: 0 }, parent); g._k = ''; return g; }
+  /* Kohlenstoff-Kette: n C-Atome (Perlen), Phosphat links/rechts, Zähler-Plakette, red = Index des neuen C-Atoms */
+  function setChain(g, n, pl, pr, badge, red) {
+    var key = [n, pl, pr, badge, red].join('|'); if (g._k === key) return; g._k = key; g.textContent = '';
+    var gap = 15, w = (n - 1) * gap, x0 = -w / 2, k, xl = x0 - 21, xr = x0 + w + 21, xm = pr ? xr + 8.5 : x0 + w + 6.5;
+    el('line', { x1: pl ? xl : x0, y1: 0, x2: pr ? xr : x0 + w, y2: 0, stroke: '#7B8A94', 'stroke-width': 3 }, g);
+    for (k = 0; k < n; k++) el('circle', { cx: x0 + k * gap, cy: 0, r: 6.5, fill: k === red ? CC.r : CC.c }, g);
+    [[pl, xl], [pr, xr]].forEach(function (q) { if (q[0]) { el('circle', { cx: q[1], cy: 0, r: 8.5, fill: CC.p }, g); ctext(g, q[1], 0, 'P', 10.5, '#fff', 800); } });
+    if (badge) { el('rect', { x: xm - 30, y: -29, width: 30, height: 18, rx: 9, fill: '#1E2B33' }, g); ctext(g, xm - 15, -20, badge, 12, '#fff', 800); }
+  }
+  function setTok(g, s, w, fill) {
+    var k = s + '|' + w + '|' + fill; if (g._cur === k) return; g._cur = k; setC(g._t, s);
+    g._r.setAttribute('width', w); g._r.setAttribute('x', -w / 2); if (fill) g._r.setAttribute('fill', fill);
+  }
+  function cRing(key) { var e = CENZ[key]; return e ? [e[0] - e[2] / 2 - 7, e[1] - e[3] / 2 - 7, e[2] + 14, e[3] + 14, 20] : null; }
+
+  function CalvinAnim(box) {
+    var S = {}, svg, dyn, t = 0, play = true, speed = 0.35, lastTs = null, lastStep = -1, drag = false;
+    box.innerHTML =
+      '<div class="pa">' +
+      '<div class="pa-cap" aria-live="polite"><span class="pa-n" id="pa-n">1</span><div><p class="pa-t" id="pa-t"></p><p class="pa-d" id="pa-d"></p></div></div>' +
+      '<div class="pa-stage"><svg id="pa-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Animation des Calvin-Zyklus im Stroma"></svg></div>' +
+      '<div class="pa-steps" id="pa-steps" role="group" aria-label="Schritte">' + CSTEPS.map(function (s, i) { return '<button type="button" data-s="' + i + '" aria-label="Schritt ' + (i + 1) + ': ' + s[2] + '">' + (i === CSTEPS.length - 1 ? '✓' : i + 1) + '</button>'; }).join('') + '</div>' +
+      '<div class="pa-ctl"><button type="button" class="tbtn" id="pa-prev" aria-label="Voriger Schritt">‹</button><button type="button" class="tbtn pa-play" id="pa-play">Pause</button><button type="button" class="tbtn" id="pa-next" aria-label="Nächster Schritt">›</button>' +
+      '<select class="sel" id="pa-speed" aria-label="Tempo (Geschwindigkeit)"><option value="0.35" selected>1×</option><option value="0.525">1,5×</option><option value="0.7">2×</option><option value="1.05">3×</option></select></div>' +
+      '<input type="range" id="pa-r" min="0" max="' + TCV + '" step="0.01" value="0" aria-label="Zeitleiste">' +
+      '<div class="pa-leg" id="pa-leg" role="group" aria-label="Legende">' + CLEG.map(function (l, i) { return '<button type="button" class="pa-lb" data-l="' + i + '" aria-pressed="false" aria-label="' + l[5] + '"><span class="pa-sym pa-' + l[1] + '" style="background:' + l[2] + ';color:' + l[3] + '">' + html(l[4]) + '</span></button>'; }).join('') + '</div>' +
+      '<p class="pa-leg-info" id="pa-leg-info" aria-live="polite">Tippe auf ein Symbol, um den Namen zu sehen.</p>' +
+      '<p class="pa-tip">Vereinfacht: Die Regenerationsphase ist in einem Schritt zusammengefasst, und alle Moleküle sind pro 3 CO₂ gezählt (×3, ×6). Die Zahlen an den Plaketten geben an, wie oft das Molekül vorkommt.</p>' +
+      '</div>';
+    svg = box.querySelector('#pa-svg');
+    var $ = function (id) { return box.querySelector('#' + id); };
+
+    function chipRow(parent, items, cy, size) {
+      var ws = items.map(function (it) { return width(it[0], size, 800) + 30; }), tot = ws.reduce(function (a, b) { return a + b; }, 0) + 34 * (items.length - 1), x = (W - tot) / 2;
+      items.forEach(function (it, i) {
+        el('rect', { x: x, y: cy - 17, width: ws[i], height: 34, rx: 17, fill: it[1] }, parent);
+        ctext(parent, x + ws[i] / 2, cy, it[0], size, it[2] || '#fff', 800);
+        x += ws[i];
+        if (i < items.length - 1) { ctext(parent, x + 17, cy, i === items.length - 1 ? '' : (parent._arrowAt === i ? '→' : '+'), 24, C.mute, 700); x += 34; }
+      });
+    }
+
+    function build() {
+      svg.setAttribute('viewBox', '0 ' + Y0 + ' ' + W + ' ' + H);
+      el('rect', { y: Y0, width: W, height: H, fill: '#FBFCFB' }, svg);
+      el('rect', { x: 0, y: 56, width: W, height: 432, fill: C.stroma }, svg);
+      el('rect', { x: 0, y: 20, width: W, height: 36, fill: '#FFFFFF' }, svg);
+      el('line', { x1: 0, y1: 56, x2: W, y2: 56, stroke: '#DDE3E0' }, svg);
+      text(svg, 12, 43, 'Calvin-Zyklus im Stroma', 14, C.mute, 700);
+      text(svg, W - 12, 43, 'pro 3 CO_2', 14, C.mute, 700, 'end');
+      /* Ring mit Pfeilen */
+      el('ellipse', { cx: 360, cy: 285, rx: 185, ry: 125, fill: 'none', stroke: '#B9C7BE', 'stroke-width': 3, 'stroke-dasharray': '3 8', 'stroke-linecap': 'round' }, svg);
+      [36, 108, 180, 252, 324].forEach(function (ph) {
+        var r = ph * Math.PI / 180, x = 360 + 185 * Math.sin(r), y = 285 - 125 * Math.cos(r), a = Math.atan2(125 * Math.sin(r), 185 * Math.cos(r)) * 180 / Math.PI;
+        el('path', { d: 'M-8 -7 L8 0 L-8 7 Z', fill: '#9FB3A6', transform: 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + a.toFixed(1) + ')' }, svg);
+      });
+      /* Lichtreaktion als Quelle in der Mitte */
+      el('rect', { x: 285, y: 257, width: 150, height: 56, rx: 14, fill: '#E9D6A4', stroke: '#C9AE6A', 'stroke-width': 2 }, svg);
+      ctext(svg, 360, 273, 'Lichtreaktion', 15, C.ink, 800);
+      ctext(svg, 360, 296, 'ATP + NADPH', 14, C.ink, 700);
+      /* Enzyme */
+      S.enz = {};
+      ['rubisco', 'pgk', 'gapdh', 'regen', 'prk'].forEach(function (k) {
+        var e = CENZ[k];
+        el('rect', { x: e[0] - e[2] / 2, y: e[1] - e[3] / 2, width: e[2], height: e[3], rx: 9, fill: OLIVE }, svg);
+        ctext(svg, e[0], e[1], e[4], 15, '#fff', 800);
+      });
+      /* Zustände und Beschriftungen */
+      [['RuBP (C_5)', 360, 130], ['3-PGA (C_3)', 536, 190], ['1,3-BPG (C_3)', 469, 334], ['G3P (C_3)', 251, 334], ['Ru5P (C_5)', 184, 198]].forEach(function (l) { ctext(svg, l[1], l[2], l[0], 14, C.ink, 700); });
+      el('rect', { x: 13, y: 442, width: 150, height: 30, rx: 15, fill: '#FFFFFF', stroke: '#CBD5D1', 'stroke-width': 1.5 }, svg);
+      ctext(svg, 88, 457, 'Stärke, Saccharose', 13.5, C.ink, 700);
+      S.glow = el('rect', { fill: 'none', 'stroke-width': 11, opacity: 0 }, svg);
+      S.ring = el('rect', { fill: 'none', 'stroke-width': 4, opacity: 0 }, svg);
+
+      /* Bodenleiste */
+      el('rect', { x: 0, y: 488, width: W, height: 88, fill: '#FFFFFF' }, svg);
+      el('line', { x1: 0, y1: 488, x2: W, y2: 488, stroke: '#DDE3E0' }, svg);
+      var items = [['C-Atom', 8, CC.c, ''], ['neues C aus CO_2', 8, CC.r, ''], ['Phosphat', 10, CC.p, 'P']], tw = items.map(function (it) { return width(it[0], 14.5, 600); }), sum = 0, x0, gap;
+      items.forEach(function (it, i) { sum += it[1] * 2 + 10 + tw[i]; });
+      gap = (W - 56 - sum) / (items.length - 1); x0 = 28;
+      items.forEach(function (it, i) {
+        var g = el('g', { transform: 'translate(' + (x0 + it[1]) + ' 508)' }, svg);
+        el('circle', { r: it[1], fill: it[2] }, g);
+        if (it[3]) ctext(g, 0, 0, it[3], 11, '#fff', 800);
+        text(svg, x0 + it[1] * 2 + 10, 513, it[0], 14.5, C.ink, 600);
+        x0 += it[1] * 2 + 10 + tw[i] + gap;
+      });
+
+      dyn = el('g', {}, svg);
+      S.ru = mkChain(dyn); S.c6 = mkChain(dyn); S.pa = mkChain(dyn); S.pb = mkChain(dyn); S.ex = mkChain(dyn); S.rn = mkChain(dyn);
+      S.co = pill(dyn, 70, 28, CC.gr, '3 CO_2', 15);
+      S.atp = pill(dyn, 66, 28, CC.atp, '6 ATP', 15);
+      S.nadph = pill(dyn, 90, 28, C.nadph, '6 NADPH', 15);
+      S.pi = pill(dyn, 58, 28, CC.gr, '6 P_i', 15);
+      S.atp2 = pill(dyn, 66, 28, CC.atp, '3 ATP', 15);
+      /* Ergebnis-Chips */
+      function chip(cx, w, txt, fill) { var q = el('g', { opacity: 0 }, dyn); el('rect', { x: cx - w / 2, y: 536, width: w, height: 30, rx: 15, fill: fill }, q); q._t = ctext(q, cx, 551, txt, 15, '#fff', 800); return q; }
+      S.chips = [chip(110, 190, 'ATP verbraucht: 6', CC.atp), chip(360, 220, 'NADPH verbraucht: 6', C.nadph), chip(610, 170, 'G3P gewonnen: 1', C.ps)];
+
+      /* Bilanz */
+      S.bil = el('g', { opacity: 0 }, svg);
+      el('rect', { x: 30, y: 120, width: 660, height: 236, rx: 22, fill: '#FFFFFF', 'fill-opacity': 0.97, stroke: '#CBD5D1', 'stroke-width': 2 }, S.bil);
+      ctext(S.bil, 360, 154, 'Bilanz pro 3 CO_2', 22, C.ink, 800);
+      chipRow(S.bil, [['3 CO_2', CC.gr], ['9 ATP', CC.atp], ['6 NADPH', C.nadph]], 204, 17);
+      el('path', { d: 'M360 232 L360 260 M348 250 L360 262 L372 250', fill: 'none', stroke: C.mute, 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, S.bil);
+      chipRow(S.bil, [['1 G3P', C.ps], ['9 ADP', CC.atp], ['6 NADP^+', C.nadph]], 304, 17);
+
+      /* Name-Pille oben */
+      S.tag = el('g', { opacity: 0 }, svg);
+      S.tagRect = el('rect', { y: 24, height: 28, rx: 14 }, S.tag);
+      S.tagText = ctext(S.tag, 0, 38, 'x', 16, '#fff', 800);
+    }
+
+    function setT(tt) {
+      tt = ((tt % TCV) + TCV) % TCV; t = tt;
+      var i, s = 0, K = function (a) { return lin(tt, a); };
+      for (i = CSTEPS.length - 1; i >= 0; i--) if (tt >= CSTEPS[i][0]) { s = i; break; }
+      if (s !== lastStep) {
+        lastStep = s;
+        $('pa-n').textContent = s === CSTEPS.length - 1 ? '✓' : s + 1;
+        $('pa-t').textContent = CSTEPS[s][2]; $('pa-d').innerHTML = CSTEPS[s][3];
+        var bs = box.querySelectorAll('#pa-steps button');
+        for (i = 0; i < bs.length; i++) bs[i].setAttribute('aria-current', i === s ? 'step' : 'false');
+      }
+      var bo = seg(tt, 34.2, 34.8) * (1 - seg(tt, TCV - 0.9, TCV - 0.3));
+      S.bil.setAttribute('opacity', bo.toFixed(2));
+      dyn.setAttribute('opacity', ((1 - 0.9 * bo) * (1 - seg(tt, TCV - 0.7, TCV))).toFixed(2));
+
+      /* 1 Fixierung */
+      setChain(S.ru, 5, 1, 1, '×3', -1);
+      put(S.ru, [CP.ru[0], CP.ru[1] + (tt > 4.3 && tt < 5 ? 2 * Math.sin(tt * 40) : 0), seg(tt, 0, 0.6) * (1 - seg(tt, 4.9, 5.1))]);
+      put(S.co, K([[2.4, 690, 130, 0], [2.8, 690, 130, 1], [4.6, 440, 160, 1], [5.0, 420, 162, 0]]));
+      setChain(S.c6, 6, 1, 1, '×3', 5);
+      put(S.c6, [374 + (tt > 5.2 && tt < 6 ? 2 * Math.sin(tt * 40) : 0), 163, seg(tt, 5.0, 5.15) * (1 - seg(tt, 6.1, 6.3))], pop(tt, 5.0));
+
+      /* Zwei 3-C-Ketten (PA, PB) laufen durch die Reduktion */
+      var base = [[6.2, 374, 163, 0], [6.4, 374, 163, 1], [7.9, 469, 184, 1], [9.4, 536, 246, 1], [11.4, 536, 246, 1], [12.4, 536, 324, 1], [13.2, 469, 386, 1], [14.4, 469, 386, 1], [15.5, 360, 410, 1], [16.8, 251, 386, 1], [20.2, 251, 386, 1], [22.0, 184, 324, 1], [22.7, 184, 324, 1]];
+      var vis = seg(tt, 6.2, 6.4) * (1 - seg(tt, 22.6, 22.9)), bp = tt >= 12.4 && tt < 15.5, fixP = tt >= 12.4 ? 1 : 0;
+      setChain(S.pa, 3, bp ? 1 : 0, 1, '×3', -1);
+      setChain(S.pb, 3, bp ? 1 : 0, 1, tt >= 19.0 ? '×2' : '×3', 2);
+      var pa = K(shiftY(base, -16)), pb = K(shiftY(base, 16));
+      if (tt < 7.9) { pa[1] -= (7.9 - tt) / 1.5 * 0; }
+      put(S.pa, [pa[0], pa[1], vis]); put(S.pb, [pb[0], pb[1], vis]);
+
+      /* Energieträger aus der Lichtreaktion (Mitte) */
+      var q = K([[9.6, 360, 285, 0], [9.8, 360, 285, 1], [11.0, 652, 284, 1], [12.5, 652, 284, 1], [12.6, 652, 284, 1], [13.8, 360, 285, 0]]);
+      setTok(S.atp, tt < 12.4 ? '6 ATP' : '6 ADP', 66, tt < 12.4 ? CC.atp : CC.gr);
+      put(S.atp, [q[0], q[1], q[2]], 1);
+      q = K([[13.6, 360, 300, 0], [13.8, 360, 300, 1], [15.0, 452, 462, 1], [16.2, 452, 462, 1], [16.3, 452, 462, 1], [17.5, 360, 300, 0]]);
+      setTok(S.nadph, tt < 15.5 ? '6 NADPH' : '6 NADP^+', 90, tt < 15.5 ? C.nadph : CC.gr);
+      put(S.nadph, q);
+      put(S.pi, K([[15.5, 352, 425, 0], [15.7, 352, 430, 1], [17.0, 262, 472, 1], [17.6, 250, 478, 0]]));
+
+      /* Ausgang: 1 G3P */
+      setChain(S.ex, 3, 0, 1, '×1', 2);
+      put(S.ex, K([[19.0, 251, 402, 0], [19.15, 251, 402, 1], [20.6, 160, 410, 1], [21.6, 100, 412, 1], [24.5, 100, 412, 1], [25.0, 100, 412, 0]]));
+
+      /* Regeneration: 5 G3P → 3 Ru5P → 3 RuBP */
+      setChain(S.rn, 5, tt >= 28.8 ? 1 : 0, 1, '×3', -1);
+      put(S.rn, K([[22.9, 184, 324, 0], [23.1, 184, 324, 1], [24.6, 184, 246, 1], [26.6, 184, 246, 1], [28.8, 251, 184, 1], [30.4, 360, 160, 1], [TCV, 360, 160, 1]]), pop(tt, 22.9));
+      q = K([[26.6, 360, 285, 0], [26.8, 360, 285, 1], [27.8, 275, 150, 1], [28.9, 275, 150, 1], [29.0, 275, 150, 1], [30.2, 360, 285, 0]]);
+      setTok(S.atp2, tt < 28.8 ? '3 ATP' : '3 ADP', 66, tt < 28.8 ? CC.atp : CC.gr);
+      put(S.atp2, q);
+
+      /* Chips */
+      var ca = tt >= 27.2 ? 'ATP verbraucht: 9' : 'ATP verbraucht: 6';
+      setC(S.chips[0]._t, ca);
+      S.chips[0].setAttribute('opacity', seg(tt, 12.6, 13.1).toFixed(2));
+      S.chips[1].setAttribute('opacity', seg(tt, 16.0, 16.5).toFixed(2));
+      S.chips[2].setAttribute('opacity', seg(tt, 21.0, 21.5).toFixed(2));
+
+      /* Namens-Pille und Rahmen */
+      var fo = 0, fi = null;
+      CFLASH.forEach(function (f) { if (tt >= f[0] && tt < f[1]) { fi = f; fo = Math.min(seg(tt, f[0], f[0] + 0.25), 1 - seg(tt, f[1] - 0.35, f[1])); } });
+      S.tag.setAttribute('opacity', fo.toFixed(2));
+      var rk = S.legKey || (fi && fi[4]), rc = S.legKey ? S.legCol : (fi && fi[3]), rb = rk && cRing(rk), ro = S.legKey ? 1 : fo;
+      if (rb) {
+        [S.glow, S.ring].forEach(function (g, k) { g.setAttribute('x', rb[0].toFixed(1)); g.setAttribute('y', rb[1].toFixed(1)); g.setAttribute('width', rb[2]); g.setAttribute('height', rb[3]); g.setAttribute('rx', rb[4]); g.style.stroke = rc; g.setAttribute('opacity', (k ? ro : ro * (0.18 + 0.12 * Math.sin(tt * 6))).toFixed(2)); });
+      } else { S.glow.setAttribute('opacity', 0); S.ring.setAttribute('opacity', 0); }
+      if (fi) {
+        var tw2 = width(fi[2], 16, 800) + 28;
+        S.tagRect.setAttribute('x', (W / 2 - tw2 / 2).toFixed(1)); S.tagRect.setAttribute('width', tw2.toFixed(1)); S.tagRect.setAttribute('fill', fi[3]);
+        S.tagText._p.cx = W / 2; S.tagText._s = null; setC(S.tagText, fi[2]);
+      }
+      if (!drag) $('pa-r').value = tt;
+    }
+
+    function stepOfC(x) { var i; for (i = CSTEPS.length - 1; i >= 0; i--) if (x >= CSTEPS[i][0]) return i; return 0; }
+    function setPlay(p) { play = p; $('pa-play').textContent = p ? 'Pause' : 'Weiter'; lastTs = null; }
+    function jump(i) { i = Math.max(0, Math.min(CSTEPS.length - 1, i)); setT(CSTEPS[i][0] + 0.01); }
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('button') : null; if (!b) return;
+      if (b.id === 'pa-play') setPlay(!play);
+      else if (b.id === 'pa-next') { var c0 = stepOfC(t); jump(c0 + 1 >= CSTEPS.length ? 0 : c0 + 1); }
+      else if (b.id === 'pa-prev') { var s1 = stepOfC(t); jump(t - CSTEPS[s1][0] > 1.5 ? s1 : s1 - 1); }
+      else if (b.hasAttribute('data-s')) jump(parseInt(b.getAttribute('data-s'), 10));
+      else if (b.hasAttribute('data-l')) {
+        var l = CLEG[parseInt(b.getAttribute('data-l'), 10)], on = b.getAttribute('aria-pressed') !== 'true', all = box.querySelectorAll('.pa-lb'), j;
+        for (j = 0; j < all.length; j++) all[j].setAttribute('aria-pressed', 'false');
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        S.legKey = on && l[7] ? l[7] : null; S.legCol = l[2]; if (!play) setT(t);
+        $('pa-leg-info').innerHTML = on ? '<b>' + l[5] + '</b>: ' + l[6] : 'Tippe auf ein Symbol, um den Namen zu sehen.';
+      }
+    });
+    $('pa-speed').addEventListener('change', function () { speed = parseFloat(this.value); });
+    var r = $('pa-r');
+    r.addEventListener('input', function () { drag = true; setT(parseFloat(r.value)); });
+    r.addEventListener('change', function () { drag = false; });
+    r.addEventListener('pointerup', function () { drag = false; });
+    function frame(ts) {
+      if (!box.isConnected) return;
+      var vis = box.offsetParent !== null && !document.hidden;
+      if (play && vis && lastTs != null) setT(t + Math.min(0.1, (ts - lastTs) / 1000) * speed);
+      lastTs = vis ? ts : null;
+      requestAnimationFrame(frame);
+    }
+    build(); setT(0);
+    box._pa = { S: S, setT: setT, svg: svg };
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) setPlay(false);
+    requestAnimationFrame(frame);
+  }
+
   function mc(q, opts, a, why) { return { q: q, o: opts, a: a, why: why }; }
   var ps = {
     id: 'photosynthese', type: 'anim', name: 'Lichtreaktion der Fotosynthese', sub: 'Elektronentransportkette in der Thylakoidmembran',
@@ -643,5 +904,5 @@
     modes: ['pairs0', 'pairs1', 'pairs2']
   };
   window.PATHWAYS = (window.PATHWAYS || []).concat([ps]);
-  window.PhotoAnim = { mount: function (box, cb) { new Anim(box, cb); } };
+  window.PhotoAnim = { mount: function (box, cb) { new Anim(box, cb); }, mountCalvin: function (box) { new CalvinAnim(box); } };
 })();

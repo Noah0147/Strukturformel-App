@@ -8,7 +8,7 @@
     gap: { n: 'Glycerinaldehyd-3-phosphat', m: 'gap' }, ru5p: { n: 'Ribulose-5-phosphat', m: 'ru5p' }
   };
   var cal = {
-    id: 'calvin', type: 'steps', name: 'Dunkelreaktion (Calvin-Zyklus)', sub: 'Stroma · CO₂ → Triosephosphat',
+    id: 'calvin', type: 'steps', anim: true, name: 'Dunkelreaktion (Calvin-Zyklus)', sub: 'Stroma · CO₂ → Triosephosphat',
     intro: 'Der Calvin-Zyklus baut CO₂ mit dem ATP und NADPH der Lichtreaktion in Zucker ein. Die Angaben im Diagramm gelten pro 3 CO₂: Daraus entsteht netto 1 Glycerinaldehyd-3-phosphat. Tippe auf ein Zwischenprodukt, um die Struktur in der Datenbank zu öffnen.',
     bil: { basis: 'pro 3 CO₂ (netto 1 Triosephosphat)', rein: ['3 CO₂', '9 ATP|1', '6 NADPH|2', '6 H⁺'], raus: ['1 G3P', '9 ADP|1', '8 Pᵢ|3', '6 NADP⁺|2', '3 H₂O'] },
     mets: M, start: ['rubp'],

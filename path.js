@@ -199,7 +199,9 @@
     (cur.extra || []).forEach(function (x) {
       h += '<div class="pcard"><h3 class="ph3">' + x.title + '</h3>' + x.items.map(function (it) { return '<div class="prow"><b>' + it[0] + '</b><span>' + it[1] + '</span></div>'; }).join('') + '</div>';
     });
+    if (cur.anim) h = '<div class="pcard"><div id="panim"></div></div>' + h;
     body.innerHTML = h + factsCard();
+    if (cur.anim && window.PhotoAnim) window.PhotoAnim.mountCalvin(document.getElementById('panim'));
     gpreview();
   }
   function learnAnim() {
