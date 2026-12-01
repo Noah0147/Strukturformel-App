@@ -2,7 +2,7 @@
    Der Zustand der Zeichnung ist eine reine Funktion der Zeit t (0..T), dadurch funktionieren Regler und Schrittsprünge. */
 (function () {
   'use strict';
-  var NS = 'http://www.w3.org/2000/svg', T = 44, W = 720, Y0 = 20, H = 540;
+  var NS = 'http://www.w3.org/2000/svg', T = 44, W = 720, Y0 = 20, H = 556;
   var C = { lumen: '#E6F0FB', lumenH: '#F3B7AE', stroma: '#E7F3E1', mem: '#E9D6A4', memLine: '#C9AE6A', ps: '#3F8A4E', b6f: '#8A5FB5', atp: '#E08A2C',
     e: '#1B3A8A', h: '#D0402F', ph: '#F2B600', water: '#4E9AD6', ink: '#1E2B33', mute: '#4D5B63', pq: '#B97B2E', pc: '#3D7BD6', fd: '#C75B7A', fnr: '#7A6A3A', nadp: '#8E989E', nadph: '#2E9E5B' };
   var FONT = 'system-ui, -apple-system, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif';
@@ -143,12 +143,21 @@
   ];
   /* Namens-Blitze: [Start, Ende, Name, Farbe, Ankerx, Ankery] (Anker 'pq' | 'pc' | 'fd' folgt dem Träger) */
   var FLASH = [
-    [0.2, 3.2, 'Photosystem II', C.ps, 95, 232], [4.0, 6.6, 'Wasserspaltungs-Komplex', C.water, 95, 196], [8.0, 10.9, 'Plastochinon (PQ)', C.pq, 'pq'],
-    [11.7, 13.7, 'Cytochrom b₆f', C.b6f, 290, 232], [14.0, 15.4, 'Plastocyanin (PC)', C.pc, 'pc'], [15.6, 17.4, 'Photosystem I', C.ps, 452, 232],
-    [17.5, 18.5, 'Plastocyanin (PC)', C.pc, 'pc'], [18.6, 19.9, 'Ferredoxin (Fd)', C.fd, 'fd'], [20.0, 21.4, 'Photosystem I', C.ps, 452, 232],
-    [21.9, 23.0, 'Ferredoxin (Fd)', C.fd, 'fd'], [23.1, 24.8, 'FNR (Ferredoxin-NADP⁺-Reduktase)', C.fnr, 520, 382],
-    [26.8, 29.0, 'ATP-Synthase', C.atp, 621, 236], [29.2, 30.8, 'c-Ring dreht sich', '#B5651D', 621, 302], [30.9, 33.4, 'F₁: katalytischer Kopf', '#B5651D', 621, 330]
+    [0.2, 3.2, 'Photosystem II', C.ps, 'ps2'], [4.0, 6.6, 'Wasserspaltungs-Komplex', C.water, 'water'], [8.0, 10.9, 'Plastochinon (PQ)', C.pq, 'pq'],
+    [11.7, 13.7, 'Cytochrom b₆f', C.b6f, 'b6f'], [14.0, 15.4, 'Plastocyanin (PC)', C.pc, 'pc'], [15.6, 17.4, 'Photosystem I', C.ps, 'ps1'],
+    [17.5, 18.5, 'Plastocyanin (PC)', C.pc, 'pc'], [18.6, 19.9, 'Ferredoxin (Fd)', C.fd, 'fd'], [20.0, 21.4, 'Photosystem I', C.ps, 'ps1'],
+    [21.9, 23.0, 'Ferredoxin (Fd)', C.fd, 'fd'], [23.1, 24.8, 'FNR (Ferredoxin-NADP⁺-Reduktase)', C.fnr, 'fnr'],
+    [26.8, 29.0, 'ATP-Synthase', C.atp, 'atp'], [29.2, 30.8, 'c-Ring dreht sich', '#B5651D', 'cring'], [30.9, 33.4, 'F₁: katalytischer Kopf', '#B5651D', 'f1']
   ];
+  /* Hervorhebungsrahmen [x, y, w, h, rx]; Träger (pq, pc, fd) folgen ihrer Position */
+  var RING = { ps2: [34, 224, 122, 102, 22], water: [34, 224, 122, 44, 22], b6f: [239, 224, 102, 102, 22], ps1: [394, 224, 117, 102, 22], fnr: [484, 374, 72, 44, 14], atp: [580, 228, 124, 190, 24], cring: [584, 230, 74, 90, 18], f1: [571, 316, 100, 100, 50] };
+  function ringBox(key, PQ, PC, FD) {
+    if (key === 'pq') return [PQ[0] - 46, PQ[1] - 24, 92, 48, 24];
+    if (key === 'pc') return [PC[0] - 28, PC[1] - 28, 56, 56, 28];
+    if (key === 'fd') return [FD[0] - 28, FD[1] - 28, 56, 56, 28];
+    return RING[key] || null;
+  }
+
 
   function Anim(box) {
     var S = {}, svg, dyn, t = 0, play = true, speed = 0.35, lastTs = null, lastStep = -1, drag = false;
@@ -197,6 +206,8 @@
       lab(10, 476, 'Stroma (außen)', 15, C.mute, 700);
 
       S.hl = el('rect', { rx: 16, fill: 'none', stroke: '#F2B600', 'stroke-width': 5, opacity: 0 }, svg);
+      S.glow = el('rect', { fill: 'none', 'stroke-width': 11, opacity: 0 }, svg);
+      S.ring = el('rect', { fill: 'none', 'stroke-width': 4, opacity: 0 }, svg);
       function cplx(x, w, fill, l1, l2, s1, s2) {
         el('rect', { x: x, y: 230, width: w, height: 90, rx: 18, fill: fill, stroke: 'rgba(0,0,0,.2)', 'stroke-width': 1.5 }, svg);
         if (!l2) return clab(x + w / 2, 275, l1, 23, '#fff', 800);
@@ -230,17 +241,17 @@
       clab(520, 396, 'FNR', 16, '#fff', 800);
 
       /* Leiste unten: Symbole mit gleichem Abstand */
-      el('rect', { x: 0, y: 488, width: W, height: 72, fill: '#FFFFFF' }, svg);
+      el('rect', { x: 0, y: 488, width: W, height: 88, fill: '#FFFFFF' }, svg);
       el('line', { x1: 0, y1: 488, x2: W, y2: 488, stroke: '#DDE3E0' }, svg);
       S.leg = [];
       var items = [['Elektron', 14, C.e, 'e^−', 14], ['Proton', 15, C.h, 'H^+', 14], ['Photon', 9, C.ph, '', 0]], tw = items.map(function (it) { return width(it[0], 14.5, 600); }), sum = 0, x0;
       items.forEach(function (it, i) { sum += it[1] * 2 + 10 + tw[i]; });
       var gap = (W - 56 - sum) / (items.length - 1); x0 = 28;
       items.forEach(function (it, i) {
-        var g = el('g', { transform: 'translate(' + (x0 + it[1]) + ' 510)' }, svg);
+        var g = el('g', { transform: 'translate(' + (x0 + it[1]) + ' 508)' }, svg);
         el('circle', { r: it[1], fill: it[2] }, g);
         if (it[3]) { g._t = ctext(g, 0, 0, it[3], it[4], '#fff', 700); g._rad = it[1]; g._reg = 'ball'; S.leg.push(g); }
-        text(svg, x0 + it[1] * 2 + 10, 515, it[0], 14.5, C.ink, 600);
+        text(svg, x0 + it[1] * 2 + 10, 513, it[0], 14.5, C.ink, 600);
         x0 += it[1] * 2 + 10 + tw[i] + gap;
       });
 
@@ -266,8 +277,8 @@
       var cd = [['½ O_2', C.water], ['1 NADPH', C.nadph], ['ca. 1,3 ATP', C.atp]], cw = cd.map(function (c) { return width(c[0], 15, 800) + 30; }), cs = cw.reduce(function (a, b) { return a + b; }, 0), cg = (W - 56 - cs) / 2, cx = 28;
       S.chips = cd.map(function (c, i) {
         var q = el('g', { opacity: 0 }, dyn);
-        el('rect', { x: cx, y: 523, width: cw[i], height: 30, rx: 15, fill: c[1] }, q);
-        ctext(q, cx + cw[i] / 2, 538, c[0], 15, '#fff', 800); cx += cw[i] + cg; return q;
+        el('rect', { x: cx, y: 536, width: cw[i], height: 30, rx: 15, fill: c[1] }, q);
+        ctext(q, cx + cw[i] / 2, 551, c[0], 15, '#fff', 800); cx += cw[i] + cg; return q;
       });
 
       /* Bilanz-Karte am Ende */
@@ -282,7 +293,6 @@
 
       /* Namens-Blitz */
       S.tag = el('g', { opacity: 0 }, svg);
-      S.tagLine = el('line', { stroke: '#999', 'stroke-width': 2.5, 'stroke-dasharray': '5 4', 'stroke-linecap': 'round' }, S.tag);
       S.tagRect = el('rect', { y: 23, height: 30, rx: 15 }, S.tag);
       S.tagText = ctext(S.tag, 0, 38, 'x', 17, '#fff', 800);
     }
@@ -306,7 +316,6 @@
         var h = STEPS[s];
         if (h[6]) { S.hl.setAttribute('x', h[4]); S.hl.setAttribute('y', h[5]); S.hl.setAttribute('width', h[6]); S.hl.setAttribute('height', h[7]); }
       }
-      S.hl.setAttribute('opacity', STEPS[s][6] ? (0.55 + 0.45 * Math.sin(tt * 4)).toFixed(2) : 0);
       var bo = seg(tt, 36.2, 36.8) * (1 - seg(tt, T - 0.9, T - 0.3));
       S.bil.setAttribute('opacity', bo.toFixed(2));
       dyn.setAttribute('opacity', ((1 - 0.88 * bo) * (1 - seg(tt, T - 0.7, T))).toFixed(2));
@@ -413,13 +422,14 @@
       FLASH.forEach(function (f) { if (tt >= f[0] && tt < f[1]) { fi = f; fo = Math.min(seg(tt, f[0], f[0] + 0.25), 1 - seg(tt, f[1] - 0.35, f[1])); } });
       S.tag.setAttribute('opacity', fo.toFixed(2));
       S.title.setAttribute('opacity', (1 - fo).toFixed(2));
+      var rk = S.legKey || (fi && fi[4]), rc = S.legKey ? S.legCol : (fi && fi[3]), rb = rk && ringBox(rk, PQ, PC, FD), ro = S.legKey ? 1 : fo;
+      if (rb) {
+        [S.glow, S.ring].forEach(function (q, k) { q.setAttribute('x', rb[0].toFixed(1)); q.setAttribute('y', rb[1].toFixed(1)); q.setAttribute('width', rb[2]); q.setAttribute('height', rb[3]); q.setAttribute('rx', rb[4]); q.style.stroke = rc; q.setAttribute('opacity', (k ? ro : ro * (0.18 + 0.12 * Math.sin(tt * 6))).toFixed(2)); });
+      } else { S.glow.setAttribute('opacity', 0); S.ring.setAttribute('opacity', 0); }
       if (fi) {
-        var ax = fi[4], ay = fi[5];
-        if (ax === 'pq') { ax = PQ[0]; ay = PQ[1] - 13; } else if (ax === 'pc') { ax = PC[0]; ay = PC[1] - 19; } else if (ax === 'fd') { ax = FD[0]; ay = FD[1] - 19; }
-        var tw2 = width(fi[2], 17, 800) + 30, cx2 = Math.max(tw2 / 2 + 6, Math.min(W - tw2 / 2 - 6, ax));
+        var tw2 = width(fi[2], 17, 800) + 30, cx2 = W / 2;
         S.tagRect.setAttribute('x', (cx2 - tw2 / 2).toFixed(1)); S.tagRect.setAttribute('width', tw2.toFixed(1)); S.tagRect.setAttribute('fill', fi[3]);
         S.tagText._p.cx = cx2; S.tagText._s = null; setC(S.tagText, fi[2]);
-        S.tagLine.setAttribute('x1', cx2.toFixed(1)); S.tagLine.setAttribute('y1', 53); S.tagLine.setAttribute('x2', ax.toFixed(1)); S.tagLine.setAttribute('y2', ay.toFixed(1)); S.tagLine.style.stroke = fi[3];
       }
       if (!drag) $('pa-r').value = tt;
     }
@@ -436,6 +446,7 @@
         var l = LEG[parseInt(b.getAttribute('data-l'), 10)], on = b.getAttribute('aria-pressed') !== 'true', all = box.querySelectorAll('.pa-lb'), j;
         for (j = 0; j < all.length; j++) all[j].setAttribute('aria-pressed', 'false');
         b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        S.legKey = on && RING[l[0]] || on && (l[0] === 'pq' || l[0] === 'pc' || l[0] === 'fd') ? l[0] : null; S.legCol = l[2]; if (!play) setT(t);
         $('pa-leg-info').innerHTML = on ? '<b>' + l[5] + '</b>: ' + l[6] : 'Tippe auf ein Symbol, um den Namen zu sehen.';
       }
     });
