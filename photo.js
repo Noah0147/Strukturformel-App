@@ -608,16 +608,13 @@
   var CP = { ru: [360, 160], pga: [536, 246], bpg: [469, 386], g3p: [251, 386], ru5: [184, 246], m1: [469, 184], m2: [536, 324], m3: [360, 410], m4: [184, 324], m5: [251, 184], src: [360, 285] };
   var OLIVE = '#2A8A47', PH = ['#D93025', '#D93025', '#D93025'], GRAY = '#8A959C', CC = { c: '#4A5A66', r: '#D65A4A', p: '#E08A2C', atp: '#C0561F', gr: '#8E989E' };
   var CENZ = { rubisco: [610, 112, 100, 30, 'RubisCO'], pgk: [652, 322, 100, 30, 'PGK'], gapdh: [360, 462, 100, 30, 'GAPDH'], regen: [88, 322, 112, 30, 'Regeneration'], prk: [190, 150, 90, 30, 'PRK'], src: [360, 285, 150, 56, ''] };
-  var CFLASH = [
-    [3.0, 6.2, 'RubisCO', OLIVE, 'rubisco'], [10.0, 13.4, 'Phosphoglycerat-Kinase (PGK)', OLIVE, 'pgk'], [14.0, 17.2, 'GAP-Dehydrogenase (GAPDH)', OLIVE, 'gapdh'],
-    [21.2, 23.6, 'Regeneration (Transketolase u. a.)', OLIVE, 'regen'], [27.2, 30.0, 'Phosphoribulokinase (PRK)', OLIVE, 'prk']
-  ];
+  var CFLASH = [[3.0, 6.2, 'RubisCO', OLIVE, 'rubisco']];
   var CSTEPS = [
     [0, 9.4, 'CO₂-Fixierung', 'Die <b>RubisCO</b> bindet <b>3 CO₂</b> an <b>3 RuBP</b> (C₅). Die instabilen C₆-Moleküle zerfallen sofort in <b>6 × 3-PGA</b> (C₃).'],
-    [9.4, 13.4, 'Reduktion, Teil 1: ATP', 'Die <b>Phosphoglycerat-Kinase</b> phosphoryliert 6 × 3-PGA mit <b>6 ATP</b> zu 1,3-Bisphosphoglycerat.'],
-    [13.4, 19.0, 'Reduktion, Teil 2: NADPH', 'Die <b>GAP-Dehydrogenase</b> reduziert 6 × 1,3-BPG mit <b>6 NADPH</b> zu G3P, 6 Pᵢ werden frei.'],
+    [9.4, 13.4, 'Reduktion, Teil 1: ATP', '6 × 3-PGA werden mit <b>6 ATP</b> phosphoryliert, es entsteht 1,3-Bisphosphoglycerat.'],
+    [13.4, 19.0, 'Reduktion, Teil 2: NADPH', '6 × 1,3-BPG werden mit <b>6 NADPH</b> zu G3P reduziert, 6 Pᵢ werden frei.'],
     [19.0, 26.4, 'Ausgang und Regeneration', '<b>1 G3P</b> verlässt den Zyklus (Stärke, Saccharose). Aus <b>5 G3P</b> (C₃) entstehen <b>3 Ru5P</b> (C₅).'],
-    [26.4, 33.4, 'RuBP wird zurückgebildet', 'Die <b>Phosphoribulokinase</b> phosphoryliert 3 Ru5P mit <b>3 ATP</b> zu 3 RuBP. Der Zyklus ist geschlossen.'],
+    [26.4, 33.4, 'RuBP wird zurückgebildet', '3 Ru5P werden mit <b>3 ATP</b> phosphoryliert, es entstehen 3 RuBP. Der Zyklus ist geschlossen.'],
     [33.4, TCV, 'Bilanz pro 3 CO₂', '<b>9 ATP</b> und <b>6 NADPH</b> → <b>1 G3P</b>. Pro CO₂ sind das <b>3 ATP</b> und <b>2 NADPH</b>.']
   ];
   var CLEG = [
@@ -628,11 +625,7 @@
     ['co2', 'p', CC.gr, '#fff', 'CO_2', 'Kohlenstoffdioxid', 'Wird von der RubisCO an RuBP gebunden.', null],
     ['atp', 'p', CC.atp, '#fff', 'ATP', 'ATP und ADP', 'Liefert Energie: ATP wird zu ADP + Pᵢ. Stammt aus der Lichtreaktion.', null],
     ['nadph', 'p', C.nadph, '#fff', 'NADPH', 'NADPH und NADP⁺', 'Liefert Elektronen für die Reduktion und wird zu NADP⁺. Stammt aus der Lichtreaktion.', null],
-    ['rubisco', 'r', OLIVE, '#fff', 'RubisCO', 'RubisCO', 'Ribulose-1,5-bisphosphat-Carboxylase/Oxygenase: bindet CO₂ an RuBP. Häufigstes Enzym der Erde.', 'rubisco'],
-    ['pgk', 'r', OLIVE, '#fff', 'PGK', 'Phosphoglycerat-Kinase', 'Überträgt mit ATP eine Phosphatgruppe auf 3-PGA.', 'pgk'],
-    ['gapdh', 'r', OLIVE, '#fff', 'GAPDH', 'GAP-Dehydrogenase (NADP⁺)', 'Reduziert 1,3-BPG mit NADPH zu G3P.', 'gapdh'],
-    ['regen', 'r', OLIVE, '#fff', 'Regen.', 'Regenerationsphase', 'Mehrere Enzyme (Transketolase, Aldolase u. a.) bauen aus 5 G3P drei Ru5P auf.', 'regen'],
-    ['prk', 'r', OLIVE, '#fff', 'PRK', 'Phosphoribulokinase', 'Bildet mit ATP aus Ru5P wieder RuBP.', 'prk']
+    ['rubisco', 'r', OLIVE, '#fff', 'RubisCO', 'RubisCO', 'Ribulose-1,5-bisphosphat-Carboxylase/Oxygenase: bindet CO₂ an RuBP. Häufigstes Enzym der Erde.', 'rubisco']
   ];
   function lin(t, kf) {
     var i, a, b, u;
@@ -702,7 +695,7 @@
         var ph = q[0], r = ph * Math.PI / 180, x = 360 + 185 * Math.sin(r), y = 285 - 125 * Math.cos(r), a = Math.atan2(125 * Math.sin(r), 185 * Math.cos(r)) * 180 / Math.PI;
         el('path', { d: 'M-9 -8 L9 0 L-9 8 Z', fill: GRAY, transform: 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + a.toFixed(1) + ')' }, svg);
       });
-      [['1  Fixierung', 445, 222, 0], ['2  Reduktion', 360, 352, 1], ['3  Regeneration', 268, 222, 2]].forEach(function (l) {
+      [['1  Fixierung', 560, 150, 0], ['2  Reduktion', 600, 425, 1], ['3  Regeneration', 90, 322, 2]].forEach(function (l) {
         var w = width(l[0], 15, 800) + 26;
         el('rect', { x: l[1] - w / 2, y: l[2] - 15, width: w, height: 30, rx: 15, fill: PH[l[3]] }, svg);
         ctext(svg, l[1], l[2], l[0], 15, '#fff', 800);
@@ -713,7 +706,7 @@
       ctext(svg, 360, 296, 'ATP + NADPH', 14, C.ink, 700);
       /* Enzyme */
       S.enz = {};
-      ['rubisco', 'pgk', 'gapdh', 'regen', 'prk'].forEach(function (k) {
+      ['rubisco'].forEach(function (k) {
         var e = CENZ[k];
         el('rect', { x: e[0] - e[2] / 2, y: e[1] - e[3] / 2, width: e[2], height: e[3], rx: 9, fill: OLIVE }, svg);
         ctext(svg, e[0], e[1], e[4], 16, '#fff', 800);
@@ -796,7 +789,7 @@
       put(S.pa, [pa[0], pa[1], vis]); put(S.pb, [pb[0], pb[1], vis]);
 
       /* Energieträger aus der Lichtreaktion (Mitte) */
-      var q = K([[9.6, 360, 285, 0], [9.8, 360, 285, 1], [11.0, 652, 284, 1], [12.5, 652, 284, 1], [12.6, 652, 284, 1], [13.8, 360, 285, 0]]);
+      var q = K([[9.6, 360, 285, 0], [9.8, 360, 285, 1], [11.0, 640, 284, 1], [12.5, 640, 284, 1], [12.6, 640, 284, 1], [13.8, 360, 285, 0]]);
       setTok(S.atp, tt < 12.4 ? '6 ATP' : '6 ADP', 66, tt < 12.4 ? CC.atp : CC.gr);
       put(S.atp, [q[0], q[1], q[2]], 1);
       q = K([[13.6, 360, 300, 0], [13.8, 360, 300, 1], [15.0, 452, 462, 1], [16.2, 452, 462, 1], [16.3, 452, 462, 1], [17.5, 360, 300, 0]]);
