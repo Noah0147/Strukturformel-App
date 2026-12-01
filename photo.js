@@ -606,7 +606,7 @@
   /* ================= Dunkelreaktion: Calvin-Zyklus (pro 3 CO₂) ================= */
   var TCV = 41;
   var CP = { ru: [360, 160], pga: [536, 246], bpg: [469, 386], g3p: [251, 386], ru5: [184, 246], m1: [469, 184], m2: [536, 324], m3: [360, 410], m4: [184, 324], m5: [251, 184], src: [360, 285] };
-  var OLIVE = '#7B3FE4', PH = ['#1E7FE0', '#E5367F', '#16A34A'], CC = { c: '#4A5A66', r: '#D65A4A', p: '#E08A2C', atp: '#C0561F', gr: '#8E989E' };
+  var OLIVE = '#2A8A47', PH = ['#D93025', '#D93025', '#D93025'], GRAY = '#8A959C', CC = { c: '#4A5A66', r: '#D65A4A', p: '#E08A2C', atp: '#C0561F', gr: '#8E989E' };
   var CENZ = { rubisco: [610, 112, 100, 30, 'RubisCO'], pgk: [652, 322, 100, 30, 'PGK'], gapdh: [360, 462, 100, 30, 'GAPDH'], regen: [88, 322, 112, 30, 'Regeneration'], prk: [190, 150, 90, 30, 'PRK'], src: [360, 285, 150, 56, ''] };
   var CFLASH = [
     [3.0, 6.2, 'RubisCO', OLIVE, 'rubisco'], [10.0, 13.4, 'Phosphoglycerat-Kinase (PGK)', OLIVE, 'pgk'], [14.0, 17.2, 'GAP-Dehydrogenase (GAPDH)', OLIVE, 'gapdh'],
@@ -696,11 +696,11 @@
       function ep(ph) { var r = ph * Math.PI / 180; return [360 + 185 * Math.sin(r), 285 - 125 * Math.cos(r)]; }
       [[0, 72, 0], [72, 216, 1], [216, 360, 2]].forEach(function (a) {
         var p1 = ep(a[0]), p2 = ep(a[1]);
-        el('path', { d: 'M' + p1[0].toFixed(1) + ' ' + p1[1].toFixed(1) + ' A185 125 0 ' + (a[1] - a[0] > 180 ? 1 : 0) + ' 1 ' + p2[0].toFixed(1) + ' ' + p2[1].toFixed(1), fill: 'none', stroke: PH[a[2]], 'stroke-width': 6, 'stroke-linecap': 'round', opacity: 0.55 }, svg);
+        el('path', { d: 'M' + p1[0].toFixed(1) + ' ' + p1[1].toFixed(1) + ' A185 125 0 ' + (a[1] - a[0] > 180 ? 1 : 0) + ' 1 ' + p2[0].toFixed(1) + ' ' + p2[1].toFixed(1), fill: 'none', stroke: GRAY, 'stroke-width': 5, 'stroke-linecap': 'round', opacity: 0.6 }, svg);
       });
       [[36, 0], [108, 1], [180, 1], [252, 2], [324, 2]].forEach(function (q) {
         var ph = q[0], r = ph * Math.PI / 180, x = 360 + 185 * Math.sin(r), y = 285 - 125 * Math.cos(r), a = Math.atan2(125 * Math.sin(r), 185 * Math.cos(r)) * 180 / Math.PI;
-        el('path', { d: 'M-9 -8 L9 0 L-9 8 Z', fill: PH[q[1]], transform: 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + a.toFixed(1) + ')' }, svg);
+        el('path', { d: 'M-9 -8 L9 0 L-9 8 Z', fill: GRAY, transform: 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + a.toFixed(1) + ')' }, svg);
       });
       [['1  Fixierung', 445, 222, 0], ['2  Reduktion', 360, 352, 1], ['3  Regeneration', 268, 222, 2]].forEach(function (l) {
         var w = width(l[0], 15, 800) + 26;
@@ -721,7 +721,7 @@
       /* Zustände und Beschriftungen */
       [['RuBP (C_5)', 360, 126, 0], ['3-PGA (C_3)', 618, 190, 1], ['1,3-BPG (C_3)', 480, 340, 2], ['G3P (C_3)', 242, 340, 3], ['Ru5P (C_5)', 130, 205, 4]].forEach(function (l) {
         var w = width(l[0], 17, 800) + 20;
-        el('rect', { x: l[1] - w / 2, y: l[2] - 15, width: w, height: 30, rx: 10, fill: '#FFFFFF', stroke: PH[[0, 0, 1, 1, 2][l[3]]], 'stroke-width': 2.5 }, svg);
+        el('rect', { x: l[1] - w / 2, y: l[2] - 15, width: w, height: 30, rx: 10, fill: '#FFFFFF' }, svg);
         ctext(svg, l[1], l[2], l[0], 17, C.ink, 800);
       });
       el('rect', { x: 13, y: 442, width: 150, height: 30, rx: 15, fill: '#FFFFFF', stroke: '#CBD5D1', 'stroke-width': 1.5 }, svg);
