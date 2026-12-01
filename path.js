@@ -437,7 +437,7 @@
       '<circle cx="40" cy="26" r="7" fill="' + G.rd + '"/><circle cx="110" cy="28" r="7" fill="' + G.rd + '"/><circle cx="156" cy="24" r="7" fill="' + G.rd + '"/><circle cx="208" cy="106" r="9" fill="' + G.or + '"/>')
   };
   THUMB.photosynthese = THUMB.photo;
-  THUMB.calvin = tsvg('#E7F3E1', '<circle cx="120" cy="68" r="40" fill="none" stroke="' + G.ps + '" stroke-width="6"/>' + ring(120, 68, 40, 5, 11, G.ps) + '<circle cx="30" cy="34" r="11" fill="#8E989E"/><text x="30" y="39" text-anchor="middle" font-size="12" font-weight="800" fill="#fff" font-family="system-ui,sans-serif">CO₂</text>' + arrow(44, 40, 80, 52) + '<circle cx="210" cy="100" r="12" fill="' + G.or + '"/>' + arrow(166, 86, 194, 96));
+  THUMB.calvin = tsvg('#E7F3E1', '<circle cx="104" cy="68" r="46" fill="none" stroke="#8A959C" stroke-width="5" stroke-dasharray="2 9" stroke-linecap="round"/>' + ring(104, 68, 46, 5, 9, '#4A5A66') + '<circle cx="104" cy="22" r="9" fill="#D65A4A"/><rect x="74" y="54" width="60" height="28" rx="14" fill="#8E989E"/><text x="104" y="73" text-anchor="middle" font-size="15" font-weight="800" fill="#fff" font-family="system-ui,sans-serif">CO₂</text>' + arrow(152, 68, 196, 68, '#8A959C') + '<circle cx="214" cy="68" r="12" fill="' + G.ps + '"/>');
   var GROUPS = [
     { id: 'ps', name: 'Photosynthese', sub: 'Licht- und Dunkelreaktion', thumb: 'photo', ids: ['photosynthese', 'calvin'] },
     { id: 'zr', name: 'Zellatmung', sub: 'Von Glucose bis zur Atmungskette', thumb: 'atmung', ids: ['ueberblick', 'glykolyse', 'pdh', 'citratzyklus', 'atmungskette'] }

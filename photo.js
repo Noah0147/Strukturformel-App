@@ -696,7 +696,7 @@
       function ep(ph) { var r = ph * Math.PI / 180; return [360 + 185 * Math.sin(r), 285 - 125 * Math.cos(r)]; }
       [[0, 72, 0], [72, 216, 1], [216, 360, 2]].forEach(function (a) {
         var p1 = ep(a[0]), p2 = ep(a[1]);
-        el('path', { d: 'M' + p1[0].toFixed(1) + ' ' + p1[1].toFixed(1) + ' A185 125 0 ' + (a[1] - a[0] > 180 ? 1 : 0) + ' 1 ' + p2[0].toFixed(1) + ' ' + p2[1].toFixed(1), fill: 'none', stroke: GRAY, 'stroke-width': 5, 'stroke-linecap': 'round', opacity: 0.6 }, svg);
+        el('path', { d: 'M' + p1[0].toFixed(1) + ' ' + p1[1].toFixed(1) + ' A185 125 0 ' + (a[1] - a[0] > 180 ? 1 : 0) + ' 1 ' + p2[0].toFixed(1) + ' ' + p2[1].toFixed(1), fill: 'none', stroke: GRAY, 'stroke-width': 3, 'stroke-dasharray': '3 8', 'stroke-linecap': 'round', opacity: 1 }, svg);
       });
       [[36, 0], [108, 1], [180, 1], [252, 2], [324, 2]].forEach(function (q) {
         var ph = q[0], r = ph * Math.PI / 180, x = 360 + 185 * Math.sin(r), y = 285 - 125 * Math.cos(r), a = Math.atan2(125 * Math.sin(r), 185 * Math.cos(r)) * 180 / Math.PI;
@@ -719,11 +719,7 @@
         ctext(svg, e[0], e[1], e[4], 16, '#fff', 800);
       });
       /* Zustände und Beschriftungen */
-      [['RuBP (C_5)', 360, 126, 0], ['3-PGA (C_3)', 618, 190, 1], ['1,3-BPG (C_3)', 480, 340, 2], ['G3P (C_3)', 242, 340, 3], ['Ru5P (C_5)', 130, 205, 4]].forEach(function (l) {
-        var w = width(l[0], 17, 800) + 20;
-        el('rect', { x: l[1] - w / 2, y: l[2] - 15, width: w, height: 30, rx: 10, fill: '#FFFFFF' }, svg);
-        ctext(svg, l[1], l[2], l[0], 17, C.ink, 800);
-      });
+      [['RuBP (C_5)', 360, 130], ['3-PGA (C_3)', 618, 190], ['1,3-BPG (C_3)', 480, 340], ['G3P (C_3)', 242, 340], ['Ru5P (C_5)', 130, 205]].forEach(function (l) { ctext(svg, l[1], l[2], l[0], 17, C.ink, 800); });
       el('rect', { x: 13, y: 442, width: 150, height: 30, rx: 15, fill: '#FFFFFF', stroke: '#CBD5D1', 'stroke-width': 1.5 }, svg);
       ctext(svg, 88, 457, 'Stärke, Saccharose', 13.5, C.ink, 700);
       S.glow = el('rect', { fill: 'none', 'stroke-width': 11, opacity: 0 }, svg);
