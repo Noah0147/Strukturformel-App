@@ -2,7 +2,7 @@
    Der Zustand der Zeichnung ist eine reine Funktion der Zeit t (0..T je Modus), dadurch funktionieren Regler und Schrittsprünge. */
 (function () {
   'use strict';
-  var NS = 'http://www.w3.org/2000/svg', TL = 44, TC = 36.5, W = 720, Y0 = -22, H = 598;
+  var NS = 'http://www.w3.org/2000/svg', TL = 44, TC = 36.5, W = 720, Y0 = 20, H = 556;
   var C = { lumen: '#E6F0FB', lumenH: '#F3B7AE', stroma: '#E7F3E1', mem: '#E9D6A4', memLine: '#C9AE6A', ps: '#3F8A4E', b6f: '#8A5FB5', atp: '#E08A2C',
     e: '#1B3A8A', h: '#D0402F', ph: '#F2B600', water: '#4E9AD6', ink: '#1E2B33', mute: '#4D5B63', pq: '#B97B2E', pc: '#3D7BD6', fd: '#C75B7A', fnr: '#7A6A3A', nadp: '#8E989E', nadph: '#2E9E5B' };
   var FONT = 'system-ui, -apple-system, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif';
@@ -143,30 +143,6 @@
     [19.2, 28.4, 'ATP-Synthese', 'Die <b>4 H⁺</b> drehen den c-Ring um ca. 103°. In F₁ ändern die β-Zentren schrittweise ihre Form. Das ergibt ca. <b>0,9 ATP</b> pro Elektronenpaar, aber <b>kein NADPH</b>.'],
     [28.4, 36.5, 'Bilanz: zyklisch', '<b>2 Photonen</b> → ca. <b>0,9 ATP</b>, kein NADPH, kein O₂. Dieses Zusatz-ATP hebt das ATP : NADPH-Verhältnis auf den Bedarf des Calvin-Zyklus.']
   ];
-  var SENT = [
-    [0, 3.4, 'Je 1 Photon regt P680 an: Es gibt ein Elektron ab.'],
-    [3.4, 5.0, 'Wasser wird gespalten: H_2O → ½ O_2 + 2 H^+ + 2 e^−.'],
-    [5.0, 7.6, 'Die e^− füllen P680 wieder auf, die H^+ bleiben im Lumen.'],
-    [7.6, 11.6, 'PQ nimmt 2 e^− und 2 H^+ aus dem Stroma auf (→ PQH_2).'],
-    [11.6, 15.0, 'Cyt b_6f (Q-Zyklus): 4 H^+ gelangen ins Lumen.'],
-    [15.0, 20.4, 'PC bringt die e^− einzeln zu PS I, ein Photon regt P700 an.'],
-    [20.4, 26.4, 'Fd bringt die e^− zur FNR: NADP^+ + 2 e^− + H^+ → NADPH.'],
-    [26.4, 29.0, 'Die H^+ strömen durch die a-Untereinheit auf den c-Ring.'],
-    [29.0, 33.0, 'Jedes H^+ dreht den Ring weiter: β-Zentren ändern ihre Form.'],
-    [33.0, 35.4, 'Nach 120° Drehung ist 1 ATP fertig und wird freigesetzt.'],
-    [35.4, 99, 'Bilanz: 4 Photonen → ½ O_2, 1 NADPH und ca. 1,3 ATP.']
-  ];
-  var SENT_C = [
-    [0, 3.4, '2 Photonen regen P700 an: Es gibt je 1 e^− an Fd ab.'],
-    [3.4, 6.4, 'Fd gibt das e^− an PQ weiter, nicht an die FNR.'],
-    [6.4, 10.8, 'Das zweite e^− folgt: PQ nimmt 2 e^− und 2 H^+ auf (→ PQH_2).'],
-    [10.8, 14.0, 'Cyt b_6f (Q-Zyklus): 4 H^+ gelangen ins Lumen.'],
-    [14.0, 19.2, 'PC bringt die e^− zurück zu P700: Der Kreis ist geschlossen.'],
-    [19.2, 22.0, 'Die H^+ strömen durch die a-Untereinheit auf den c-Ring.'],
-    [22.0, 24.6, 'Jedes H^+ dreht den Ring weiter: β-Zentren ändern ihre Form.'],
-    [24.6, 28.4, 'Ergebnis: ca. 0,9 ATP, aber kein NADPH und kein O_2.'],
-    [28.4, 99, 'Bilanz: nur ATP, es entsteht weder NADPH noch O_2.']
-  ];
 
   var LEG = [
     ['e', 'c', C.e, '#fff', 'e^−', 'Elektron (e⁻)', 'Wandert durch die Kette. Die Energie dafür stammt aus dem Licht.'],
@@ -249,14 +225,12 @@
       el('line', { x1: 0, y1: 300, x2: W, y2: 300, stroke: C.memLine, 'stroke-width': 2 }, svg);
       el('rect', { x: 0, y: Y0, width: W, height: 56 - Y0, fill: '#FFFFFF' }, svg);
       el('line', { x1: 0, y1: 56, x2: W, y2: 56, stroke: '#DDE3E0' }, svg);
-      S.modeLab = text(svg, 12, 8, 'Nicht-zyklischer Fluss', 14, C.mute, 700);
-      text(svg, W - 12, 8, 'Thylakoidmembran', 14, C.mute, 700, 'end');
-      S.sent = ctext(svg, W / 2, 37, 'x', 16, C.ink, 700);
+      S.modeLab = text(svg, 12, 43, 'Nicht-zyklischer Fluss', 14, C.mute, 700);
+      text(svg, W - 12, 43, 'Thylakoidmembran', 14, C.mute, 700, 'end');
       S.labels = [];
       function lab(x, y, s, size, fill, w, anc) { var q = text(svg, x, y, s, size, fill, w, anc); S.labels.push(q); return q; }
       function clab(cx, cy, s, size, fill, w) { var q = ctext(svg, cx, cy, s, size, fill, w); S.labels.push(q); return q; }
       lab(10, 82, 'Lumen (innen)', 15, C.mute, 700);
-      lab(330, 80, 'viele H^+ → rötlich, pH ↓', 13.5, C.mute, 600, 'middle');
       lab(10, 476, 'Stroma (außen)', 15, C.mute, 700);
 
       S.hl = el('rect', { rx: 16, fill: 'none', stroke: '#F2B600', 'stroke-width': 5, opacity: 0 }, svg);
@@ -367,8 +341,8 @@
 
       /* Namens-Blitz */
       S.tag = el('g', { opacity: 0 }, svg);
-      S.tagRect = el('rect', { y: -11, height: 28, rx: 14 }, S.tag);
-      S.tagText = ctext(S.tag, 0, 3, 'x', 16, '#fff', 800);
+      S.tagRect = el('rect', { y: 24, height: 28, rx: 14 }, S.tag);
+      S.tagText = ctext(S.tag, 0, 38, 'x', 16, '#fff', 800);
     }
 
     function riding(tt, kf, off) { var p = track(tt, kf); return [p[0] + off[0], p[1] + off[1], 1]; }
@@ -378,8 +352,8 @@
     }
 
     var MODES = [
-      { T: TL, steps: STEPS, sent: SENT, flash: FLASH, name: 'Nicht-zyklischer Fluss' },
-      { T: TC, steps: STEPS_C, sent: SENT_C, flash: FLASH_C, name: 'Zyklischer Fluss um PS I' }
+      { T: TL, steps: STEPS, flash: FLASH, name: 'Nicht-zyklischer Fluss' },
+      { T: TC, steps: STEPS_C, flash: FLASH_C, name: 'Zyklischer Fluss um PS I' }
     ];
     function hideDyn() {
       [].concat(S.ph, S.hp, S.sp, S.we, S.e, S.chips, S.chipsC, [S.water, S.o2, S.pq, S.pc, S.fd, S.nadp, S.adp, S.atpP]).forEach(function (g) { g.setAttribute('opacity', 0); });
@@ -557,11 +531,6 @@
       CTX = { PQ: PQ, PC: PC, FD: FD };
     }
 
-    function setSent(txt) {
-      if (S.sent._txt === txt) return; S.sent._txt = txt;
-      var w = width(txt, 16, 700), size = w > 680 ? 16 * 680 / w : 16;
-      S.sent._p.size = size; S.sent._s = null; setC(S.sent, txt);
-    }
     function decor(tt, M) {
       var i, s = stepOf(tt, M.steps), PQ = CTX.PQ, PC = CTX.PC, FD = CTX.FD;
       if (s !== lastStep) {
@@ -572,7 +541,6 @@
         var bs = box.querySelectorAll('#pa-steps button');
         for (i = 0; i < bs.length; i++) bs[i].setAttribute('aria-current', i === s ? 'step' : 'false');
       }
-      for (i = 0; i < M.sent.length; i++) if (tt >= M.sent[i][0] && tt < M.sent[i][1]) { setSent(M.sent[i][2]); break; }
       var fo = 0, fi = null;
       M.flash.forEach(function (f) { if (tt >= f[0] && tt < f[1]) { fi = f; fo = Math.min(seg(tt, f[0], f[0] + 0.25), 1 - seg(tt, f[1] - 0.35, f[1])); } });
       S.tag.setAttribute('opacity', fo.toFixed(2));
