@@ -607,7 +607,7 @@
   var TCV = 41;
   var CP = { ru: [360, 160], pga: [536, 246], bpg: [469, 386], g3p: [251, 386], ru5: [184, 246], m1: [469, 184], m2: [536, 324], m3: [360, 410], m4: [184, 324], m5: [251, 184], src: [360, 285] };
   var OLIVE = '#2A8A47', PH = ['#D93025', '#D93025', '#D93025'], GRAY = '#8A959C', CC = { c: '#4A5A66', r: '#D65A4A', p: '#E08A2C', atp: '#C0561F', gr: '#8E989E' };
-  var CENZ = { rubisco: [508, 99, 100, 30, 'RubisCO'], pgk: [652, 322, 100, 30, 'PGK'], gapdh: [360, 462, 100, 30, 'GAPDH'], regen: [88, 322, 112, 30, 'Regeneration'], prk: [190, 150, 90, 30, 'PRK'], src: [360, 285, 150, 56, ''] };
+  var CENZ = { rubisco: [508, 92, 100, 30, 'RubisCO'], pgk: [652, 322, 100, 30, 'PGK'], gapdh: [360, 462, 100, 30, 'GAPDH'], regen: [88, 322, 112, 30, 'Regeneration'], prk: [190, 150, 90, 30, 'PRK'], src: [360, 285, 150, 56, ''] };
   var CFLASH = [[3.0, 6.2, 'RubisCO', OLIVE, 'rubisco']];
   var CSTEPS = [
     [0, 9.4, 'CO₂-Fixierung', 'Die <b>RubisCO</b> bindet <b>3 CO₂</b> an <b>3 RuBP</b> (C₅). Die instabilen C₆-Moleküle zerfallen sofort in <b>6 × 3-PGA</b> (C₃).'],
@@ -707,15 +707,15 @@
         var p = ringPt(ph, 0);
         el('path', { d: 'M-9 -8 L9 0 L-9 8 Z', fill: GRAY, transform: 'translate(' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + ') rotate(' + ph + ')' }, svg);
       });
-      [['1. Fixierung', 62, 0], ['2. Reduktion', 118, 1], ['3. Regeneration', 270, 2]].forEach(function (l) {
+      [['1. Fixierung', 56, 0], ['2. Reduktion', 112, 1], ['3. Regeneration', 266, 2]].forEach(function (l) {
         var pt = ringPt(l[1], 80), w = width(l[0], 15, 800) + 26;
         el('rect', { x: pt[0] - w / 2, y: pt[1] - 15, width: w, height: 30, rx: 15, fill: PH[l[2]] }, svg);
         ctext(svg, pt[0], pt[1], l[0], 15, '#fff', 800);
       });
       /* Lichtreaktion als Quelle in der Mitte */
-      el('rect', { x: 310, y: 253, width: 100, height: 44, rx: 14, fill: '#E9D6A4', stroke: '#C9AE6A', 'stroke-width': 2 }, svg);
-      ctext(svg, 360, 268, 'Lichtreaktion', 13.5, C.ink, 800);
-      ctext(svg, 360, 285, 'ATP + NADPH', 12.5, C.ink, 700);
+      el('rect', { x: 314, y: 252, width: 92, height: 42, rx: 13, fill: '#E9D6A4', stroke: '#C9AE6A', 'stroke-width': 2 }, svg);
+      ctext(svg, 360, 266, 'Lichtreaktion', 12.5, C.ink, 800);
+      ctext(svg, 360, 282, 'ATP + NADPH', 11.5, C.ink, 700);
       /* Enzyme */
       S.enz = {};
       ['rubisco'].forEach(function (k) {
@@ -745,7 +745,7 @@
       });
 
       dyn = el('g', {}, svg);
-      S.act = el('g', { opacity: 0 }, dyn); S.actC = el('circle', { r: 54, fill: '#F5B93A', 'fill-opacity': 0.28, stroke: '#E39A1B', 'stroke-width': 3, 'stroke-dasharray': '5 5' }, S.act);
+      S.act = el('g', { opacity: 0 }, dyn); S.actC = el("circle", { r: 66, fill: '#F5B93A', 'fill-opacity': 0.28, stroke: '#E39A1B', 'stroke-width': 3, 'stroke-dasharray': '5 5' }, S.act);
       S.ru = mkChain(dyn); S.c6 = mkChain(dyn); S.pa = mkChain(dyn); S.pb = mkChain(dyn); S.ex = mkChain(dyn); S.rn = mkChain(dyn);
       S.co = pill(dyn, 70, 28, CC.gr, '3 CO_2', 15);
       S.atp = pill(dyn, 66, 28, CC.atp, '6 ATP', 15);
@@ -786,15 +786,15 @@
       dyn.setAttribute('opacity', ((1 - 0.9 * bo) * (1 - seg(tt, TCV - 0.7, TCV))).toFixed(2));
 
       /* 1 Fixierung */
-      var rp = ringPt(0, 0), cp = ringPt(6, 0);
+      var SH = -5.3, rp = ringPt(SH, 0), cp = ringPt(0.7, 0);
       setChain(S.ru, 5, 1, 1, '×3', -1);
-      putR(S.ru, [rp[0], rp[1] + (tt > 4.3 && tt < 5 ? 2 * Math.sin(tt * 40) : 0), seg(tt, 0, 0.6) * (1 - seg(tt, 4.9, 5.1))], 0);
+      putR(S.ru, [rp[0], rp[1] + (tt > 4.3 && tt < 5 ? 2 * Math.sin(tt * 40) : 0), seg(tt, 0, 0.6) * (1 - seg(tt, 4.9, 5.1))], SH);
       put(S.co, K([[2.4, 235, 76, 0], [2.8, 235, 76, 1], [4.6, 345, 86, 1], [5.0, 358, 90, 0]]));
       setChain(S.c6, 6, 1, 1, '×3', 5);
-      putR(S.c6, [cp[0] + (tt > 5.2 && tt < 6 ? 2 * Math.sin(tt * 40) : 0), cp[1], seg(tt, 5.0, 5.15) * (1 - seg(tt, 6.1, 6.3))], 6, pop(tt, 5.0));
+      putR(S.c6, [cp[0] + (tt > 5.2 && tt < 6 ? 2 * Math.sin(tt * 40) : 0), cp[1], seg(tt, 5.0, 5.15) * (1 - seg(tt, 6.1, 6.3))], 0.7, pop(tt, 5.0));
 
       /* Zwei 3-C-Ketten (PA, PB) laufen durch die Reduktion; bei ATP bzw. NADPH bleiben sie stehen */
-      var base = [[6.2, 6, 0], [6.4, 6, 1], [9.4, 72, 1], [11.9, 72, 1], [13.2, 144, 1], [15.9, 144, 1], [17.0, 180, 1], [18.2, 216, 1], [20.4, 216, 1], [22.0, 252, 1], [22.7, 252, 1]];
+      var base = [[6.2, 0.7, 0], [6.4, 0.7, 1], [9.4, 72, 1], [11.9, 72, 1], [13.2, 144, 1], [15.9, 144, 1], [17.0, 180, 1], [18.2, 216, 1], [20.4, 216, 1], [22.0, 252, 1], [22.7, 252, 1]];
       var vis = seg(tt, 6.2, 6.4) * (1 - seg(tt, 22.6, 22.9)), bp = (tt >= 11.3 && tt < 15.4);
       setChain(S.pa, 3, bp ? 1 : 0, 1, '×3', -1);
       setChain(S.pb, 3, bp ? 1 : 0, 1, tt >= 19.0 ? '×2' : '×3', 2);
@@ -807,11 +807,11 @@
       q = K(path(9.6, 10.2, 10.5, 10.9, 11.9, [105, 100, 50], 0, [72, 48]));
       setTok(S.atp, tt < 11.3 ? '6 ATP' : '6 ADP', 66, tt < 11.3 ? CC.atp : CC.gr);
       put(S.atp, q);
-      if (tt >= 10.9 && tt < 11.9) { act = Math.min(seg(tt, 10.9, 11.1), 1 - seg(tt, 11.7, 11.9)); ac = [72, 12]; }
+      if (tt >= 10.9 && tt < 11.9) { act = Math.min(seg(tt, 10.9, 11.1), 1 - seg(tt, 11.7, 11.9)); ac = [72, 26]; }
       q = K(path(13.4, 14.0, 14.4, 14.9, 15.9, [180, 172, 50], 0, [144, 48]));
       setTok(S.nadph, tt < 15.4 ? '6 NADPH' : '6 NADP^+', 90, tt < 15.4 ? C.nadph : CC.gr);
       put(S.nadph, q);
-      if (tt >= 14.9 && tt < 15.9) { act = Math.min(seg(tt, 14.9, 15.1), 1 - seg(tt, 15.7, 15.9)); ac = [144, 12]; }
+      if (tt >= 14.9 && tt < 15.9) { act = Math.min(seg(tt, 14.9, 15.1), 1 - seg(tt, 15.7, 15.9)); ac = [144, 26]; }
       put(S.pi, K([[15.4, 555, 492, 0], [15.6, 560, 496, 1], [16.8, 600, 505, 1], [17.4, 622, 508, 0]]));
 
       /* Ausgang: 1 G3P */
@@ -827,8 +827,8 @@
       q = K(path(26.0, 26.5, 26.8, 27.1, 28.0, [320, 315, 50], 0, [288, 48]));
       setTok(S.atp2, tt < 27.6 ? '3 ATP' : '3 ADP', 66, tt < 27.6 ? CC.atp : CC.gr);
       put(S.atp2, q);
-      if (tt >= 27.1 && tt < 28.0) { act = Math.min(seg(tt, 27.1, 27.3), 1 - seg(tt, 27.8, 28.0)); ac = [288, 12]; }
-      if (ac) { var ap = ringPt(ac[0], ac[1]); S.act.setAttribute('transform', 'translate(' + ap[0].toFixed(1) + ' ' + ap[1].toFixed(1) + ')'); S.actC.setAttribute('r', (50 + 5 * Math.sin(tt * 9)).toFixed(1)); S.act.setAttribute('opacity', act.toFixed(2)); } else S.act.setAttribute('opacity', 0);
+      if (tt >= 27.1 && tt < 28.0) { act = Math.min(seg(tt, 27.1, 27.3), 1 - seg(tt, 27.8, 28.0)); ac = [288, 26]; }
+      if (ac) { var ap = ringPt(ac[0], ac[1]); S.act.setAttribute('transform', 'translate(' + ap[0].toFixed(1) + ' ' + ap[1].toFixed(1) + ')'); S.actC.setAttribute('r', (65 + 3 * Math.sin(tt * 9)).toFixed(1)); S.act.setAttribute('opacity', act.toFixed(2)); } else S.act.setAttribute('opacity', 0);
 
       /* Chips */
       var ca = tt >= 27.6 ? 'ATP verbraucht: 9' : 'ATP verbraucht: 6';
