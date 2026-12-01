@@ -637,17 +637,28 @@
   var RR = 185, CY = 275;
   function ringPt(ph, d) { var r = ph * Math.PI / 180; return [360 + (RR + d) * Math.sin(r), CY - (RR + d) * Math.cos(r)]; }
   function chPt(ph) { return ringPt(ph, 0); }
-  function onRing(tt, kf, dy) { var v = lin(tt, kf.map(function (k) { return [k[0], k[1], 0, k[2]]; })), p = chPt(v[0]); return [p[0], p[1] + (dy || 0), v[2]]; }
+  function onRing(tt, kf, dr) { var v = lin(tt, kf.map(function (k) { return [k[0], k[1], 0, k[2]]; })), p = ringPt(v[0], dr || 0); return [p[0], p[1], v[2], v[0]]; }
+  function labelPos(ph, str, g) {
+    var hw = width(str, 16, 800) / 2 + 3, hh = 11, r = ph * Math.PI / 180, rho, cx, cy, m;
+    for (rho = 0; rho < RR; rho += 0.25) { cx = rho * Math.sin(r); cy = -rho * Math.cos(r); m = Math.max(Math.hypot(Math.abs(cx) + hw, Math.abs(cy) + hh)); if (m >= RR - g) break; }
+    return [360 + cx, CY + cy];
+  }
   function shiftY(kf, dy) { return kf.map(function (k) { return [k[0], k[1], k[2] + dy, k[3]]; }); }
   function mkChain(parent) { var g = el('g', { opacity: 0 }, parent); g._k = ''; return g; }
   /* Kohlenstoff-Kette: n C-Atome (Perlen), Phosphat links/rechts, Zähler-Plakette, red = Index des neuen C-Atoms */
   function setChain(g, n, pl, pr, badge, red) {
-    var key = [n, pl, pr, badge, red].join('|'); if (g._k === key) return; g._k = key; g.textContent = '';
-    var gap = 15, w = (n - 1) * gap, x0 = -w / 2, k, xl = x0 - 21, xr = x0 + w + 21, xm = pr ? xr + 8.5 : x0 + w + 6.5;
+    var key = [n, pl, pr, badge, red].join('|'); if (g._k === key) return; g._k = key; g.textContent = ''; g._sub = [];
+    var gap = 15, w = (n - 1) * gap, x0 = -w / 2, k, xl = x0 - 21, xr = x0 + w + 21, xm = pr ? xr + 8.5 : x0 + w + 6.5, sg;
     el('line', { x1: pl ? xl : x0, y1: 0, x2: pr ? xr : x0 + w, y2: 0, stroke: '#7B8A94', 'stroke-width': 3 }, g);
     for (k = 0; k < n; k++) el('circle', { cx: x0 + k * gap, cy: 0, r: 6.5, fill: k === red ? CC.r : CC.c }, g);
-    [[pl, xl], [pr, xr]].forEach(function (q) { if (q[0]) { el('circle', { cx: q[1], cy: 0, r: 8.5, fill: CC.p }, g); ctext(g, q[1], 0, 'P', 10.5, '#fff', 800); } });
-    if (badge) { el('rect', { x: xm + 4, y: -9, width: 30, height: 18, rx: 9, fill: '#1E2B33' }, g); ctext(g, xm + 19, 0, badge, 12, '#fff', 800); }
+    [[pl, xl], [pr, xr]].forEach(function (q) { if (q[0]) { sg = el('g', {}, g); el('circle', { r: 8.5, fill: CC.p }, sg); ctext(sg, 0, 0, 'P', 10.5, '#fff', 800); g._sub.push([sg, q[1], 0]); } });
+    if (badge) { sg = el('g', {}, g); el('rect', { x: -15, y: -9, width: 30, height: 18, rx: 9, fill: '#1E2B33' }, sg); ctext(sg, 0, 0, badge, 12, '#fff', 800); g._sub.push([sg, xm + 19, 0]); }
+  }
+  /* Kette auf der Kreisbahn: Drehung = Tangente, Beschriftungen bleiben aufrecht */
+  function putR(g, p, ang, sc) {
+    g.setAttribute('transform', 'translate(' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + ') rotate(' + ang.toFixed(1) + ')' + (sc != null && sc !== 1 ? ' scale(' + sc.toFixed(3) + ')' : ''));
+    g.setAttribute('opacity', Math.max(0, Math.min(1, p[2])).toFixed(2));
+    (g._sub || []).forEach(function (q) { q[0].setAttribute('transform', 'translate(' + q[1] + ' ' + q[2] + ') rotate(' + (-ang).toFixed(1) + ')'); });
   }
   function setTok(g, s, w, fill) {
     var k = s + '|' + w + '|' + fill; if (g._cur === k) return; g._cur = k; setC(g._t, s);
@@ -696,8 +707,8 @@
         var p = ringPt(ph, 0);
         el('path', { d: 'M-9 -8 L9 0 L-9 8 Z', fill: GRAY, transform: 'translate(' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + ') rotate(' + ph + ')' }, svg);
       });
-      [['1. Fixierung', 62, 0], ['2. Reduktion', 150, 1], ['3. Regeneration', 306, 2]].forEach(function (l) {
-        var pt = ringPt(l[1], 75), w = width(l[0], 15, 800) + 26;
+      [['1. Fixierung', 62, 0], ['2. Reduktion', 118, 1], ['3. Regeneration', 270, 2]].forEach(function (l) {
+        var pt = ringPt(l[1], 80), w = width(l[0], 15, 800) + 26;
         el('rect', { x: pt[0] - w / 2, y: pt[1] - 15, width: w, height: 30, rx: 15, fill: PH[l[2]] }, svg);
         ctext(svg, pt[0], pt[1], l[0], 15, '#fff', 800);
       });
@@ -713,7 +724,7 @@
         ctext(svg, e[0], e[1], e[4], 16, '#fff', 800);
       });
       /* Zustände und Beschriftungen */
-      [[0, 'RuBP (C_5)'], [72, '3-PGA (C_3)'], [144, '1,3-BPG (C_3)'], [216, 'G3P (C_3)'], [288, 'Ru5P (C_5)']].forEach(function (l) { var p = ringPt(l[0], -92); ctext(svg, p[0], p[1], l[1], 16, C.ink, 800); });
+      [[0, 'RuBP (C_5)'], [72, '3-PGA (C_3)'], [144, '1,3-BPG (C_3)'], [216, 'G3P (C_3)'], [288, 'Ru5P (C_5)']].forEach(function (l) { var p = labelPos(l[0], l[1], 34); ctext(svg, p[0], p[1], l[1], 16, C.ink, 800); });
       el('rect', { x: 13, y: 482, width: 150, height: 30, rx: 15, fill: '#FFFFFF', stroke: '#CBD5D1', 'stroke-width': 1.5 }, svg);
       ctext(svg, 88, 497, 'Stärke, Saccharose', 13.5, C.ink, 700);
       S.glow = el('rect', { fill: 'none', 'stroke-width': 11, opacity: 0 }, svg);
@@ -734,6 +745,7 @@
       });
 
       dyn = el('g', {}, svg);
+      S.act = el('g', { opacity: 0 }, dyn); S.actC = el('circle', { r: 54, fill: '#F5B93A', 'fill-opacity': 0.28, stroke: '#E39A1B', 'stroke-width': 3, 'stroke-dasharray': '5 5' }, S.act);
       S.ru = mkChain(dyn); S.c6 = mkChain(dyn); S.pa = mkChain(dyn); S.pb = mkChain(dyn); S.ex = mkChain(dyn); S.rn = mkChain(dyn);
       S.co = pill(dyn, 70, 28, CC.gr, '3 CO_2', 15);
       S.atp = pill(dyn, 66, 28, CC.atp, '6 ATP', 15);
@@ -774,48 +786,55 @@
       dyn.setAttribute('opacity', ((1 - 0.9 * bo) * (1 - seg(tt, TCV - 0.7, TCV))).toFixed(2));
 
       /* 1 Fixierung */
-      var rp = chPt(0), cp = chPt(6);
+      var rp = ringPt(0, 0), cp = ringPt(6, 0);
       setChain(S.ru, 5, 1, 1, '×3', -1);
-      put(S.ru, [rp[0], rp[1] + (tt > 4.3 && tt < 5 ? 2 * Math.sin(tt * 40) : 0), seg(tt, 0, 0.6) * (1 - seg(tt, 4.9, 5.1))]);
+      putR(S.ru, [rp[0], rp[1] + (tt > 4.3 && tt < 5 ? 2 * Math.sin(tt * 40) : 0), seg(tt, 0, 0.6) * (1 - seg(tt, 4.9, 5.1))], 0);
       put(S.co, K([[2.4, 235, 76, 0], [2.8, 235, 76, 1], [4.6, 345, 86, 1], [5.0, 358, 90, 0]]));
       setChain(S.c6, 6, 1, 1, '×3', 5);
-      put(S.c6, [cp[0] + (tt > 5.2 && tt < 6 ? 2 * Math.sin(tt * 40) : 0), cp[1], seg(tt, 5.0, 5.15) * (1 - seg(tt, 6.1, 6.3))], pop(tt, 5.0));
+      putR(S.c6, [cp[0] + (tt > 5.2 && tt < 6 ? 2 * Math.sin(tt * 40) : 0), cp[1], seg(tt, 5.0, 5.15) * (1 - seg(tt, 6.1, 6.3))], 6, pop(tt, 5.0));
 
-      /* Zwei 3-C-Ketten (PA, PB) laufen durch die Reduktion */
-      var base = [[6.2, 6, 0], [6.4, 6, 1], [9.4, 72, 1], [11.4, 72, 1], [12.4, 108, 1], [13.2, 144, 1], [14.4, 144, 1], [15.5, 180, 1], [16.8, 216, 1], [20.2, 216, 1], [22.0, 252, 1], [22.7, 252, 1]];
-      var vis = seg(tt, 6.2, 6.4) * (1 - seg(tt, 22.6, 22.9)), bp = tt >= 12.4 && tt < 15.5;
+      /* Zwei 3-C-Ketten (PA, PB) laufen durch die Reduktion; bei ATP bzw. NADPH bleiben sie stehen */
+      var base = [[6.2, 6, 0], [6.4, 6, 1], [9.4, 72, 1], [11.9, 72, 1], [13.2, 144, 1], [15.9, 144, 1], [17.0, 180, 1], [18.2, 216, 1], [20.4, 216, 1], [22.0, 252, 1], [22.7, 252, 1]];
+      var vis = seg(tt, 6.2, 6.4) * (1 - seg(tt, 22.6, 22.9)), bp = (tt >= 11.3 && tt < 15.4);
       setChain(S.pa, 3, bp ? 1 : 0, 1, '×3', -1);
       setChain(S.pb, 3, bp ? 1 : 0, 1, tt >= 19.0 ? '×2' : '×3', 2);
       var pa = onRing(tt, base, -16), pb = onRing(tt, base, 16);
-      put(S.pa, [pa[0], pa[1], vis]); put(S.pb, [pb[0], pb[1], vis]);
+      putR(S.pa, [pa[0], pa[1], vis], pa[3]); putR(S.pb, [pb[0], pb[1], vis], pb[3]);
 
-      /* Energieträger aus der Lichtreaktion (Mitte) */
-      var q = K([[9.6, 360, 275, 0], [9.8, 360, 275, 1], [11.0, 462, 292, 1], [12.5, 462, 292, 1], [12.6, 462, 292, 1], [13.8, 360, 275, 0]]);
-      setTok(S.atp, tt < 12.4 ? '6 ATP' : '6 ADP', 66, tt < 12.4 ? CC.atp : CC.gr);
-      put(S.atp, [q[0], q[1], q[2]], 1);
-      q = K([[13.6, 360, 285, 0], [13.8, 360, 285, 1], [15.0, 395, 404, 1], [16.2, 395, 404, 1], [16.3, 395, 404, 1], [17.5, 360, 285, 0]]);
-      setTok(S.nadph, tt < 15.5 ? '6 NADPH' : '6 NADP^+', 90, tt < 15.5 ? C.nadph : CC.gr);
+      /* Energieträger: erst zur Kette fliegen, dann reagieren */
+      var P0 = [360, 275], q, act = 0, ac = null;
+      function path(t0, t1, t2, t3, t4, a, w, tg) { var A = ringPt(a[0], 0), B = ringPt(a[1], a[2]), T = ringPt(tg[0], tg[1]); return [[t0, P0[0], P0[1], 0], [t0 + 0.2, P0[0], P0[1], 1], [t1, A[0], A[1], 1], [t2, B[0], B[1], 1], [t3, T[0], T[1], 1], [t4, T[0], T[1], 1], [t4 + 0.5, B[0], B[1], 1], [t4 + 1.1, A[0], A[1], 0]]; }
+      q = K(path(9.6, 10.2, 10.5, 10.9, 11.9, [105, 100, 50], 0, [72, 48]));
+      setTok(S.atp, tt < 11.3 ? '6 ATP' : '6 ADP', 66, tt < 11.3 ? CC.atp : CC.gr);
+      put(S.atp, q);
+      if (tt >= 10.9 && tt < 11.9) { act = Math.min(seg(tt, 10.9, 11.1), 1 - seg(tt, 11.7, 11.9)); ac = [72, 12]; }
+      q = K(path(13.4, 14.0, 14.4, 14.9, 15.9, [180, 172, 50], 0, [144, 48]));
+      setTok(S.nadph, tt < 15.4 ? '6 NADPH' : '6 NADP^+', 90, tt < 15.4 ? C.nadph : CC.gr);
       put(S.nadph, q);
-      put(S.pi, K([[15.5, 308, 404, 0], [15.7, 308, 408, 1], [17.0, 290, 414, 1], [17.6, 282, 416, 0]]));
+      if (tt >= 14.9 && tt < 15.9) { act = Math.min(seg(tt, 14.9, 15.1), 1 - seg(tt, 15.7, 15.9)); ac = [144, 12]; }
+      put(S.pi, K([[15.4, 555, 492, 0], [15.6, 560, 496, 1], [16.8, 600, 505, 1], [17.4, 622, 508, 0]]));
 
       /* Ausgang: 1 G3P */
-      var ep0 = chPt(216);
+      var ep0 = ringPt(216, 0), ea = lin(tt, [[19.0, 216, 0, 0], [20.6, 190, 0, 0], [21.6, 180, 0, 0]])[0];
       setChain(S.ex, 3, 0, 1, '×1', 2);
-      put(S.ex, K([[19.0, ep0[0], ep0[1] + 16, 0], [19.15, ep0[0], ep0[1] + 16, 1], [20.6, 150, 455, 1], [21.6, 105, 455, 1], [24.5, 105, 455, 1], [25.0, 105, 455, 0]]));
+      var exq = K([[19.0, ep0[0], ep0[1] + 16, 0], [19.15, ep0[0], ep0[1] + 16, 1], [20.6, 150, 455, 1], [21.6, 105, 455, 1], [24.5, 105, 455, 1], [25.0, 105, 455, 0]]);
+      putR(S.ex, exq, ea);
 
-      /* Regeneration: 5 G3P → 3 Ru5P → 3 RuBP */
-      setChain(S.rn, 5, tt >= 28.8 ? 1 : 0, 1, '×3', -1);
-      q = onRing(tt, [[22.9, 252, 0], [23.1, 252, 1], [24.6, 288, 1], [26.6, 288, 1], [28.8, 324, 1], [30.4, 360, 1], [TCV, 360, 1]], 0);
-      put(S.rn, q, pop(tt, 22.9));
-      q = K([[26.6, 360, 275, 0], [26.8, 360, 275, 1], [27.8, 255, 300, 1], [28.9, 255, 300, 1], [29.0, 255, 300, 1], [30.2, 360, 275, 0]]);
-      setTok(S.atp2, tt < 28.8 ? '3 ATP' : '3 ADP', 66, tt < 28.8 ? CC.atp : CC.gr);
+      /* Regeneration: 5 G3P → 3 Ru5P → 3 RuBP; Kette wartet auf das ATP */
+      setChain(S.rn, 5, tt >= 27.6 ? 1 : 0, 1, '×3', -1);
+      var rq = onRing(tt, [[22.9, 252, 0], [23.1, 252, 1], [24.6, 288, 1], [28.0, 288, 1], [30.6, 324, 1], [32.2, 360, 1], [TCV, 360, 1]], 0);
+      putR(S.rn, [rq[0], rq[1], rq[2]], rq[3], pop(tt, 22.9));
+      q = K(path(26.0, 26.5, 26.8, 27.1, 28.0, [320, 315, 50], 0, [288, 48]));
+      setTok(S.atp2, tt < 27.6 ? '3 ATP' : '3 ADP', 66, tt < 27.6 ? CC.atp : CC.gr);
       put(S.atp2, q);
+      if (tt >= 27.1 && tt < 28.0) { act = Math.min(seg(tt, 27.1, 27.3), 1 - seg(tt, 27.8, 28.0)); ac = [288, 12]; }
+      if (ac) { var ap = ringPt(ac[0], ac[1]); S.act.setAttribute('transform', 'translate(' + ap[0].toFixed(1) + ' ' + ap[1].toFixed(1) + ')'); S.actC.setAttribute('r', (50 + 5 * Math.sin(tt * 9)).toFixed(1)); S.act.setAttribute('opacity', act.toFixed(2)); } else S.act.setAttribute('opacity', 0);
 
       /* Chips */
-      var ca = tt >= 27.2 ? 'ATP verbraucht: 9' : 'ATP verbraucht: 6';
+      var ca = tt >= 27.6 ? 'ATP verbraucht: 9' : 'ATP verbraucht: 6';
       setC(S.chips[0]._t, ca);
-      S.chips[0].setAttribute('opacity', seg(tt, 12.6, 13.1).toFixed(2));
-      S.chips[1].setAttribute('opacity', seg(tt, 16.0, 16.5).toFixed(2));
+      S.chips[0].setAttribute('opacity', seg(tt, 11.9, 12.4).toFixed(2));
+      S.chips[1].setAttribute('opacity', seg(tt, 15.9, 16.4).toFixed(2));
       S.chips[2].setAttribute('opacity', seg(tt, 21.0, 21.5).toFixed(2));
 
       /* Namens-Pille und Rahmen */
