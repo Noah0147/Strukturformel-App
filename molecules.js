@@ -161,7 +161,7 @@
     return n;
   }
 
-  window.DATA_VERSION = '2026-12-01d';
+  window.DATA_VERSION = '2026-12-01e';
   window.CATEGORIES = ['Alkohole & Carbonyle', 'Säuren & Ester', 'Aromaten', 'Aminosäuren', 'Nucleobasen & Purine', 'Wirkstoffe & Aromastoffe', 'Stoffwechsel & Pflanzen', 'Vitamine', 'Zucker & Nucleotide', 'Steroide & Botenstoffe', 'Kleine Moleküle'];
 
 
@@ -1940,6 +1940,14 @@
         var q = naphthoquinone(h);
         var ch = chainB(h, q.c3, -30, 15, [3, 7, 11, 15], { 3: 'p', 7: 'p', 11: 'p', 15: 'p' });
         var ex = h.at(ch.a[14], 30); h.bd(ch.a[14], ex);
-      }) }
+      }) },
+    { id: 'rubp', cat: 'Stoffwechsel & Pflanzen', name: 'Ribulose-1,5-bisphosphat', alt: 'RuBP', formula: 'C₅H₁₂O₁₁P₂', groups: ['Keton', 'Zwei Phosphatester', 'Zwei Hydroxygruppen'],
+      ster: '(3R,4R)-Ribulose-1,5-bisphosphat',
+      where: 'Akzeptor für CO₂ im Calvin-Zyklus (Fotosynthese). Die RubisCO bindet CO₂ an dieses C₅-Molekül, das C₆-Zwischenprodukt zerfällt sofort in zwei 3-Phosphoglycerat. Die Summenformel gilt für die ungeladene Säure.',
+      m: mol(function (h) { var c1 = h.add(0, 0), c2 = h.at(c1, 30), c3 = h.at(c2, -30), c4 = h.at(c3, 30), c5 = h.at(c4, -30), o2 = h.at(c2, 90, 'O'), o3 = h.at(c3, -90, 'OH'), o4 = h.at(c4, 90, 'OH'); h.bd(c1, c2); h.bd(c2, c3); h.bd(c3, c4); h.bd(c4, c5); h.bd(c2, o2, 2); h.bd(c3, o3, 'w'); h.bd(c4, o4, 'd'); h.st(c3, [o3, c2, c4], 'R'); h.st(c4, [o4, c3, c5], 'R'); phosL(h, c1, 1); phosC(h, c5, 1); }) },
+    { id: 'ru5p', cat: 'Stoffwechsel & Pflanzen', name: 'Ribulose-5-phosphat', alt: 'Ru5P', formula: 'C₅H₁₁O₈P', groups: ['Keton', 'Phosphatester', 'Hydroxygruppen'],
+      ster: '(3R,4R)-Ribulose-5-phosphat',
+      where: 'Entsteht in der Regenerationsphase des Calvin-Zyklus und im Pentosephosphatweg. Die Phosphoribulokinase phosphoryliert es mit ATP zu Ribulose-1,5-bisphosphat. Die Summenformel gilt für die ungeladene Säure.',
+      m: mol(function (h) { var o1 = h.add(0, 0, 'HO'), c1 = h.at(o1, -30), c2 = h.at(c1, 30), c3 = h.at(c2, -30), c4 = h.at(c3, 30), c5 = h.at(c4, -30), o2 = h.at(c2, 90, 'O'), o3 = h.at(c3, -90, 'OH'), o4 = h.at(c4, 90, 'OH'); h.bd(o1, c1); h.bd(c1, c2); h.bd(c2, c3); h.bd(c3, c4); h.bd(c4, c5); h.bd(c2, o2, 2); h.bd(c3, o3, 'w'); h.bd(c4, o4, 'd'); h.st(c3, [o3, c2, c4], 'R'); h.st(c4, [o4, c3, c5], 'R'); phosC(h, c5, 1); }) }
   ];
 })();
