@@ -1,8 +1,8 @@
 /* Stoffwechsel-Eintrag „Lichtreaktion der Fotosynthese“: Animation der linearen Elektronentransportkette.
-   Der Zustand der Zeichnung ist eine reine Funktion der Zeit t (0..T), dadurch funktionieren Regler und Schrittsprünge. */
+   Der Zustand der Zeichnung ist eine reine Funktion der Zeit t (0..T je Modus), dadurch funktionieren Regler und Schrittsprünge. */
 (function () {
   'use strict';
-  var NS = 'http://www.w3.org/2000/svg', T = 44, W = 720, Y0 = 20, H = 556;
+  var NS = 'http://www.w3.org/2000/svg', TL = 44, TC = 36.5, W = 720, Y0 = -22, H = 598;
   var C = { lumen: '#E6F0FB', lumenH: '#F3B7AE', stroma: '#E7F3E1', mem: '#E9D6A4', memLine: '#C9AE6A', ps: '#3F8A4E', b6f: '#8A5FB5', atp: '#E08A2C',
     e: '#1B3A8A', h: '#D0402F', ph: '#F2B600', water: '#4E9AD6', ink: '#1E2B33', mute: '#4D5B63', pq: '#B97B2E', pc: '#3D7BD6', fd: '#C75B7A', fnr: '#7A6A3A', nadp: '#8E989E', nadph: '#2E9E5B' };
   var FONT = 'system-ui, -apple-system, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif';
@@ -98,9 +98,14 @@
   }
   function hex(c) { return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]; }
   function mix(a, b, u) { var x = hex(a), y = hex(b); return 'rgb(' + [0, 1, 2].map(function (i) { return Math.round(x[i] + (y[i] - x[i]) * u); }).join(',') + ')'; }
+  var SBASE = [2, 1, 0];
+  function pac(cx, cy, r, a, h) {
+    var a1 = (a + h) * Math.PI / 180, a2 = (a - h) * Math.PI / 180;
+    return 'M' + cx + ' ' + cy + ' L' + (cx + r * Math.cos(a1)).toFixed(1) + ' ' + (cy + r * Math.sin(a1)).toFixed(1) + ' A' + r + ' ' + r + ' 0 1 1 ' + (cx + r * Math.cos(a2)).toFixed(1) + ' ' + (cy + r * Math.sin(a2)).toFixed(1) + ' Z';
+  }
   function html(s) { return s.replace(/\^(.)/g, '<sup>$1</sup>').replace(/_(.)/g, '<sub>$1</sub>'); }
 
-  var WAVE = [[0.4, 1.7, 30, 78, 92, 236], [1.2, 2.5, 30, 78, 92, 236], [14.6, 15.8, 505, 78, 452, 234], [19.0, 20.2, 505, 78, 452, 234]];
+  var WAVE = [[0.4, 1.7, 150, 78, 92, 236], [1.2, 2.5, 150, 78, 92, 236], [14.6, 15.8, 505, 78, 452, 234], [19.0, 20.2, 505, 78, 452, 234]];
   var SLOT = [[128, 138], [168, 176], [235, 146], [360, 110], [205, 200], [400, 112]];
   var HSPAWN = [[95, 192, 5.0], [95, 192, 5.3], [232, 244, 12.6], [346, 244, 12.5], [232, 244, 13.4], [346, 244, 13.6]];
   var HFLOW = [26.8, 27.7, 28.6, 29.5, 30.4, 31.3];
@@ -122,7 +127,46 @@
     [35.4, 44, 'Bilanz pro Elektronenpaar', '<b>4 Photonen</b> → <b>½ O₂</b>, <b>1 NADPH</b>, ca. <b>1,3 ATP</b>. Im Lumen sammeln sich 6 H⁺ pro Elektronenpaar.', 0, 0, 0, 0]
   ];
 
-  function stepOf(t) { for (var i = STEPS.length - 1; i >= 0; i--) if (t >= STEPS[i][0]) return i; return 0; }
+  function stepOf(t, st) { for (var i = st.length - 1; i >= 0; i--) if (t >= st[i][0]) return i; return 0; }
+
+  /* ---- Zyklischer Elektronenfluss (nur PS I, Fd → PQ → Cyt b6f → PC → PS I) ---- */
+  var HFLOWC = [19.4, 20.3, 21.2, 22.1];
+  var WAVEC = [[0.4, 1.7, 505, 78, 452, 234], [1.2, 2.5, 505, 78, 452, 234]];
+  var FDKC = [[0, 452, 356], [3.4, 452, 356], [4.9, 372, 352], [5.3, 372, 352], [6.4, 452, 356], [7.4, 452, 356], [8.9, 372, 352], [9.3, 372, 352], [10.3, 452, 356]];
+  var PCKC = [[0, 305, 210], [12.6, 305, 210], [14.2, 432, 210], [14.8, 432, 210], [16.2, 305, 210], [16.6, 305, 210], [18.0, 432, 210], [18.6, 432, 210], [19.8, 305, 210]];
+  var PQC = [368, 302];
+  var STEPS_C = [
+    [0, 4.8, 'Licht trifft Photosystem I', 'Zwei <b>Photonen</b> regen <b>P700</b> an. Jedes P700* gibt ein Elektron an Ferredoxin ab. Photosystem II und die Wasserspaltung sind nicht beteiligt.'],
+    [4.8, 10.6, 'Ferredoxin gibt an PQ ab', 'Statt zur FNR geht das Elektron von <b>Fd</b> zurück auf <b>PQ</b> (über PGR5/PGRL1 oder NDH). Es entsteht <b>kein NADPH</b>. PQ nimmt <b>2 e⁻</b> und <b>2 H⁺</b> aus dem Stroma auf.'],
+    [10.6, 14.0, 'Cytochrom b₆f: Q-Zyklus', 'Wie im linearen Weg gelangen <b>4 H⁺</b> pro Elektronenpaar ins Lumen. Die Elektronen gehen auf <b>Plastocyanin</b> über.'],
+    [14.0, 19.2, 'Zurück zu Photosystem I', 'PC bringt die Elektronen <b>einzeln</b> zu P700⁺. Der Kreis ist geschlossen: <b>kein O₂</b>, kein NADPH, kein Netto-Elektronenverbrauch.'],
+    [19.2, 28.4, 'ATP-Synthese', 'Die <b>4 H⁺</b> drehen den c-Ring um ca. 103°. In F₁ ändern die β-Zentren schrittweise ihre Form. Das ergibt ca. <b>0,9 ATP</b> pro Elektronenpaar, aber <b>kein NADPH</b>.'],
+    [28.4, 36.5, 'Bilanz: zyklisch', '<b>2 Photonen</b> → ca. <b>0,9 ATP</b>, kein NADPH, kein O₂. Dieses Zusatz-ATP hebt das ATP : NADPH-Verhältnis auf den Bedarf des Calvin-Zyklus.']
+  ];
+  var SENT = [
+    [0, 3.4, 'Je 1 Photon regt P680 an: Es gibt ein Elektron ab.'],
+    [3.4, 5.0, 'Wasser wird gespalten: H_2O → ½ O_2 + 2 H^+ + 2 e^−.'],
+    [5.0, 7.6, 'Die e^− füllen P680 wieder auf, die H^+ bleiben im Lumen.'],
+    [7.6, 11.6, 'PQ nimmt 2 e^− und 2 H^+ aus dem Stroma auf (→ PQH_2).'],
+    [11.6, 15.0, 'Cyt b_6f (Q-Zyklus): 4 H^+ gelangen ins Lumen.'],
+    [15.0, 20.4, 'PC bringt die e^− einzeln zu PS I, ein Photon regt P700 an.'],
+    [20.4, 26.4, 'Fd bringt die e^− zur FNR: NADP^+ + 2 e^− + H^+ → NADPH.'],
+    [26.4, 29.0, 'Die H^+ strömen durch die a-Untereinheit auf den c-Ring.'],
+    [29.0, 33.0, 'Jedes H^+ dreht den Ring weiter: β-Zentren ändern ihre Form.'],
+    [33.0, 35.4, 'Nach 120° Drehung ist 1 ATP fertig und wird freigesetzt.'],
+    [35.4, 99, 'Bilanz: 4 Photonen → ½ O_2, 1 NADPH und ca. 1,3 ATP.']
+  ];
+  var SENT_C = [
+    [0, 3.4, '2 Photonen regen P700 an: Es gibt je 1 e^− an Fd ab.'],
+    [3.4, 6.4, 'Fd gibt das e^− an PQ weiter, nicht an die FNR.'],
+    [6.4, 10.8, 'Das zweite e^− folgt: PQ nimmt 2 e^− und 2 H^+ auf (→ PQH_2).'],
+    [10.8, 14.0, 'Cyt b_6f (Q-Zyklus): 4 H^+ gelangen ins Lumen.'],
+    [14.0, 19.2, 'PC bringt die e^− zurück zu P700: Der Kreis ist geschlossen.'],
+    [19.2, 22.0, 'Die H^+ strömen durch die a-Untereinheit auf den c-Ring.'],
+    [22.0, 24.6, 'Jedes H^+ dreht den Ring weiter: β-Zentren ändern ihre Form.'],
+    [24.6, 28.4, 'Ergebnis: ca. 0,9 ATP, aber kein NADPH und kein O_2.'],
+    [28.4, 99, 'Bilanz: nur ATP, es entsteht weder NADPH noch O_2.']
+  ];
 
   var LEG = [
     ['e', 'c', C.e, '#fff', 'e^−', 'Elektron (e⁻)', 'Wandert durch die Kette. Die Energie dafür stammt aus dem Licht.'],
@@ -132,6 +176,7 @@
     ['b6f', 'r', C.b6f, '#fff', 'Cyt b_6f', 'Cytochrom b₆f', 'Überträgt Elektronen von PQH₂ auf Plastocyanin und bringt H⁺ ins Lumen (Q-Zyklus).'],
     ['ps1', 'r', C.ps, '#fff', 'PS I', 'Photosystem I (P700)', 'Gibt angeregte Elektronen an Ferredoxin ab.'],
     ['atp', 'r', C.atp, '#fff', 'F_0F_1', 'ATP-Synthase', 'F₀ (c-Ring und a-Untereinheit) steckt in der Membran und dreht sich durch den H⁺-Fluss. F₁ ist der Kopf mit 3 β-Zentren und bildet ATP.'],
+    ['beta', 'c', '#F0A650', '#3A1E06', 'β', 'β-Zentrum (katalytische Stelle)', 'Drei Stellen in F₁. Jede wechselt ihre Form (offen → lose → fest), bindet ADP + Pᵢ und setzt ATP frei.'],
     ['pq', 'p', C.pq, '#fff', 'PQ', 'Plastochinon (PQ)', 'Beweglicher Träger in der Membran. Nimmt 2 e⁻ und 2 H⁺ aus dem Stroma auf (PQH₂).'],
     ['pc', 'c', C.pc, '#fff', 'PC', 'Plastocyanin (PC)', 'Kupferprotein im Lumen. Trägt je 1 e⁻ vom Cytochrom b₆f zu PS I.'],
     ['fd', 'c', C.fd, '#fff', 'Fd', 'Ferredoxin (Fd)', 'Eisen-Schwefel-Protein im Stroma. Trägt je 1 e⁻ von PS I zur FNR.'],
@@ -149,8 +194,14 @@
     [21.9, 23.0, 'Ferredoxin (Fd)', C.fd, 'fd'], [23.1, 24.8, 'FNR (Ferredoxin-NADP⁺-Reduktase)', C.fnr, 'fnr'],
     [26.8, 29.0, 'ATP-Synthase', C.atp, 'atp'], [29.2, 30.8, 'c-Ring dreht sich', '#B5651D', 'cring'], [30.9, 33.4, 'F₁: katalytischer Kopf', '#B5651D', 'f1']
   ];
+  var FLASH_C = [
+    [0.2, 3.4, 'Photosystem I', C.ps, 'ps1'], [3.6, 5.0, 'Ferredoxin (Fd)', C.fd, 'fd'], [5.0, 6.4, 'Plastochinon (PQ)', C.pq, 'pq'], [7.0, 9.0, 'Ferredoxin (Fd)', C.fd, 'fd'], [9.1, 10.8, 'Plastochinon (PQ)', C.pq, 'pq'],
+    [10.9, 12.5, 'Cytochrom b₆f', C.b6f, 'b6f'], [12.6, 14.6, 'Plastocyanin (PC)', C.pc, 'pc'], [14.7, 15.8, 'Photosystem I', C.ps, 'ps1'], [16.2, 18.2, 'Plastocyanin (PC)', C.pc, 'pc'], [18.3, 19.2, 'Photosystem I', C.ps, 'ps1'],
+    [19.4, 22.0, 'ATP-Synthase', C.atp, 'atp'], [22.1, 24.0, 'c-Ring dreht sich', '#B5651D', 'cring'], [24.1, 26.4, 'F₁: katalytischer Kopf', '#B5651D', 'f1']
+  ];
   /* Hervorhebungsrahmen [x, y, w, h, rx]; Träger (pq, pc, fd) folgen ihrer Position */
-  var RING = { ps2: [34, 224, 122, 102, 22], water: [34, 224, 122, 44, 22], b6f: [239, 224, 102, 102, 22], ps1: [394, 224, 117, 102, 22], fnr: [484, 374, 72, 44, 14], atp: [580, 228, 124, 190, 24], cring: [584, 230, 74, 90, 18], f1: [571, 316, 100, 100, 50] };
+  var RING = { ps2: [34, 224, 122, 102, 22], water: [34, 224, 122, 44, 22], b6f: [239, 224, 102, 102, 22], ps1: [394, 224, 117, 102, 22], fnr: [484, 374, 72, 44, 14], atp: [580, 228, 124, 208, 24], cring: [584, 230, 74, 90, 18], f1: [565, 316, 112, 112, 56] };
+  RING.beta = RING.f1;
   function ringBox(key, PQ, PC, FD) {
     if (key === 'pq') return [PQ[0] - 46, PQ[1] - 24, 92, 48, 24];
     if (key === 'pc') return [PC[0] - 28, PC[1] - 28, 56, 56, 28];
@@ -159,19 +210,20 @@
   }
 
 
-  function Anim(box) {
-    var S = {}, svg, dyn, t = 0, play = true, speed = 0.35, lastTs = null, lastStep = -1, drag = false;
+  function Anim(box, onMode) {
+    var S = {}, svg, dyn, t = 0, play = true, speed = 0.35, lastTs = null, lastStep = -1, drag = false, mode = 0, Tm = TL, CTX = {};
     box.innerHTML =
       '<div class="pa">' +
+      '<div class="pa-modes" role="tablist" aria-label="Elektronenfluss"><button type="button" role="tab" data-m="0" aria-selected="true">Nicht-zyklisch</button><button type="button" role="tab" data-m="1" aria-selected="false">Zyklisch</button></div>' +
       '<div class="pa-cap" aria-live="polite"><span class="pa-n" id="pa-n">1</span><div><p class="pa-t" id="pa-t"></p><p class="pa-d" id="pa-d"></p></div></div>' +
       '<div class="pa-stage"><svg id="pa-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Animation der Lichtreaktion: Elektronentransportkette in der Thylakoidmembran"></svg></div>' +
-      '<div class="pa-steps" id="pa-steps" role="group" aria-label="Schritte">' + STEPS.map(function (s, i) { return '<button type="button" data-s="' + i + '" aria-label="Schritt ' + (i + 1) + ': ' + s[2] + '">' + (i === 7 ? '✓' : i + 1) + '</button>'; }).join('') + '</div>' +
+      '<div class="pa-steps" id="pa-steps" role="group" aria-label="Schritte"></div>' +
       '<div class="pa-ctl"><button type="button" class="tbtn" id="pa-prev" aria-label="Voriger Schritt">‹</button><button type="button" class="tbtn pa-play" id="pa-play">Pause</button><button type="button" class="tbtn" id="pa-next" aria-label="Nächster Schritt">›</button>' +
       '<select class="sel" id="pa-speed" aria-label="Tempo (Geschwindigkeit)"><option value="0.35" selected>1×</option><option value="0.525">1,5×</option><option value="0.7">2×</option><option value="1.05">3×</option></select></div>' +
-      '<input type="range" id="pa-r" min="0" max="' + T + '" step="0.01" value="0" aria-label="Zeitleiste">' +
+      '<input type="range" id="pa-r" min="0" max="' + TL + '" step="0.01" value="0" aria-label="Zeitleiste">' +
       '<div class="pa-leg" id="pa-leg" role="group" aria-label="Legende">' + LEG.map(function (l, i) { return '<button type="button" class="pa-lb" data-l="' + i + '" aria-pressed="false" aria-label="' + l[5] + '"><span class="pa-sym pa-' + l[1] + '" style="background:' + l[2] + ';color:' + l[3] + '">' + html(l[4]) + '</span></button>'; }).join('') + '</div>' +
       '<p class="pa-leg-info" id="pa-leg-info" aria-live="polite">Tippe auf ein Symbol, um den Namen zu sehen.</p>' +
-      '<p class="pa-tip">Tipp: Handy quer halten, dann sind die Beschriftungen in der Zeichnung größer. Vereinfacht: PS II und PS I liegen nicht nebeneinander (PS II überwiegend in den Grana, PS I und ATP-Synthase in den Stromalamellen), Elektronenpaare laufen gemeinsam durch die Kette, und jedes H⁺ wird in der ATP-Synthase vom c-Ring fast eine ganze Umdrehung mitgenommen.</p>' +
+      '<p class="pa-tip">Die Zeichnung zeigt einen Querschnitt durch die Thylakoidmembran. Tipp: Handy quer halten, dann sind die Beschriftungen in der Zeichnung größer. Vereinfacht: PS II und PS I liegen nicht nebeneinander (PS II überwiegend in den Grana, PS I und ATP-Synthase in den Stromalamellen), Elektronenpaare laufen gemeinsam durch die Kette, und jedes H⁺ wird in der ATP-Synthase vom c-Ring fast eine ganze Umdrehung mitgenommen.</p>' +
       '</div>';
     svg = box.querySelector('#pa-svg');
     var $ = function (id) { return box.querySelector('#' + id); };
@@ -195,13 +247,15 @@
       el('rect', { x: 0, y: 250, width: W, height: 50, fill: C.mem }, svg);
       el('line', { x1: 0, y1: 250, x2: W, y2: 250, stroke: C.memLine, 'stroke-width': 2 }, svg);
       el('line', { x1: 0, y1: 300, x2: W, y2: 300, stroke: C.memLine, 'stroke-width': 2 }, svg);
-      el('rect', { x: 0, y: 20, width: W, height: 36, fill: '#FFFFFF' }, svg);
+      el('rect', { x: 0, y: Y0, width: W, height: 56 - Y0, fill: '#FFFFFF' }, svg);
       el('line', { x1: 0, y1: 56, x2: W, y2: 56, stroke: '#DDE3E0' }, svg);
-      S.title = text(svg, W / 2, 44, 'Thylakoidmembran im Querschnitt', 15, C.mute, 700, 'middle');
+      S.modeLab = text(svg, 12, 8, 'Nicht-zyklischer Fluss', 14, C.mute, 700);
+      text(svg, W - 12, 8, 'Thylakoidmembran', 14, C.mute, 700, 'end');
+      S.sent = ctext(svg, W / 2, 37, 'x', 16, C.ink, 700);
       S.labels = [];
       function lab(x, y, s, size, fill, w, anc) { var q = text(svg, x, y, s, size, fill, w, anc); S.labels.push(q); return q; }
       function clab(cx, cy, s, size, fill, w) { var q = ctext(svg, cx, cy, s, size, fill, w); S.labels.push(q); return q; }
-      lab(W - 10, 80, 'Lumen (innen)', 15, C.mute, 700, 'end');
+      lab(10, 82, 'Lumen (innen)', 15, C.mute, 700);
       lab(330, 80, 'viele H^+ → rötlich, pH ↓', 13.5, C.mute, 600, 'middle');
       lab(10, 476, 'Stroma (außen)', 15, C.mute, 700);
 
@@ -229,16 +283,19 @@
       clab(621, 270, 'F_0', 19, '#fff', 800);
       S.cs = []; for (var k = 0; k < 14; k++) S.cs.push(el('circle', { cy: 302, r: 5, fill: '#7A3E08' }, svg));
       el('rect', { x: 617, y: 314, width: 8, height: 14, fill: '#7A3E08' }, svg);
-      el('circle', { cx: 621, cy: 366, r: 42, fill: '#F7E6CC', stroke: 'rgba(0,0,0,.2)', 'stroke-width': 1.5 }, svg);
-      S.beta = [[621, 345], [639.2, 376.5], [602.8, 376.5]].map(function (p) {
-        var c = el('circle', { cx: p[0], cy: p[1], r: 15, fill: BETA[0], stroke: 'rgba(0,0,0,.18)', 'stroke-width': 1.2 }, svg);
-        clab(p[0], p[1], 'β', 15, '#3A1E06', 800); return c;
+      el('circle', { cx: 621, cy: 372, r: 52, fill: '#F7E6CC', stroke: 'rgba(0,0,0,.2)', 'stroke-width': 1.5 }, svg);
+      el('circle', { cx: 621, cy: 372, r: 7, fill: '#7A3E08' }, svg);
+      /* drei β-Zentren als „Mäuler“: Öffnungswinkel und Farbe zeigen offen → lose → fest */
+      S.site = [[643.5, 385, 30], [621, 346, -90], [598.5, 385, 150]].map(function (p) {
+        var g = { c: p, body: el('path', { fill: BETA[0], stroke: 'rgba(0,0,0,.28)', 'stroke-width': 1.5, 'stroke-linejoin': 'round' }, svg) };
+        g.adp = el('g', { opacity: 0 }, svg); el('circle', { cx: 0, cy: 0, r: 5.5, fill: '#7F8E95', stroke: '#fff', 'stroke-width': 1 }, g.adp); el('circle', { cx: 8.5, cy: 0, r: 4, fill: '#C9D2D6', stroke: '#fff', 'stroke-width': 1 }, g.adp);
+        g.atp = el('circle', { r: 7.5, fill: '#C0561F', stroke: '#fff', 'stroke-width': 1.2, opacity: 0 }, svg);
+        return g;
       });
-      S.gam = el('g', { opacity: 0 }, svg);
-      el('line', { x1: 6, y1: 0, x2: 17, y2: 0, stroke: '#FFFFFF', 'stroke-width': 4.5, 'stroke-linecap': 'round' }, S.gam);
-      clab(621, 424, 'F_1', 17, '#7A400A', 800);
-      el('rect', { x: 490, y: 380, width: 60, height: 32, rx: 8, fill: C.fnr }, svg);
-      clab(520, 396, 'FNR', 16, '#fff', 800);
+      clab(621, 438, 'F_1', 17, '#7A400A', 800);
+      S.fnrG = el('g', {}, svg);
+      el('rect', { x: 490, y: 380, width: 60, height: 32, rx: 8, fill: C.fnr }, S.fnrG);
+      S.fnrT = ctext(S.fnrG, 520, 396, 'FNR', 16, '#fff', 800); S.labels.push(S.fnrT);
 
       /* Leiste unten: Symbole mit gleichem Abstand */
       el('rect', { x: 0, y: 488, width: W, height: 88, fill: '#FFFFFF' }, svg);
@@ -255,8 +312,8 @@
         x0 += it[1] * 2 + 10 + tw[i] + gap;
       });
 
-      el('circle', { cx: 24, cy: 80, r: 9, fill: C.ph, opacity: .9 }, svg);
-      el('circle', { cx: 505, cy: 80, r: 9, fill: C.ph, opacity: .9 }, svg);
+      S.sunL = el('circle', { cx: 150, cy: 78, r: 9, fill: C.ph, opacity: .9 }, svg);
+      el('circle', { cx: 505, cy: 78, r: 9, fill: C.ph, opacity: .9 }, svg);
 
       dyn = el('g', {}, svg);
       S.flash = el('circle', { r: 10, fill: 'none', stroke: C.ph, 'stroke-width': 5, opacity: 0 }, dyn);
@@ -274,52 +331,108 @@
       S.adp = pill(dyn, 90, 28, '#7F8E95', 'ADP+P_i', 15);
       S.atpP = pill(dyn, 58, 28, '#C0561F', 'ATP', 16);
       /* Ergebnis-Chips (gleichmäßig verteilt) */
-      var cd = [['½ O_2', C.water], ['1 NADPH', C.nadph], ['ca. 1,3 ATP', C.atp]], cw = cd.map(function (c) { return width(c[0], 15, 800) + 30; }), cs = cw.reduce(function (a, b) { return a + b; }, 0), cg = (W - 56 - cs) / 2, cx = 28;
-      S.chips = cd.map(function (c, i) {
-        var q = el('g', { opacity: 0 }, dyn);
-        el('rect', { x: cx, y: 536, width: cw[i], height: 30, rx: 15, fill: c[1] }, q);
-        ctext(q, cx + cw[i] / 2, 551, c[0], 15, '#fff', 800); cx += cw[i] + cg; return q;
-      });
+      function chipSet(cd) {
+        var cw = cd.map(function (c) { return width(c[0], 15, 800) + 30; }), cs = cw.reduce(function (a, b) { return a + b; }, 0), cg = (W - 56 - cs) / 2, cx = 28;
+        return cd.map(function (c, i) {
+          var q = el('g', { opacity: 0 }, dyn);
+          el('rect', { x: cx, y: 536, width: cw[i], height: 30, rx: 15, fill: c[1] }, q);
+          ctext(q, cx + cw[i] / 2, 551, c[0], 15, '#fff', 800); cx += cw[i] + cg; return q;
+        });
+      }
+      S.chips = chipSet([['½ O_2', C.water], ['1 NADPH', C.nadph], ['ca. 1,3 ATP', C.atp]]);
+      S.chipsC = chipSet([['0 O_2', '#8E989E'], ['0 NADPH', '#8E989E'], ['ca. 0,9 ATP', C.atp]]);
 
-      /* Bilanz-Karte am Ende */
-      S.bil = el('g', { opacity: 0 }, svg);
-      el('rect', { x: 30, y: 92, width: 660, height: 296, rx: 22, fill: '#FFFFFF', 'fill-opacity': 0.97, stroke: '#CBD5D1', 'stroke-width': 2 }, S.bil);
-      ctext(S.bil, 360, 128, 'Bilanz pro Elektronenpaar', 23, C.ink, 800);
-      chipRow(S.bil, [['4 Photonen', C.ph, '#3A2A00'], ['1 H_2O', C.water], ['1 NADP^+', C.nadph], ['1 H^+', C.h]], 176, 17);
-      chipRow(S.bil, [['ca. 1,3 ADP', C.atp], ['ca. 1,3 P_i', C.atp]], 220, 17);
-      el('path', { d: 'M360 244 L360 274 M348 264 L360 276 L372 264', fill: 'none', stroke: C.mute, 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, S.bil);
-      chipRow(S.bil, [['½ O_2', C.water], ['1 NADPH', C.nadph], ['ca. 1,3 ATP', C.atp]], 318, 17);
-      ctext(S.bil, 360, 364, 'Pro O_2: 8 Photonen, 2 NADPH und ca. 2,7 ATP', 14.5, C.mute, 600);
+      /* Bilanz-Karten am Ende (linear und zyklisch) */
+      function bilCard(title) {
+        var g = el('g', { opacity: 0 }, svg);
+        el('rect', { x: 30, y: 84, width: 660, height: 330, rx: 22, fill: '#FFFFFF', 'fill-opacity': 0.97, stroke: '#CBD5D1', 'stroke-width': 2 }, g);
+        ctext(g, 360, 118, title, 22, C.ink, 800); return g;
+      }
+      S.bil = bilCard('Bilanz pro Elektronenpaar');
+      chipRow(S.bil, [['4 Photonen', C.ph, '#3A2A00'], ['1 H_2O', C.water], ['1 NADP^+', C.nadph], ['1 H^+', C.h]], 164, 17);
+      chipRow(S.bil, [['ca. 1,3 ADP', C.atp], ['ca. 1,3 P_i', C.atp]], 206, 17);
+      el('path', { d: 'M360 230 L360 258 M348 248 L360 260 L372 248', fill: 'none', stroke: C.mute, 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, S.bil);
+      chipRow(S.bil, [['½ O_2', C.water], ['1 NADPH', C.nadph], ['ca. 1,3 ATP', C.atp]], 298, 17);
+      ctext(S.bil, 360, 346, 'ATP : NADPH ≈ 1,3 : 1, der Calvin-Zyklus braucht 1,5 : 1', 15, C.ink, 700);
+      ctext(S.bil, 360, 372, 'Die Lücke füllt der zyklische Fluss (siehe Reiter „Zyklisch“).', 14.5, C.mute, 600);
+      ctext(S.bil, 360, 396, 'Pro O_2: 8 Photonen, 2 NADPH und ca. 2,7 ATP', 14.5, C.mute, 600);
+      S.bilC = bilCard('Bilanz zyklisch (pro Elektronenpaar)');
+      chipRow(S.bilC, [['2 Photonen', C.ph, '#3A2A00'], ['ca. 0,9 ADP', C.atp], ['ca. 0,9 P_i', C.atp]], 164, 17);
+      el('path', { d: 'M360 190 L360 218 M348 208 L360 220 L372 208', fill: 'none', stroke: C.mute, 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, S.bilC);
+      chipRow(S.bilC, [['ca. 0,9 ATP', C.atp], ['0 NADPH', '#8E989E'], ['0 O_2', '#8E989E']], 258, 17);
+      ctext(S.bilC, 360, 312, 'Nur ATP: Wasser wird nicht gespalten, NADP^+ nicht reduziert.', 15, C.ink, 700);
+      ctext(S.bilC, 360, 340, 'Linear: ca. 1,3 ATP je NADPH. Calvin-Zyklus: 1,5 ATP je NADPH.', 14.5, C.mute, 600);
+      ctext(S.bilC, 360, 364, 'Rechnerisch genügt ca. 1 zyklisches auf 4 lineare Elektronenpaare.', 14.5, C.mute, 600);
+      ctext(S.bilC, 360, 388, 'Der Anteil wird in der Zelle geregelt und ist nicht fest.', 14.5, C.mute, 600);
 
       /* Namens-Blitz */
       S.tag = el('g', { opacity: 0 }, svg);
-      S.tagRect = el('rect', { y: 23, height: 30, rx: 15 }, S.tag);
-      S.tagText = ctext(S.tag, 0, 38, 'x', 17, '#fff', 800);
+      S.tagRect = el('rect', { y: -11, height: 28, rx: 14 }, S.tag);
+      S.tagText = ctext(S.tag, 0, 3, 'x', 16, '#fff', 800);
     }
 
     function riding(tt, kf, off) { var p = track(tt, kf); return [p[0] + off[0], p[1] + off[1], 1]; }
     function setLabel(g, s, w) {
-      if (g._cur === s) return; g._cur = s; setC(g._t, s);
+      if (g._cur === s && g._w === w) return; g._cur = s; g._w = w; setC(g._t, s);
       if (w) { g._r.setAttribute('width', w); g._r.setAttribute('x', -w / 2); }
     }
 
-    function setT(tt) {
-      tt = ((tt % T) + T) % T; t = tt;
-      var i, n = 0, q, fl = null, s = stepOf(tt);
-      if (s !== lastStep) {
-        lastStep = s;
-        $('pa-n').textContent = s === 7 ? '✓' : s + 1;
-        $('pa-t').textContent = STEPS[s][2];
-        $('pa-d').innerHTML = STEPS[s][3];
-        var bs = box.querySelectorAll('#pa-steps button');
-        for (i = 0; i < bs.length; i++) bs[i].setAttribute('aria-current', i === s ? 'step' : 'false');
-        var h = STEPS[s];
-        if (h[6]) { S.hl.setAttribute('x', h[4]); S.hl.setAttribute('y', h[5]); S.hl.setAttribute('width', h[6]); S.hl.setAttribute('height', h[7]); }
-      }
-      var bo = seg(tt, 36.2, 36.8) * (1 - seg(tt, T - 0.9, T - 0.3));
-      S.bil.setAttribute('opacity', bo.toFixed(2));
-      dyn.setAttribute('opacity', ((1 - 0.88 * bo) * (1 - seg(tt, T - 0.7, T))).toFixed(2));
+    var MODES = [
+      { T: TL, steps: STEPS, sent: SENT, flash: FLASH, name: 'Nicht-zyklischer Fluss' },
+      { T: TC, steps: STEPS_C, sent: SENT_C, flash: FLASH_C, name: 'Zyklischer Fluss um PS I' }
+    ];
+    function hideDyn() {
+      [].concat(S.ph, S.hp, S.sp, S.we, S.e, S.chips, S.chipsC, [S.water, S.o2, S.pq, S.pc, S.fd, S.nadp, S.adp, S.atpP]).forEach(function (g) { g.setAttribute('opacity', 0); });
+      S.fnrG.setAttribute('opacity', 1);
+    }
+    /* Lumen-Protonen: sammeln sich, strömen später durch die a-Untereinheit auf den c-Ring */
+    function protons(tt, idx, flow, t0s) {
+      var phi = 0, n = 0;
+      idx.forEach(function (j, k) {
+        var s0 = SLOT[j], sp = HSPAWN[j], t0 = t0s[k], bx = s0[0] + 3 * Math.sin(tt * 1.9 + j * 2), by = s0[1] + 3 * Math.cos(tt * 1.6 + j), pp, f0 = flow[k], sc = 1;
+        phi += STEP_DEG * ez(seg(tt, f0 + 2.2, f0 + 2.9));
+        if (tt < t0) pp = [sp[0], sp[1], 0];
+        else if (tt < f0) {
+          var u = ez(seg(tt, t0, t0 + (j < 2 ? 0.7 : 1.6)));
+          pp = [sp[0] + (bx - sp[0]) * u, sp[1] + (by - sp[1]) * u, tt < t0 + 0.1 ? (tt - t0) / 0.1 : 1];
+          sc = pop(tt, t0);
+          if (u >= 1) n++;
+        } else {
+          pp = track(tt, [[f0, bx, by, 1], [f0 + 1.4, 664, 226, 1], [f0 + 1.8, 664, 262, 1], [f0 + 2.2, 648, 300, 1], [f0 + 2.9, 648, 300, 1], [f0 + 3.3, 650, 322, 1], [f0 + 3.7, 654, 332, 0]]);
+          if (tt < f0 + 1.4) n += 0.5;
+        }
+        put(S.hp[j], pp, sc);
+      });
+      return { phi: phi, n: n };
+    }
+    /* c-Ring und die drei β-Zentren; phi = Drehwinkel in Grad. Jedes β-Zentrum durchläuft offen → lose → fest (u = 0..3) */
+    function motor(phi) {
+      S.cs.forEach(function (c, k) {
+        var th = (k * STEP_DEG + phi) * Math.PI / 180, cs = Math.cos(th);
+        c.setAttribute('cx', (621 + 24 * Math.sin(th)).toFixed(1));
+        c.setAttribute('r', (5.2 * (0.7 + 0.3 * cs)).toFixed(2));
+        c.setAttribute('opacity', cs > 0 ? (0.4 + 0.6 * cs).toFixed(2) : 0);
+      });
+      S.site.forEach(function (g, k) {
+        var u = (((SBASE[k] + phi / 120) % 3) + 3) % 3, h, col, w, a = g.c[2] * Math.PI / 180, ix = g.c[0] - 6 * Math.cos(a), iy = g.c[1] - 6 * Math.sin(a);
+        if (u < 1) { h = 40 - 18 * ez(u); col = mix(BETA[0], BETA[1], ez(u)); }
+        else if (u < 2) { h = 22 - 18 * ez(u - 1); col = mix(BETA[1], BETA[2], ez(u - 1)); }
+        else if (u < 2.7) { h = 4; col = BETA[2]; }
+        else { w = ez((u - 2.7) / 0.3); h = 4 + 36 * w; col = mix(BETA[2], BETA[0], w); }
+        g.body.setAttribute('d', pac(g.c[0], g.c[1], 17, g.c[2], h)); g.body.setAttribute('fill', col);
+        g.adp.setAttribute('transform', 'translate(' + (ix - 4).toFixed(1) + ' ' + iy.toFixed(1) + ')');
+        g.adp.setAttribute('opacity', (seg(u, 0.3, 0.45) * (1 - seg(u, 1.55, 1.75))).toFixed(2));
+        g.atp.setAttribute('cx', ix.toFixed(1)); g.atp.setAttribute('cy', iy.toFixed(1));
+        g.atp.setAttribute('opacity', (seg(u, 1.6, 1.8) * (1 - seg(u, 2.8, 3.0))).toFixed(2));
+      });
+    }
 
+    function drawL(tt) {
+      var i, n = 0, q, fl = null, PQ, PC, FD;
+      hideDyn();
+      var bo = seg(tt, 36.2, 36.8) * (1 - seg(tt, TL - 0.9, TL - 0.3));
+      S.bil.setAttribute('opacity', bo.toFixed(2)); S.bilC.setAttribute('opacity', 0);
+      dyn.setAttribute('opacity', ((1 - 0.88 * bo) * (1 - seg(tt, TL - 0.7, TL))).toFixed(2));
       WAVE.forEach(function (w, j) {
         var u = seg(tt, w[0], w[1]), x = w[2] + (w[4] - w[2]) * u + 5 * Math.sin(tt * 15 + j), y = w[3] + (w[5] - w[3]) * u;
         put(S.ph[j], [x, y, tt >= w[0] && tt < w[1] + 0.1 ? (u < 0.05 ? u * 20 : (tt > w[1] ? 0 : 1)) : 0]);
@@ -337,10 +450,10 @@
       put(S.we[1], track(tt, [[5.3, 95, 192, 0], [5.35, 95, 192, 1], [5.65, 110, 214, 1], [6.2, 128, 236, 1], [6.8, 128, 236, 1], [6.95, 128, 236, 0]]), pop(tt, 5.3));
 
       /* Träger */
-      var PQ = track(tt, PQK), red = tt >= 8.2 && tt < 12.5;
+      PQ = track(tt, PQK); var red = tt >= 8.2 && tt < 12.5;
       put(S.pq, [PQ[0], PQ[1], 1]);
       setLabel(S.pq, red ? 'PQH_2' : 'PQ', red ? 70 : 54);
-      var PC = track(tt, PCK), FD = track(tt, FDK);
+      PC = track(tt, PCK); FD = track(tt, FDK);
       put(S.pc, [PC[0], PC[1], 1]); put(S.fd, [FD[0], FD[1], 1]);
 
       /* Elektronen (Mitfahrt auf einem Träger oder eigener Weg) */
@@ -374,40 +487,12 @@
       put(S.sp[3], K([[11.6, 266, 400, 0], [11.8, 266, 395, 1], [12.6, 274, 336, 1], [12.8, 276, 330, 0]]));
       put(S.sp[4], K([[11.9, 316, 400, 0], [12.1, 316, 395, 1], [12.9, 308, 336, 1], [13.1, 306, 330, 0]]));
 
-      /* Protonen im Lumen; später durch die a-Untereinheit auf den c-Ring */
-      var phi = 0;
-      SLOT.forEach(function (s0, j) {
-        var sp = HSPAWN[j], t0 = sp[2], bx = s0[0] + 3 * Math.sin(tt * 1.9 + j * 2), by = s0[1] + 3 * Math.cos(tt * 1.6 + j), pp, f0 = HFLOW[j], sc = 1;
-        phi += STEP_DEG * ez(seg(tt, f0 + 2.2, f0 + 2.9));
-        if (tt < t0) pp = [sp[0], sp[1], 0];
-        else if (tt < f0) {
-          var u = ez(seg(tt, t0, t0 + (j < 2 ? 0.7 : 1.6)));
-          pp = [sp[0] + (bx - sp[0]) * u, sp[1] + (by - sp[1]) * u, tt < t0 + 0.1 ? (tt - t0) / 0.1 : 1];
-          sc = pop(tt, t0);
-          if (u >= 1) n++;
-        } else {
-          pp = track(tt, [[f0, bx, by, 1], [f0 + 1.4, 664, 226, 1], [f0 + 1.8, 664, 262, 1], [f0 + 2.2, 648, 300, 1], [f0 + 2.9, 648, 300, 1], [f0 + 3.3, 650, 322, 1], [f0 + 3.7, 654, 332, 0]]);
-          if (tt < f0 + 1.4) n += 0.5;
-        }
-        put(S.hp[j], pp, sc);
-      });
-      S.grad.setAttribute('opacity', (0.42 * Math.min(1, n / 6)).toFixed(2));
 
-      /* c-Ring (14 Untereinheiten, Seitenansicht), γ-Welle und β-Zentren */
-      S.cs.forEach(function (c, k) {
-        var th = (k * STEP_DEG + phi) * Math.PI / 180, cs = Math.cos(th);
-        c.setAttribute('cx', (621 + 24 * Math.sin(th)).toFixed(1));
-        c.setAttribute('r', (5.2 * (0.7 + 0.3 * cs)).toFixed(2));
-        c.setAttribute('opacity', cs > 0 ? (0.4 + 0.6 * cs).toFixed(2) : 0);
-      });
-      S.gam.setAttribute('transform', 'translate(621 366) rotate(' + (30 - phi).toFixed(1) + ')');
-      S.gam.setAttribute('opacity', (seg(tt, 28.7, 29.0) * (1 - seg(tt, 34.3, 34.6))).toFixed(2));
-      [2, 1, 0].forEach(function (base, k) {
-        var m = (((base + phi / 120) % 3) + 3) % 3, ii = Math.floor(m);
-        S.beta[k].setAttribute('fill', mix(BETA[ii], BETA[(ii + 1) % 3], m - ii));
-      });
-      put(S.adp, K([[28.7, 560, 432, 0], [28.9, 560, 432, 1], [29.9, 592, 392, 1], [30.2, 600, 384, 0]]));
-      put(S.atpP, K([[33.0, 639, 378, 0], [33.05, 639, 378, 1], [33.8, 690, 420, 1], [34.6, 690, 455, 1]]), pop(tt, 33.0));
+      var pr = protons(tt, [0, 1, 2, 3, 4, 5], HFLOW, HSPAWN.map(function (h) { return h[2]; }));
+      S.grad.setAttribute('opacity', (0.42 * Math.min(1, pr.n / 6)).toFixed(2));
+      motor(pr.phi);
+      put(S.adp, K([[28.7, 560, 432, 0], [28.9, 560, 432, 1], [29.9, 592, 392, 1], [30.2, 598.5, 385, 0]]), 1 - 0.7 * seg(tt, 29.9, 30.2));
+      put(S.atpP, K([[33.0, 644, 385, 0], [33.05, 644, 385, 1], [33.8, 690, 430, 1], [34.6, 690, 462, 1]]), pop(tt, 33.0));
 
       q = K([[20.8, 612, 440, 0], [21.0, 612, 440, 1], [22.4, 532, 428, 1], [25.8, 532, 428, 1], [27.0, 470, 462, 1]]);
       put(S.nadp, q);
@@ -417,36 +502,124 @@
       var starts = [7.0, 25.8, 33.6];
       S.chips.forEach(function (c, j) { c.setAttribute('opacity', seg(tt, starts[j], starts[j] + 0.5).toFixed(2)); });
 
-      /* Namens-Blitz */
+      CTX = { PQ: PQ, PC: PC, FD: FD };
+    }
+
+    function drawC(tt) {
+      var K = function (a) { return track(tt, a); }, fl = null, e0, e1, q;
+      hideDyn();
+      var bo = seg(tt, 29.0, 29.6) * (1 - seg(tt, TC - 0.9, TC - 0.3));
+      S.bil.setAttribute('opacity', 0); S.bilC.setAttribute('opacity', bo.toFixed(2));
+      dyn.setAttribute('opacity', ((1 - 0.88 * bo) * (1 - seg(tt, TC - 0.7, TC))).toFixed(2));
+      S.fnrG.setAttribute('opacity', 0.35);
+      WAVEC.forEach(function (w, j) {
+        var u = seg(tt, w[0], w[1]), x = w[2] + (w[4] - w[2]) * u + 5 * Math.sin(tt * 15 + j), y = w[3] + (w[5] - w[3]) * u;
+        put(S.ph[j], [x, y, tt >= w[0] && tt < w[1] + 0.1 ? (u < 0.05 ? u * 20 : (tt > w[1] ? 0 : 1)) : 0]);
+        if (tt >= w[1] && tt < w[1] + 0.8) fl = [w[4], w[5], (tt - w[1]) / 0.8];
+      });
+      if (fl) { S.flash.setAttribute('cx', fl[0]); S.flash.setAttribute('cy', fl[1]); S.flash.setAttribute('r', 12 + 34 * fl[2]); S.flash.setAttribute('opacity', (0.85 * (1 - fl[2])).toFixed(2)); } else S.flash.setAttribute('opacity', 0);
+      setC(S.p680, 'P680');
+      setC(S.p700, (tt >= 1.7 && tt < 1.95) || (tt >= 2.5 && tt < 2.75) ? 'P700*' : (tt >= 1.95 && tt < 18.7 ? 'P700^+' : 'P700'));
+
+      var PQ = [PQC[0], PQC[1], 1], PC = track(tt, PCKC), FD = track(tt, FDKC), red = tt >= 9.5 && tt < 13.0;
+      put(S.pq, PQ); setLabel(S.pq, red ? 'PQH_2' : 'PQ', red ? 66 : 54);
+      put(S.pc, [PC[0], PC[1], 1]); put(S.fd, [FD[0], FD[1], 1]);
+
+      if (tt < 3.4) e0 = K([[1.6, 447, 233, 0], [1.75, 447, 233, 1], [2.3, 500, 230, 1], [2.8, 520, 262, 1], [3.2, 520, 326, 1], [3.4, 452, 325, 1]]);
+      else if (tt < 4.9) e0 = riding(tt, FDKC, OFF);
+      else if (tt < 10.8) e0 = K([[4.9, 372, 321, 1], [5.3, 355, 277, 1], [10.8, 355, 277, 1]]);
+      else if (tt < 12.6) e0 = K([[10.8, 355, 277, 1], [11.4, 350, 246, 1], [12.0, 350, 205, 1], [12.6, 305, 179, 1]]);
+      else if (tt < 14.2) e0 = riding(tt, PCKC, OFF);
+      else if (tt < 15.2) e0 = K([[14.2, 432, 179, 1], [14.4, 470, 190, 1], [14.55, 470, 225, 1], [14.7, 447, 233, 1], [14.9, 447, 233, 1], [15.2, 447, 233, 0]]);
+      else e0 = [447, 233, 0];
+      if (tt < 7.4) e1 = K([[2.4, 447, 233, 0], [2.55, 447, 233, 1], [6.0, 447, 233, 1], [6.3, 500, 230, 1], [6.8, 520, 262, 1], [7.2, 520, 326, 1], [7.4, 452, 325, 1]]);
+      else if (tt < 8.9) e1 = riding(tt, FDKC, OFF);
+      else if (tt < 12.4) e1 = K([[8.9, 372, 321, 1], [9.3, 381, 277, 1], [12.4, 381, 277, 1]]);
+      else if (tt < 16.2) e1 = K([[12.4, 381, 277, 1], [13.0, 340, 246, 1], [13.4, 302, 242, 1], [16.2, 302, 242, 1]]);
+      else if (tt < 16.6) e1 = K([[16.2, 302, 242, 1], [16.4, 350, 210, 1], [16.6, 305, 179, 1]]);
+      else if (tt < 18.0) e1 = riding(tt, PCKC, OFF);
+      else if (tt < 19.0) e1 = K([[18.0, 432, 179, 1], [18.2, 470, 190, 1], [18.35, 470, 225, 1], [18.5, 447, 233, 1], [18.7, 447, 233, 1], [19.0, 447, 233, 0]]);
+      else e1 = [447, 233, 0];
+      put(S.e[0], e0); put(S.e[1], e1);
+
+      put(S.sp[0], K([[9.2, 350, 400, 0], [9.4, 350, 395, 1], [10.2, 358, 326, 1], [10.4, 360, 320, 0]]));
+      put(S.sp[1], K([[9.2, 390, 400, 0], [9.4, 390, 395, 1], [10.2, 380, 326, 1], [10.4, 378, 320, 0]]));
+      put(S.sp[3], K([[11.6, 266, 400, 0], [11.8, 266, 395, 1], [12.6, 274, 336, 1], [12.8, 276, 330, 0]]));
+      put(S.sp[4], K([[11.9, 316, 400, 0], [12.1, 316, 395, 1], [12.9, 308, 336, 1], [13.1, 306, 330, 0]]));
+
+      var pr = protons(tt, [2, 3, 4, 5], HFLOWC, [12.6, 13.6, 13.4, 14.0]);
+      S.grad.setAttribute('opacity', (0.42 * Math.min(1, pr.n / 4)).toFixed(2));
+      motor(30 + pr.phi);
+      put(S.adp, K([[21.0, 560, 432, 0], [21.2, 560, 432, 1], [21.55, 592, 392, 1], [21.85, 598.5, 385, 0]]), 1 - 0.7 * seg(tt, 21.55, 21.85));
+      put(S.atpP, K([[24.65, 644, 385, 0], [24.7, 644, 385, 1], [25.45, 690, 430, 1], [26.25, 690, 462, 1]]), pop(tt, 24.65));
+      S.chipsC[0].setAttribute('opacity', seg(tt, 4.8, 5.3).toFixed(2)); S.chipsC[1].setAttribute('opacity', seg(tt, 4.8, 5.3).toFixed(2));
+      S.chipsC[2].setAttribute('opacity', seg(tt, 25.4, 25.9).toFixed(2));
+      CTX = { PQ: PQ, PC: PC, FD: FD };
+    }
+
+    function setSent(txt) {
+      if (S.sent._txt === txt) return; S.sent._txt = txt;
+      var w = width(txt, 16, 700), size = w > 680 ? 16 * 680 / w : 16;
+      S.sent._p.size = size; S.sent._s = null; setC(S.sent, txt);
+    }
+    function decor(tt, M) {
+      var i, s = stepOf(tt, M.steps), PQ = CTX.PQ, PC = CTX.PC, FD = CTX.FD;
+      if (s !== lastStep) {
+        lastStep = s;
+        $('pa-n').textContent = s === M.steps.length - 1 ? '✓' : s + 1;
+        $('pa-t').textContent = M.steps[s][2];
+        $('pa-d').innerHTML = M.steps[s][3];
+        var bs = box.querySelectorAll('#pa-steps button');
+        for (i = 0; i < bs.length; i++) bs[i].setAttribute('aria-current', i === s ? 'step' : 'false');
+      }
+      for (i = 0; i < M.sent.length; i++) if (tt >= M.sent[i][0] && tt < M.sent[i][1]) { setSent(M.sent[i][2]); break; }
       var fo = 0, fi = null;
-      FLASH.forEach(function (f) { if (tt >= f[0] && tt < f[1]) { fi = f; fo = Math.min(seg(tt, f[0], f[0] + 0.25), 1 - seg(tt, f[1] - 0.35, f[1])); } });
+      M.flash.forEach(function (f) { if (tt >= f[0] && tt < f[1]) { fi = f; fo = Math.min(seg(tt, f[0], f[0] + 0.25), 1 - seg(tt, f[1] - 0.35, f[1])); } });
       S.tag.setAttribute('opacity', fo.toFixed(2));
-      S.title.setAttribute('opacity', (1 - fo).toFixed(2));
       var rk = S.legKey || (fi && fi[4]), rc = S.legKey ? S.legCol : (fi && fi[3]), rb = rk && ringBox(rk, PQ, PC, FD), ro = S.legKey ? 1 : fo;
       if (rb) {
         [S.glow, S.ring].forEach(function (q, k) { q.setAttribute('x', rb[0].toFixed(1)); q.setAttribute('y', rb[1].toFixed(1)); q.setAttribute('width', rb[2]); q.setAttribute('height', rb[3]); q.setAttribute('rx', rb[4]); q.style.stroke = rc; q.setAttribute('opacity', (k ? ro : ro * (0.18 + 0.12 * Math.sin(tt * 6))).toFixed(2)); });
       } else { S.glow.setAttribute('opacity', 0); S.ring.setAttribute('opacity', 0); }
       if (fi) {
-        var tw2 = width(fi[2], 17, 800) + 30, cx2 = W / 2;
+        var tw2 = width(fi[2], 16, 800) + 28, cx2 = W / 2;
         S.tagRect.setAttribute('x', (cx2 - tw2 / 2).toFixed(1)); S.tagRect.setAttribute('width', tw2.toFixed(1)); S.tagRect.setAttribute('fill', fi[3]);
         S.tagText._p.cx = cx2; S.tagText._s = null; setC(S.tagText, fi[2]);
       }
       if (!drag) $('pa-r').value = tt;
     }
+    function setT(tt) {
+      var M = MODES[mode];
+      tt = ((tt % Tm) + Tm) % Tm; t = tt;
+      if (mode) drawC(tt); else drawL(tt);
+      decor(tt, M);
+    }
+    function buildSteps() {
+      var st = MODES[mode].steps;
+      $('pa-steps').innerHTML = st.map(function (x, i) { return '<button type="button" data-s="' + i + '" aria-label="Schritt ' + (i + 1) + ': ' + x[2] + '">' + (i === st.length - 1 ? '✓' : i + 1) + '</button>'; }).join('');
+    }
+    function setMode(m) {
+      mode = m; Tm = MODES[m].T; lastStep = -1;
+      S.modeLab.textContent = MODES[m].name;
+      var tabs = box.querySelectorAll('.pa-modes button'), i;
+      for (i = 0; i < tabs.length; i++) tabs[i].setAttribute('aria-selected', i === m ? 'true' : 'false');
+      $('pa-r').max = Tm; buildSteps(); setT(0);
+      if (onMode) onMode(m);
+    }
 
     function setPlay(p) { play = p; $('pa-play').textContent = p ? 'Pause' : 'Weiter'; lastTs = null; }
-    function jump(i) { i = Math.max(0, Math.min(STEPS.length - 1, i)); setT(STEPS[i][0] + 0.01); }
+    function jump(i) { var st = MODES[mode].steps; i = Math.max(0, Math.min(st.length - 1, i)); setT(st[i][0] + 0.01); }
     box.addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('button') : null; if (!b) return;
       if (b.id === 'pa-play') setPlay(!play);
-      else if (b.id === 'pa-next') jump(stepOf(t) + 1 >= STEPS.length ? 0 : stepOf(t) + 1);
-      else if (b.id === 'pa-prev') { var s = stepOf(t); jump(t - STEPS[s][0] > 1.5 ? s : s - 1); }
+      else if (b.id === 'pa-next') { var st0 = MODES[mode].steps, c0 = stepOf(t, st0); jump(c0 + 1 >= st0.length ? 0 : c0 + 1); }
+      else if (b.id === 'pa-prev') { var st1 = MODES[mode].steps, s = stepOf(t, st1); jump(t - st1[s][0] > 1.5 ? s : s - 1); }
+      else if (b.hasAttribute('data-m')) { if (parseInt(b.getAttribute('data-m'), 10) !== mode) setMode(parseInt(b.getAttribute('data-m'), 10)); }
       else if (b.hasAttribute('data-s')) jump(parseInt(b.getAttribute('data-s'), 10));
       else if (b.hasAttribute('data-l')) {
         var l = LEG[parseInt(b.getAttribute('data-l'), 10)], on = b.getAttribute('aria-pressed') !== 'true', all = box.querySelectorAll('.pa-lb'), j;
         for (j = 0; j < all.length; j++) all[j].setAttribute('aria-pressed', 'false');
         b.setAttribute('aria-pressed', on ? 'true' : 'false');
-        S.legKey = on && RING[l[0]] || on && (l[0] === 'pq' || l[0] === 'pc' || l[0] === 'fd') ? l[0] : null; S.legCol = l[2]; if (!play) setT(t);
+        S.legKey = on && (RING[l[0]] || l[0] === 'pq' || l[0] === 'pc' || l[0] === 'fd') ? l[0] : null; S.legCol = l[2]; if (!play) setT(t);
         $('pa-leg-info').innerHTML = on ? '<b>' + l[5] + '</b>: ' + l[6] : 'Tippe auf ein Symbol, um den Namen zu sehen.';
       }
     });
@@ -463,8 +636,8 @@
       lastTs = vis ? ts : null;
       requestAnimationFrame(frame);
     }
-    build(); setT(0);
-    box._pa = { S: S, setT: setT, svg: svg };
+    build(); buildSteps(); setT(0);
+    box._pa = { S: S, setT: setT, svg: svg, setMode: setMode, getMode: function () { return mode; } };
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) setPlay(false);
     requestAnimationFrame(frame);
   }
@@ -473,7 +646,8 @@
   var ps = {
     id: 'photosynthese', type: 'anim', name: 'Lichtreaktion der Fotosynthese', sub: 'Elektronentransportkette in der Thylakoidmembran',
     intro: 'Die Lichtreaktion wandelt Lichtenergie in chemische Energie um. Die Zahlen gelten pro Elektronenpaar.',
-    bil: { basis: 'pro Elektronenpaar (lineare Elektronentransportkette)', rein: ['4 Photonen', '1 H₂O|1', '1 NADP⁺|2', '1 H⁺', 'ca. 1,3 ADP|3', 'ca. 1,3 Pᵢ|3'], raus: ['½ O₂|1', '1 NADPH|2', 'ca. 1,3 ATP|3'], note: 'Pro O₂ sind es 4 Elektronen und damit 8 Photonen, 2 NADPH und ca. 2,7 ATP.' },
+    bil: { basis: 'pro Elektronenpaar (lineare Elektronentransportkette)', rein: ['4 Photonen', '1 H₂O|1', '1 NADP⁺|2', '1 H⁺', 'ca. 1,3 ADP|3', 'ca. 1,3 Pᵢ|3'], raus: ['½ O₂|1', '1 NADPH|2', 'ca. 1,3 ATP|3'], note: 'Pro O₂ sind es 4 Elektronen und damit 8 Photonen, 2 NADPH und ca. 2,7 ATP. Das Verhältnis ATP : NADPH liegt bei ca. 1,3 : 1, der Calvin-Zyklus braucht 1,5 : 1 (siehe Reiter „Zyklisch“).' },
+    bilC: { basis: 'pro Elektronenpaar (zyklischer Elektronenfluss um PS I)', rein: ['2 Photonen', 'ca. 0,9 ADP|3', 'ca. 0,9 Pᵢ|3'], raus: ['ca. 0,9 ATP|3', '0 NADPH', '0 O₂'], note: 'Nur 4 H⁺ (Q-Zyklus) pro Elektronenpaar, kein H₂O, kein NADPH, kein O₂. Rechnerisch genügt ca. 1 zyklisches auf 4 lineare Elektronenpaare, um ATP : NADPH von 1,3 auf 1,5 zu heben. Der tatsächliche Anteil wird in der Zelle geregelt.' },
     facts: [
       'Pro Elektron arbeiten zwei Photosysteme nacheinander (Z-Schema): PS II (P680) und PS I (P700). Jedes absorbiert pro Elektron ein Photon, für ein Elektronenpaar sind es also 4 Photonen.',
       'Der Mn₄CaO₅-Cluster von PS II spaltet Wasser auf der Lumenseite. Ein O₂ entsteht erst nach 4 Photonen (Kok-Zyklus): 2 H₂O → O₂ + 4 H⁺ + 4 e⁻.',
@@ -482,7 +656,8 @@
       'Die ATP-Synthase ist ein Rotationsmotor: H⁺ strömen durch die a-Untereinheit, jedes H⁺ dreht den c-Ring um 1/14 Umdrehung. Der c-Ring dreht die γ-Welle, die in F₁ gegen α₃β₃ läuft. Pro 120° wechseln die drei β-Zentren (offen → lose → fest, Bindungswechsel-Mechanismus) und es entsteht 1 ATP.',
       'Im Chloroplasten hat der c-Ring 14 Untereinheiten: 14 H⁺ pro Umdrehung für 3 ATP, also ca. 4,7 H⁺ pro ATP. 6 H⁺ drehen den Ring um 154°, das ergibt ca. 1,3 ATP pro Elektronenpaar.',
       'Im Licht beträgt der pH im Lumen ca. 5 bis 6, im Stroma ca. 8. Beim Chloroplasten besteht die protonenmotorische Kraft fast nur aus dem pH-Gradienten.',
-      'Der Calvin-Zyklus braucht ATP : NADPH = 3 : 2 (1,5). Die lineare Kette liefert nur ca. 1,3. Den Rest gleicht der zyklische Elektronenfluss um PS I aus, der ATP ohne NADPH und ohne O₂ bildet.'
+      'Der Calvin-Zyklus braucht ATP : NADPH = 3 : 2 (1,5). Die lineare Kette liefert ca. 1,3 ATP pro NADPH (6 H⁺ ÷ ca. 4,7 H⁺ pro ATP). Die Lücke füllt der zyklische Elektronenfluss um PS I, der nur ATP bildet, ohne NADPH und ohne O₂.',
+      'Zyklischer Fluss: P700* → Fd → PQ → Cyt b₆f → PC → P700. Pro Elektronenpaar gelangen 4 H⁺ ins Lumen (ca. 0,9 ATP). PS II und die Wasserspaltung sind nicht beteiligt, NADP⁺ wird nicht reduziert.'
     ],
     qs: [
       mc('Wo entsteht der Sauerstoff der Fotosynthese?', ['Bei der Wasserspaltung an Photosystem II', 'An Photosystem I', 'Im Calvin-Zyklus', 'An der ATP-Synthase'], 0, 'Der Mn₄CaO₅-Cluster von PS II oxidiert Wasser auf der Lumenseite.'),
@@ -496,6 +671,7 @@
       mc('Wie viele ATP entstehen bei einer vollen Drehung (360°) der γ-Welle in F₁?', ['1', '2', '3', '14'], 2, 'Pro 120° durchlaufen die drei β-Zentren einen Zustandswechsel und setzen je ein ATP frei: 3 ATP pro Umdrehung.'),
       mc('Wie viele H⁺ gelangen pro Elektronenpaar insgesamt ins Lumen?', ['2', '4', '6', '12'], 2, '2 H⁺ aus der Wasserspaltung und 4 H⁺ vom Q-Zyklus des Cytochrom b₆f.'),
       mc('Warum reicht die lineare Elektronentransportkette allein nicht für den Calvin-Zyklus?', ['Es entsteht kein NADPH', 'Das ATP : NADPH-Verhältnis ist mit ca. 1,3 zu niedrig', 'Es entsteht zu viel O₂', 'Photosystem II fehlt'], 1, 'Der Calvin-Zyklus braucht 3 ATP pro 2 NADPH (1,5). Der zyklische Elektronenfluss um PS I liefert zusätzliches ATP.'),
+      mc('Was unterscheidet den zyklischen vom linearen Elektronenfluss?', ['Es entsteht mehr NADPH', 'Es entsteht nur ATP, kein NADPH und kein O₂', 'Photosystem II ist beteiligt', 'Es wird kein Licht benötigt'], 1, 'Beim zyklischen Fluss kehren die Elektronen von PS I über Fd, PQ und Cyt b₆f zu PS I zurück. Es gibt keine Wasserspaltung und kein NADPH.'),
       mc('Was geschieht mit P680, nachdem es durch ein Photon angeregt wurde und ein Elektron abgegeben hat?', ['Es wird durch Elektronen aus der Wasserspaltung wieder reduziert', 'Es bleibt als P680⁺ dauerhaft oxidiert', 'Es nimmt Elektronen von Plastocyanin auf', 'Es wird zu P700'], 0, 'P680⁺ ist stark oxidierend und entzieht dem Wasserspaltungskomplex Elektronen.')
     ],
     pairs: [
@@ -506,5 +682,5 @@
     modes: ['pairs0', 'pairs1', 'pairs2']
   };
   window.PATHWAYS = (window.PATHWAYS || []).concat([ps]);
-  window.PhotoAnim = { mount: function (box) { new Anim(box); } };
+  window.PhotoAnim = { mount: function (box, cb) { new Anim(box, cb); } };
 })();

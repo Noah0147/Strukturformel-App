@@ -140,8 +140,8 @@
       row('Aufgabe', c.rolle) + row('Reaktion', c.reaktion) + row('Cofaktoren', c.cof) + row('Protonen', c.h) + row('Hemmstoffe', c.hemm) +
       '<div class="where"><h3>Im Alltag</h3><p>' + c.alltag + '</p></div>';
   }
-  function balHtml() {
-    var b = cur.bil;
+  function balHtml(b0) {
+    var b = b0 || cur.bil;
     if (!b) return '<p class="pintro">' + cur.intro + '</p>';
     function side(arr) {
       return arr.map(function (s) {
@@ -203,8 +203,8 @@
     gpreview();
   }
   function learnAnim() {
-    body.innerHTML = '<div class="pcard">' + balHtml() + '<div id="panim"></div></div>' + factsCard();
-    if (window.PhotoAnim) window.PhotoAnim.mount(document.getElementById('panim'));
+    body.innerHTML = '<div class="pcard"><div id="pbal">' + balHtml() + '</div><div id="panim"></div></div>' + factsCard();
+    if (window.PhotoAnim) window.PhotoAnim.mount(document.getElementById('panim'), function (m) { var e = document.getElementById('pbal'); if (e) e.innerHTML = balHtml(m && cur.bilC ? cur.bilC : cur.bil); });
   }
   function learn() { if (cur.type === 'anim') learnAnim(); else if (cur.type === 'steps' || cur.type === 'overview') learnGraph(); else learnScheme(); }
   function refreshLearn() { var g = document.getElementById('gdia'); if (g) g.innerHTML = graphHtml({}); gpreview(); }
