@@ -3,7 +3,7 @@
 (function () {
   var P = window.PATHWAYS || [], root = document.getElementById('view-path');
   if (!root || !P.length) return;
-  var body = document.getElementById('path-body'), sel = document.getElementById('path-sel');
+  var body = document.getElementById('path-body'), hub = document.getElementById('path-hub'), bar = document.getElementById('path-bar'), back = document.getElementById('path-back');
   var cur = P[0], mode = 'learn', selN = null, round = null, qz = null, built = false, modeNo = {};
   var QN = 5;
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
@@ -410,8 +410,66 @@
   document.getElementById('pm-learn').addEventListener('click', function () { setMode('learn'); });
   document.getElementById('pm-train').addEventListener('click', function () { setMode('train'); });
   document.getElementById('pm-quiz').addEventListener('click', function () { setMode('quiz'); });
-  sel.innerHTML = P.map(function (p, i) { return '<option value="' + i + '">' + esc(p.name) + '</option>'; }).join('');
-  window.addEventListener('hchange', function () { svgC = {}; if (!document.getElementById('view-path').hidden) render(); });
-  sel.addEventListener('change', function () { cur = P[parseInt(sel.value, 10)]; selN = null; round = null; qz = null; render(); });
-  window.PathUI = { _r: function () { return round; }, open: function () { if (!built) { built = true; setMode('learn'); } }, count: P.length };
+  /* ---------- Startbildschirm: Vorschaubilder für Photosynthese und Zellatmung ---------- */
+  var G = { ps: '#3F8A4E', pu: '#8A5FB5', or: '#E08A2C', bl: '#4E9AD6', rd: '#D0402F', be: '#E9D6A4', bd: '#C9AE6A', dk: '#1E2B33' };
+  function tsvg(bg, inner) { return '<svg viewBox="0 0 240 135" aria-hidden="true" focusable="false"><rect width="240" height="135" fill="' + bg + '"/>' + inner + '</svg>'; }
+  function arrow(x1, y1, x2, y2, c) { var a = Math.atan2(y2 - y1, x2 - x1), l = 8; return '<path d="M' + x1 + ' ' + y1 + ' L' + x2 + ' ' + y2 + ' M' + x2 + ' ' + y2 + ' L' + (x2 - l * Math.cos(a - .5)).toFixed(1) + ' ' + (y2 - l * Math.sin(a - .5)).toFixed(1) + ' M' + x2 + ' ' + y2 + ' L' + (x2 - l * Math.cos(a + .5)).toFixed(1) + ' ' + (y2 + 0 - l * Math.sin(a + .5)).toFixed(1) + '" stroke="' + (c || G.dk) + '" stroke-width="3" stroke-linecap="round" fill="none"/>'; }
+  function membrane(y, comps) {
+    var s = '<rect x="0" y="' + y + '" width="240" height="26" fill="' + G.be + '"/><line x1="0" y1="' + y + '" x2="240" y2="' + y + '" stroke="' + G.bd + '" stroke-width="2"/><line x1="0" y1="' + (y + 26) + '" x2="240" y2="' + (y + 26) + '" stroke="' + G.bd + '" stroke-width="2"/>';
+    comps.forEach(function (c) { s += '<rect x="' + c[0] + '" y="' + (y - 8) + '" width="' + c[1] + '" height="42" rx="9" fill="' + c[2] + '"/>'; });
+    return s;
+  }
+  function ring(cx, cy, r, n, rr, fill) { var s = ''; for (var i = 0; i < n; i++) { var a = i / n * Math.PI * 2 - Math.PI / 2; s += '<circle cx="' + (cx + r * Math.cos(a)).toFixed(1) + '" cy="' + (cy + r * Math.sin(a)).toFixed(1) + '" r="' + rr + '" fill="' + fill + '"/>'; } return s; }
+  function hexa(cx, cy, r, c) { var pts = [], i; for (i = 0; i < 6; i++) pts.push((cx + r * Math.cos(i * Math.PI / 3 + Math.PI / 6)).toFixed(1) + ',' + (cy + r * Math.sin(i * Math.PI / 3 + Math.PI / 6)).toFixed(1)); return '<polygon points="' + pts.join(' ') + '" fill="' + c + '" stroke="#fff" stroke-width="2"/>'; }
+  function chain(x, y, n, c, r) { var s = '<path d="M' + x + ' ' + y + ' L' + (x + (n - 1) * 20) + ' ' + y + '" stroke="' + c + '" stroke-width="4"/>'; for (var i = 0; i < n; i++) s += '<circle cx="' + (x + i * 20) + '" cy="' + y + '" r="' + (r || 8) + '" fill="' + c + '"/>'; return s; }
+  var THUMB = {
+    photo: tsvg('#E6F0FB', '<rect y="82" width="240" height="53" fill="#E7F3E1"/>' + membrane(62, [[26, 40, G.ps], [88, 34, G.pu], [138, 40, G.ps], [190, 22, G.or]]) +
+      '<circle cx="40" cy="28" r="14" fill="#F2B600"/><path d="M40 4v8M40 44v8M16 28h8M56 28h8M23 11l6 6M51 39l6 6M57 11l-6 6M29 39l-6 6" stroke="#F2B600" stroke-width="3" stroke-linecap="round"/>' +
+      '<circle cx="110" cy="38" r="7" fill="' + G.rd + '"/><circle cx="150" cy="30" r="7" fill="' + G.rd + '"/><circle cx="176" cy="44" r="7" fill="' + G.rd + '"/>'),
+    atmung: tsvg('#FBEFE3', '<rect x="22" y="22" width="196" height="92" rx="46" fill="#F6C99B" stroke="' + G.or + '" stroke-width="4"/><path d="M44 68 C58 36 66 100 80 68 S102 36 116 68 S138 100 152 68 S172 36 196 68" fill="none" stroke="' + G.or + '" stroke-width="5" stroke-linecap="round"/><circle cx="62" cy="96" r="7" fill="' + G.ps + '"/><circle cx="120" cy="40" r="7" fill="' + G.bl + '"/><circle cx="170" cy="96" r="7" fill="' + G.rd + '"/>'),
+    ueberblick: tsvg('#FBEFE3', [32, 92, 148, 208].map(function (x, i) { return '<circle cx="' + x + '" cy="68" r="19" fill="' + [G.bl, G.or, G.pu, G.rd][i] + '"/><text x="' + x + '" y="75" text-anchor="middle" font-size="20" font-weight="800" fill="#fff" font-family="system-ui,sans-serif">' + (i + 1) + '</text>'; }).join('') + [53, 113, 169].map(function (x) { return arrow(x, 68, x + 17, 68); }).join('')),
+    glykolyse: tsvg('#E8F2FB', hexa(54, 68, 30, G.bl) + arrow(92, 68, 120, 68) + chain(138, 40, 3, G.or, 8) + chain(138, 96, 3, G.or, 8)),
+    pdh: tsvg('#F2ECF9', chain(26, 68, 3, G.or, 9) + arrow(78, 68, 104, 68) + chain(122, 52, 2, G.or, 9) + '<circle cx="190" cy="52" r="15" fill="' + G.bd + '"/><circle cx="134" cy="98" r="14" fill="' + G.pu + '"/><circle cx="196" cy="98" r="11" fill="' + G.ps + '"/>'),
+    citratzyklus: tsvg('#FBEFE3', '<circle cx="120" cy="68" r="38" fill="none" stroke="' + G.or + '" stroke-width="6"/>' + ring(120, 68, 38, 6, 11, G.or) + '<path d="M168 40 L158 56 L176 56 Z" fill="' + G.dk + '"/>'),
+    atmungskette: tsvg('#FBEFE3', '<rect y="86" width="240" height="49" fill="#F6E3CC"/>' + membrane(52, [[16, 30, G.ps], [58, 30, G.pu], [100, 30, G.ps], [142, 30, G.bl], [190, 34, G.or]]) +
+      '<circle cx="40" cy="26" r="7" fill="' + G.rd + '"/><circle cx="110" cy="28" r="7" fill="' + G.rd + '"/><circle cx="156" cy="24" r="7" fill="' + G.rd + '"/><circle cx="208" cy="106" r="9" fill="' + G.or + '"/>')
+  };
+  var GROUPS = [
+    { id: 'ps', name: 'Photosynthese', sub: 'Lichtreaktion in der Thylakoidmembran', thumb: 'photo', ids: ['photosynthese'] },
+    { id: 'zr', name: 'Zellatmung', sub: 'Von Glucose bis zur Atmungskette', thumb: 'atmung', ids: ['ueberblick', 'glykolyse', 'pdh', 'citratzyklus', 'atmungskette'] }
+  ];
+  var view = 'root', grp = null;
+  function pIndex(id) { for (var i = 0; i < P.length; i++) if (P[i].id === id) return i; return -1; }
+  function tile(attr, thumb, name, sub) { return '<button type="button" class="ptile" ' + attr + '>' + (THUMB[thumb] || '') + '<span class="pt-txt"><span class="pt-n">' + esc(name) + '</span><span class="pt-s">' + esc(sub) + '</span></span></button>'; }
+  function showHub(level) {
+    view = level; bar.hidden = true; body.hidden = true; hub.hidden = false;
+    if (level === 'root') {
+      hub.className = 'phub';
+      hub.innerHTML = '<h2 class="phub-h">Stoffwechsel</h2><div class="pgrid pg1">' + GROUPS.map(function (g) { return tile('data-g="' + g.id + '"', g.thumb, g.name, g.sub); }).join('') + '</div>';
+    } else {
+      hub.className = 'phub';
+      hub.innerHTML = '<div class="phub-top"><button type="button" class="tbtn" data-hb="1">‹ Stoffwechsel</button><h2 class="phub-h">' + esc(grp.name) + '</h2></div><div class="pgrid pg2">' + grp.ids.map(function (id) { var p = P[pIndex(id)]; return p ? tile('data-p="' + id + '"', id, p.name, p.sub) : ''; }).join('') + '</div>';
+    }
+    window.scrollTo(0, 0);
+  }
+  function openPath(id) {
+    var i = pIndex(id); if (i < 0) return;
+    cur = P[i]; selN = null; round = null; qz = null; view = 'path';
+    hub.hidden = true; bar.hidden = false; body.hidden = false;
+    back.textContent = '‹ ' + (grp && grp.ids.length > 1 ? grp.name : 'Stoffwechsel');
+    setMode(mode); window.scrollTo(0, 0);
+  }
+  hub.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('[data-g],[data-p],[data-hb]') : null; if (!t) return;
+    if (t.hasAttribute('data-hb')) { showHub('root'); return; }
+    if (t.hasAttribute('data-g')) {
+      grp = GROUPS.filter(function (g) { return g.id === t.getAttribute('data-g'); })[0];
+      if (grp.ids.length === 1) openPath(grp.ids[0]); else showHub('grp');
+      return;
+    }
+    openPath(t.getAttribute('data-p'));
+  });
+  back.addEventListener('click', function () { if (grp && grp.ids.length > 1) showHub('grp'); else showHub('root'); });
+  window.addEventListener('hchange', function () { svgC = {}; if (!document.getElementById('view-path').hidden && view === 'path') render(); });
+  window.PathUI = { _r: function () { return round; }, open: function () { if (!built) { built = true; showHub('root'); } }, count: P.length };
 })();

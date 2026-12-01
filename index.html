@@ -50,15 +50,16 @@
   </section>
 
   <section id="view-path" class="wrap" hidden>
-    <div class="toolbar">
+    <div id="path-hub" class="phub"></div>
+    <div class="toolbar" id="path-bar" hidden>
       <div class="seg" role="group" aria-label="Modus">
         <button type="button" id="pm-learn" aria-pressed="true">Verstehen</button>
         <button type="button" id="pm-train" aria-pressed="false">Zuordnen</button>
         <button type="button" id="pm-quiz" aria-pressed="false">Fragen</button>
       </div>
-      <select class="sel" id="path-sel" aria-label="Stoffwechselweg"></select>
+      <button type="button" class="tbtn" id="path-back">‹ Zurück</button>
     </div>
-    <div id="path-body" class="wrap"></div>
+    <div id="path-body" class="wrap" hidden></div>
   </section>
 
   <section id="view-stats" class="wrap" hidden></section>

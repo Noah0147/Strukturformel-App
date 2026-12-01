@@ -317,27 +317,20 @@
       S.chipsC = chipSet([['0 O_2', '#8E989E'], ['0 NADPH', '#8E989E'], ['ca. 0,9 ATP', C.atp]]);
 
       /* Bilanz-Karten am Ende (linear und zyklisch) */
-      function bilCard(title) {
+      function bilCard(title, hgt) {
         var g = el('g', { opacity: 0 }, svg);
-        el('rect', { x: 30, y: 84, width: 660, height: 330, rx: 22, fill: '#FFFFFF', 'fill-opacity': 0.97, stroke: '#CBD5D1', 'stroke-width': 2 }, g);
+        el('rect', { x: 30, y: 84, width: 660, height: hgt, rx: 22, fill: '#FFFFFF', 'fill-opacity': 0.97, stroke: '#CBD5D1', 'stroke-width': 2 }, g);
         ctext(g, 360, 118, title, 22, C.ink, 800); return g;
       }
-      S.bil = bilCard('Bilanz pro Elektronenpaar');
+      S.bil = bilCard('Bilanz pro Elektronenpaar', 252);
       chipRow(S.bil, [['4 Photonen', C.ph, '#3A2A00'], ['1 H_2O', C.water], ['1 NADP^+', C.nadph], ['1 H^+', C.h]], 164, 17);
       chipRow(S.bil, [['ca. 1,3 ADP', C.atp], ['ca. 1,3 P_i', C.atp]], 206, 17);
       el('path', { d: 'M360 230 L360 258 M348 248 L360 260 L372 248', fill: 'none', stroke: C.mute, 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, S.bil);
       chipRow(S.bil, [['½ O_2', C.water], ['1 NADPH', C.nadph], ['ca. 1,3 ATP', C.atp]], 298, 17);
-      ctext(S.bil, 360, 346, 'ATP : NADPH ≈ 1,3 : 1, der Calvin-Zyklus braucht 1,5 : 1', 15, C.ink, 700);
-      ctext(S.bil, 360, 372, 'Die Lücke füllt der zyklische Fluss (siehe Reiter „Zyklisch“).', 14.5, C.mute, 600);
-      ctext(S.bil, 360, 396, 'Pro O_2: 8 Photonen, 2 NADPH und ca. 2,7 ATP', 14.5, C.mute, 600);
-      S.bilC = bilCard('Bilanz zyklisch (pro Elektronenpaar)');
+      S.bilC = bilCard('Bilanz zyklisch (pro Elektronenpaar)', 214);
       chipRow(S.bilC, [['2 Photonen', C.ph, '#3A2A00'], ['ca. 0,9 ADP', C.atp], ['ca. 0,9 P_i', C.atp]], 164, 17);
       el('path', { d: 'M360 190 L360 218 M348 208 L360 220 L372 208', fill: 'none', stroke: C.mute, 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, S.bilC);
       chipRow(S.bilC, [['ca. 0,9 ATP', C.atp], ['0 NADPH', '#8E989E'], ['0 O_2', '#8E989E']], 258, 17);
-      ctext(S.bilC, 360, 312, 'Nur ATP: Wasser wird nicht gespalten, NADP^+ nicht reduziert.', 15, C.ink, 700);
-      ctext(S.bilC, 360, 340, 'Linear: ca. 1,3 ATP je NADPH. Calvin-Zyklus: 1,5 ATP je NADPH.', 14.5, C.mute, 600);
-      ctext(S.bilC, 360, 364, 'Rechnerisch genügt ca. 1 zyklisches auf 4 lineare Elektronenpaare.', 14.5, C.mute, 600);
-      ctext(S.bilC, 360, 388, 'Der Anteil wird in der Zelle geregelt und ist nicht fest.', 14.5, C.mute, 600);
 
       /* Namens-Blitz */
       S.tag = el('g', { opacity: 0 }, svg);
@@ -614,8 +607,8 @@
   var ps = {
     id: 'photosynthese', type: 'anim', name: 'Lichtreaktion der Fotosynthese', sub: 'Elektronentransportkette in der Thylakoidmembran',
     intro: 'Die Lichtreaktion wandelt Lichtenergie in chemische Energie um. Die Zahlen gelten pro Elektronenpaar.',
-    bil: { basis: 'pro Elektronenpaar (lineare Elektronentransportkette)', rein: ['4 Photonen', '1 H₂O|1', '1 NADP⁺|2', '1 H⁺', 'ca. 1,3 ADP|3', 'ca. 1,3 Pᵢ|3'], raus: ['½ O₂|1', '1 NADPH|2', 'ca. 1,3 ATP|3'], note: 'Pro O₂ sind es 4 Elektronen und damit 8 Photonen, 2 NADPH und ca. 2,7 ATP. Das Verhältnis ATP : NADPH liegt bei ca. 1,3 : 1, der Calvin-Zyklus braucht 1,5 : 1 (siehe Reiter „Zyklisch“).' },
-    bilC: { basis: 'pro Elektronenpaar (zyklischer Elektronenfluss um PS I)', rein: ['2 Photonen', 'ca. 0,9 ADP|3', 'ca. 0,9 Pᵢ|3'], raus: ['ca. 0,9 ATP|3', '0 NADPH', '0 O₂'], note: 'Nur 4 H⁺ (Q-Zyklus) pro Elektronenpaar, kein H₂O, kein NADPH, kein O₂. Rechnerisch genügt ca. 1 zyklisches auf 4 lineare Elektronenpaare, um ATP : NADPH von 1,3 auf 1,5 zu heben. Der tatsächliche Anteil wird in der Zelle geregelt.' },
+    bil: { basis: 'pro Elektronenpaar (nicht-zyklischer Fluss)', rein: ['4 Photonen', '1 H₂O|1', '1 NADP⁺|2', '1 H⁺', 'ca. 1,3 ADP|3', 'ca. 1,3 Pᵢ|3'], raus: ['½ O₂|1', '1 NADPH|2', 'ca. 1,3 ATP|3'] },
+    bilC: { basis: 'pro Elektronenpaar (zyklischer Fluss)', rein: ['2 Photonen', 'ca. 0,9 ADP|3', 'ca. 0,9 Pᵢ|3'], raus: ['ca. 0,9 ATP|3', '0 NADPH', '0 O₂'] },
     facts: [
       'Pro Elektron arbeiten zwei Photosysteme nacheinander (Z-Schema): PS II (P680) und PS I (P700). Jedes absorbiert pro Elektron ein Photon, für ein Elektronenpaar sind es also 4 Photonen.',
       'Der Mn₄CaO₅-Cluster von PS II spaltet Wasser auf der Lumenseite. Ein O₂ entsteht erst nach 4 Photonen (Kok-Zyklus): 2 H₂O → O₂ + 4 H⁺ + 4 e⁻.',

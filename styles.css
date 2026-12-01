@@ -484,3 +484,22 @@ i.good { background: var(--accent); } i.mid { background: var(--warn); } i.low {
 .pa-sym sup, .pa-sym sub { font-size: .75em; line-height: 0; }
 .pa-leg-info { margin: 0; min-height: 3em; font-size: 15px; line-height: 1.4; }
 .pa-leg-info b { color: var(--accent); }
+
+/* Stoffwechsel: Startbildschirm mit Vorschaubildern */
+.phub { display: flex; flex-direction: column; justify-content: center; gap: 14px; min-height: calc(100vh - 230px); padding: 8px 0 24px; }
+.phub-h { margin: 0; font-size: 22px; font-weight: 800; text-align: center; }
+.phub-top { display: flex; align-items: center; gap: 10px; }
+.phub-top .phub-h { text-align: left; }
+.phub-top .tbtn { min-height: 44px; }
+.pgrid { display: grid; gap: 14px; width: 100%; max-width: 640px; margin: 0 auto; }
+.pgrid.pg1 { grid-template-columns: 1fr; max-width: 460px; }
+.pgrid.pg2 { grid-template-columns: repeat(2, 1fr); }
+@media (min-width: 720px) { .pgrid.pg1 { grid-template-columns: 1fr 1fr; max-width: 700px; } .pgrid.pg2 { grid-template-columns: repeat(3, 1fr); max-width: 760px; } }
+.ptile { display: flex; flex-direction: column; justify-content: flex-start; padding: 0; text-align: left; background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; overflow: hidden; cursor: pointer; color: inherit; font: inherit; }
+.ptile:hover, .ptile:focus-visible { border-color: var(--accent); }
+.ptile svg { display: block; flex: none; width: 100%; height: auto; }
+.pt-txt { display: block; padding: 10px 14px 13px; }
+.pt-n { display: block; font-size: 18px; font-weight: 800; line-height: 1.25; }
+.pt-s { display: block; margin-top: 2px; font-size: 13.5px; color: var(--muted); line-height: 1.35; }
+.pg2 .pt-n { font-size: 15.5px; }
+.pg2 .pt-s { font-size: 12.5px; }
