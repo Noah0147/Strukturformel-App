@@ -19,7 +19,7 @@
     var gap = 30, w = (s.n - 1) * gap, x0 = 120 - w / 2, cy = 52, k, h = '', used = {}, xl = x0 - 36, xr = x0 + w + 36, ft = 'font-family:system-ui,sans-serif;font-weight:800;';
     h += '<svg viewBox="0 0 240 104" role="img" aria-label="Schema: ' + s.n + ' C-Atome' + (s.l + s.r ? ', ' + (s.l + s.r) + ' Phosphat' : '') + '">';
     h += '<line x1="' + (s.l ? xl : x0) + '" y1="' + cy + '" x2="' + (s.r ? xr : x0 + w) + '" y2="' + cy + '" stroke="#7B8A94" stroke-width="5"/>';
-    (s.o || []).forEach(function (b) { var dn = used[b] ? 1 : 0; used[b] = 1; var y = dn ? cy + 28 : cy - 28; h += '<line x1="' + (x0 + b * gap) + '" y1="' + cy + '" x2="' + (x0 + b * gap) + '" y2="' + y + '" stroke="#D65A4A" stroke-width="3"/><circle cx="' + (x0 + b * gap) + '" cy="' + y + '" r="8" fill="#D65A4A"/><text x="' + (x0 + b * gap) + '" y="' + (y + 4) + '" text-anchor="middle" style="' + ft + 'font-size:11px;fill:#fff">O</text>'; });
+    (s.o || []).forEach(function (b) { var dn = used[b] ? 1 : 0; used[b] = 1; var y = dn ? cy + 28 : cy - 28; h += '<line x1="' + (x0 + b * gap) + '" y1="' + cy + '" x2="' + (x0 + b * gap) + '" y2="' + y + '" stroke="#D65A4A" stroke-width="3"/><circle cx="' + (x0 + b * gap) + '" cy="' + y + '" r="8" fill="#D65A4A"/><text x="' + (x0 + b * gap) + '" y="' + (y + 3.2) + '" text-anchor="middle" style="' + ft + 'font-size:10.5px;fill:#fff">O</text>'; });
     for (k = 0; k < s.n; k++) h += '<circle cx="' + (x0 + k * gap) + '" cy="' + cy + '" r="12" fill="#4A5A66"/>';
     [[s.l, xl], [s.r, xr]].forEach(function (q) { if (q[0]) h += '<circle cx="' + q[1] + '" cy="' + cy + '" r="15" fill="#E08A2C"/><text x="' + q[1] + '" y="' + (cy + 5.5) + '" text-anchor="middle" style="' + ft + 'font-size:16px;fill:#fff">P</text>'; });
     return h + '</svg>';
@@ -219,7 +219,7 @@
     gpreview();
   }
   function learnAnim() {
-    body.innerHTML = '<div class="pcard"><div id="pbal">' + balHtml() + '</div><div id="panim"></div></div>' + factsCard();
+    body.innerHTML = '<div class="pcard"><div id="panim"></div><div id="pbal">' + balHtml() + '</div></div>' + factsCard();
     if (window.PhotoAnim) window.PhotoAnim.mount(document.getElementById('panim'), function (m) { var e = document.getElementById('pbal'); if (e) e.innerHTML = balHtml(m && cur.bilC ? cur.bilC : cur.bil); });
   }
   function learn() { if (cur.type === 'anim') learnAnim(); else if (cur.type === 'steps' || cur.type === 'overview') learnGraph(); else learnScheme(); }
