@@ -503,3 +503,11 @@ i.good { background: var(--accent); } i.mid { background: var(--warn); } i.low {
 .pt-s { display: block; margin-top: 2px; font-size: 13.5px; color: var(--muted); line-height: 1.35; }
 .pg2 .pt-n { font-size: 15.5px; }
 .pg2 .pt-s { font-size: 12.5px; }
+
+/* Üben: Antwortmöglichkeiten bleiben am unteren Rand sichtbar, während man das Diagramm ansieht */
+#gpool { position: sticky; bottom: calc(66px + env(safe-area-inset-bottom, 0px)); z-index: 5; margin: 0 -16px -16px; padding: 10px 16px 12px; max-height: 36vh; overflow-y: auto; overscroll-behavior: contain; background: var(--surface); border-top: 1px solid var(--line); border-radius: 0 0 18px 18px; box-shadow: 0 -6px 14px rgba(0,0,0,.08); }
+#gpool:empty { display: none; }
+#gpool .pick.st { width: calc(33.333% - 6px); }
+#gpool { max-height: 30vh; gap: 6px; }
+#gpool .pick:not(.st) { font-size: 13px; padding: 5px 9px; }
+#gpool .pick.st { padding: 2px; }
