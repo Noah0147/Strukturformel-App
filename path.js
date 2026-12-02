@@ -135,6 +135,7 @@
         var key = 'e' + i;
         cls += slotCls(key);
         if (round.done) txt = st.ab; else if (round.put[key] != null) txt = abOf(chipBy(round.put[key]).val);
+        if (isNaN(txt) && String(txt).length > 3) cls += ' long';
         return '<button type="button" class="' + cls + '" style="' + style + '" data-slot="' + key + '">' + txt + '</button>';
       }
       return '<span class="' + cls + '" style="' + style + '">' + txt + '</span>';
@@ -353,7 +354,7 @@
   function paint(full) {
     var r = round;
     document.getElementById('ttl').textContent = r.title;
-    document.getElementById('thint').textContent = r.hint;
+    document.getElementById('thint').textContent = r.hint + (r.mode === 'pairs' || r.mode.indexOf('pairs') === 0 ? '' : ' Die Antworten unten lassen sich seitlich verschieben.');
     paintTask();
     document.getElementById('pres').innerHTML = round.done ? result() : '';
     document.getElementById('p-check').hidden = round.done;

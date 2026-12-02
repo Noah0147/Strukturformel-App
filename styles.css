@@ -504,11 +504,10 @@ i.good { background: var(--accent); } i.mid { background: var(--warn); } i.low {
 .pg2 .pt-n { font-size: 15.5px; }
 .pg2 .pt-s { font-size: 12.5px; }
 
-/* Üben: Antwortmöglichkeiten bleiben am unteren Rand sichtbar, während man das Diagramm ansieht */
-#gpool { position: sticky; bottom: calc(66px + env(safe-area-inset-bottom, 0px)); z-index: 5; margin: 0 -16px -16px; padding: 10px 16px 12px; max-height: 36vh; overflow-y: auto; overscroll-behavior: contain; background: var(--surface); border-top: 1px solid var(--line); border-radius: 0 0 18px 18px; box-shadow: 0 -6px 14px rgba(0,0,0,.08); }
+/* Üben: Antwortmöglichkeiten bleiben als schmale, seitlich verschiebbare Leiste am unteren Rand sichtbar */
+#gpool { position: sticky; bottom: calc(66px + env(safe-area-inset-bottom, 0px)); z-index: 5; margin: 0 -16px -16px; padding: 8px 16px 10px; display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; scroll-snap-type: x proximity; background: var(--surface); border-top: 1px solid var(--line); border-radius: 0 0 18px 18px; box-shadow: 0 -6px 14px rgba(0,0,0,.08); }
 #gpool:empty { display: none; }
-#gpool .pick.st { width: calc(33.333% - 6px); }
-#gpool { max-height: 30vh; gap: 6px; }
-#gpool .pick:not(.st) { font-size: 13px; padding: 5px 9px; }
-#gpool .pick.st { padding: 2px; }
+#gpool .pick { flex: none; scroll-snap-align: start; font-size: 13px; padding: 6px 10px; white-space: nowrap; align-self: center; }
+#gpool .pick.st { width: 120px; padding: 2px; white-space: normal; }
+.gp.long { width: 56px; font-size: 9px; letter-spacing: -.2px; }
 .hbtn.sbtn { position: static; margin: 0 0 0 auto; box-shadow: none; padding: 4px 12px 4px 6px; }
