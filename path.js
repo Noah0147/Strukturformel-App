@@ -463,10 +463,10 @@
   var THUMB = {
     photo: tsvg('#E6F0FB', '<rect y="58" width="240" height="77" fill="#E7F3E1"/>' + membrane(58, [[10, 42, G.ps], [66, 34, G.pu], [114, 42, G.ps], [176, 28, G.or]]) +
       txt(31, 78, 'PS II', 11.5, '#fff', 'middle', 800) + txt(83, 78, 'b₆f', 11.5, '#fff', 'middle', 800) + txt(135, 78, 'PS I', 11.5, '#fff', 'middle', 800) + txt(190, 78, 'ATP', 11, '#fff', 'middle', 800) +
-      '<circle cx="14" cy="14" r="8" fill="#F2B600"/><path d="M22 20 L29 44 M118 14 L128 44" stroke="#F2B600" stroke-width="3" stroke-linecap="round"/>' + tri(30, 46, 75, '#F2B600') + tri(129, 46, 74, '#F2B600') + txt(38, 24, 'hν', 11, G.dk, 'start', 700) + txt(132, 24, 'hν', 11, G.dk, 'start', 700) +
-      '<path d="M83 50 L83 28" stroke="' + G.rd + '" stroke-width="2.5"/>' + tri(83, 28, -90, G.rd) + txt(92, 40, 'H⁺', 11, G.rd, 'start', 800) +
-      '<path d="M190 98 L190 112" stroke="' + G.rd + '" stroke-width="2.5"/>' + tri(190, 112, 90, G.rd) + txt(200, 114, 'H⁺', 11, G.rd, 'start', 800) +
-      txt(234, 14, 'Lumen', 11, G.dk, 'end', 600) + txt(8, 128, 'Stroma', 11, G.dk, 'start', 600) + txt(120, 120, 'NADPH', 11, G.ps, 'middle', 800)),
+      '<path d="M22 18 L29 44 M118 14 L128 44" stroke="#F2B600" stroke-width="3" stroke-linecap="round"/>' + tri(30, 46, 75, '#F2B600') + tri(129, 46, 74, '#F2B600') + txt(38, 24, 'hν', 11, G.dk, 'start', 700) + txt(132, 24, 'hν', 11, G.dk, 'start', 700) +
+      '<path d="M83 42 L83 24" stroke="' + G.rd + '" stroke-width="2.5"/>' + tri(83, 24, -90, G.rd) + txt(92, 36, 'H⁺', 11, G.rd, 'start', 800) +
+      '<path d="M190 100 L190 118" stroke="' + G.rd + '" stroke-width="2.5"/>' + tri(190, 118, 90, G.rd) + txt(200, 114, 'H⁺', 11, G.rd, 'start', 800) +
+      txt(120, 120, 'NADPH', 11, G.ps, 'middle', 800)),
     atmung: tsvg('#FBEFE3', txt(120, 20, 'C₆H₁₂O₆ + 6 O₂ → 6 CO₂ + 6 H₂O', 11.5, G.dk, 'middle', 700) +
       '<ellipse cx="108" cy="82" rx="88" ry="40" fill="#F6C99B" stroke="' + G.or + '" stroke-width="4"/>' +
       '<path d="M44 82 C48 58 58 58 62 82 S76 106 80 82 S94 58 98 82 S112 106 116 82 S130 58 134 82 S148 106 152 82" fill="none" stroke="#B5651D" stroke-width="3.5" stroke-linecap="round"/>' +
@@ -487,12 +487,10 @@
       txt(27, 69, 'I', 12, '#fff', 'middle', 800) + txt(62, 69, 'II', 12, '#fff', 'middle', 800) + txt(102, 69, 'III', 12, '#fff', 'middle', 800) + txt(145, 69, 'IV', 12, '#fff', 'middle', 800) +
       '<rect x="186" y="78" width="10" height="12" fill="' + G.or + '"/><circle cx="191" cy="101" r="13" fill="#C0561F"/>' + txt(191, 105, 'ATP', 10.5, '#fff', 'middle', 800) +
       [27, 102, 145].map(function (x) { return '<path d="M' + x + ' 44 L' + x + ' 30" stroke="' + G.rd + '" stroke-width="2.5"/>' + tri(x, 30, -90, G.rd) + txt(x, 22, 'H⁺', 11, G.rd, 'middle', 800); }).join('') +
-      txt(8, 130, 'Matrix', 11, G.dk, 'start', 600) +
       tpill(30, 106, 48, G.ps, 'NADH', 11) + tpill(112, 114, 64, GRY, 'O₂ → H₂O', 10.5)),
     calvin: tsvg('#E7F3E1', '<circle cx="100" cy="72" r="40" fill="none" stroke="' + AR + '" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>' + [60, 180, 300].map(function (a) { var r = a * Math.PI / 180; return tri(100 + 40 * Math.sin(r), 72 - 40 * Math.cos(r), a, AR); }).join('') +
       tpill(100, 32, 50, CK, 'RuBP', 11.5) + tpill(134.6, 92, 56, CK, '3-PGA', 11.5) + tpill(65.4, 92, 44, CK, 'G3P', 11.5) +
-      tpill(100, 10, 60, '#2A8A47', 'RubisCO', 10.5) + tpill(204, 30, 44, GRY, 'CO₂', 11.5) + arrow(180, 31, 128, 33, AR) +
-      tpill(206, 78, 44, '#C0561F', 'ATP', 11.5) + tpill(206, 104, 58, G.ps, 'NADPH', 11.5) + arrow(182, 82, 166, 87, AR) + arrow(176, 104, 166, 100, AR))
+      tpill(200, 34, 44, GRY, 'CO₂', 11.5) + arrow(176, 34, 130, 34, AR))
   };
   THUMB.photosynthese = THUMB.photo;
   var GROUPS = [
