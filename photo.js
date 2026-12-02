@@ -607,7 +607,7 @@
   var TCV = 38.5;
   var CP = { ru: [360, 160], pga: [536, 246], bpg: [469, 386], g3p: [251, 386], ru5: [184, 246], m1: [469, 184], m2: [536, 324], m3: [360, 410], m4: [184, 324], m5: [251, 184], src: [360, 285] };
   var OLIVE = '#2A8A47', PH = ['#D93025', '#D93025', '#D93025'], GRAY = '#8A959C', CC = { c: '#4A5A66', r: '#D65A4A', p: '#E08A2C', atp: '#C0561F', gr: '#8E989E' };
-  var CENZ = { rubisco: [344, 72, 104, 28, 'RubisCO'], pgk: [652, 322, 100, 30, 'PGK'], gapdh: [360, 462, 100, 30, 'GAPDH'], regen: [88, 322, 112, 30, 'Regeneration'], prk: [190, 150, 90, 30, 'PRK'], src: [360, 285, 150, 56, ''] };
+  var CENZ = { rubisco: [360, 72, 104, 28, 'RubisCO'], pgk: [652, 322, 100, 30, 'PGK'], gapdh: [360, 462, 100, 30, 'GAPDH'], regen: [88, 322, 112, 30, 'Regeneration'], prk: [190, 150, 90, 30, 'PRK'], src: [360, 285, 150, 56, ''] };
   var CFLASH = [[1.6, 2.9, 'RubisCO', OLIVE, 'rubisco']];
   var CSTEPS = [
     [0, 6.9, 'CO₂-Fixierung', 'Die <b>RubisCO</b> bindet <b>3 CO₂</b> an <b>3 RuBP</b> (C₅). Die instabilen C₆-Moleküle zerfallen sofort in <b>6 × 3-PGA</b> (C₃).'],
@@ -772,7 +772,7 @@
         ctext(g, p[0], p[1] + dy, txt, 13.5, '#fff', 800); return g;
       }
       S.tAtp = mkTag(1, 38, '−6 ATP', 74, CC.atp, 11); S.tNad = mkTag(1, 68, '−6 NADPH', 100, C.nadph, 6); S.tAtp2 = mkTag(2, 38, '−3 ATP', 74, CC.atp, 11);
-      S.rcon = el('line', { x1: 344, y1: 87, x2: 344, y2: 101, stroke: OLIVE, 'stroke-width': 5, 'stroke-linecap': 'round', opacity: 0 }, svg);
+      S.rcon = el('line', { x1: 360, y1: 87, x2: 360, y2: 101, stroke: OLIVE, 'stroke-width': 5, 'stroke-linecap': 'round', opacity: 0 }, svg);
 
       /* Bilanz */
       S.bil = el('g', { opacity: 0 }, svg);
@@ -805,16 +805,16 @@
 
       /* 1 Fixierung: RubisCO sitzt direkt über der RuBP-Kette, CO2 fliegt von links hinein */
       var tL = tt + 2.5, K2 = function (a) { return lin(tL, a); }, q;
-      var SH = -5.3, rp = ringPt(SH, 0), cp = ringPt(0.7, 0);
+      var SH = 0, rp = ringPt(SH, 0), cp = ringPt(0, 0);
       setChain(S.ru, 5, 1, 1, '×3', -1);
       putR(S.ru, [rp[0], rp[1] + (tt > 1.9 && tt < 2.3 ? 2 * Math.sin(tt * 40) : 0), seg(tt, 0, 0.5) * (1 - seg(tt, 2.2, 2.4))], SH);
-      put(S.co, K([[0.6, 190, 90, 0], [0.8, 190, 90, 1], [1.8, 244, 112, 1], [2.3, 258, 113, 0]]));
+      put(S.co, K([[0.6, 190, 90, 0], [0.8, 190, 90, 1], [1.8, 261, 112, 1], [2.3, 275, 113, 0]]));
       setChain(S.c6, 6, 1, 1, '×3', 5);
-      putR(S.c6, [cp[0] + (tt > 2.4 && tt < 3.0 ? 2 * Math.sin(tt * 40) : 0), cp[1], seg(tt, 2.3, 2.45) * (1 - seg(tt, 3.3, 3.5))], 0.7, pop(tt, 2.3));
+      putR(S.c6, [cp[0] + (tt > 2.4 && tt < 3.0 ? 2 * Math.sin(tt * 40) : 0), cp[1], seg(tt, 2.3, 2.45) * (1 - seg(tt, 3.3, 3.5))], 0, pop(tt, 2.3));
       S.rcon.setAttribute('opacity', (Math.min(seg(tt, 1.6, 1.9), 1 - seg(tt, 2.6, 2.9)) * (0.6 + 0.4 * Math.sin(tt * 14))).toFixed(2));
 
       /* Zwei 3-C-Ketten (PA, PB) laufen durch die Reduktion; bei ATP bzw. NADPH bleiben sie stehen */
-      var base = [[5.9, 0.7, 0], [6.1, 0.7, 1], [9.4, 72, 1], [11.9, 72, 1], [13.2, 144, 1], [15.9, 144, 1], [17.0, 180, 1], [18.2, 216, 1], [20.4, 216, 1], [22.0, 252, 1], [22.7, 252, 1]];
+      var base = [[5.9, 0, 0], [6.1, 0, 1], [9.4, 72, 1], [11.9, 72, 1], [13.2, 144, 1], [15.9, 144, 1], [17.0, 180, 1], [18.2, 216, 1], [20.4, 216, 1], [22.0, 252, 1], [22.7, 252, 1]];
       var vis = seg(tL, 5.9, 6.1) * (1 - seg(tL, 22.6, 22.9)), bp = (tL >= 11.3 && tL < 15.4);
       setChain(S.pa, 3, bp ? 1 : 0, 1, '×3', -1);
       setChain(S.pb, 3, bp ? 1 : 0, 1, tL >= 19.0 ? '×2' : '×3', 2);
