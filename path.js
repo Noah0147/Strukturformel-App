@@ -215,7 +215,7 @@
     });
     if (cur.anim) h = '<div class="pcard"><div id="panim"></div></div>' + h;
     body.innerHTML = h + factsCard();
-    if (cur.anim && window.PhotoAnim) window.PhotoAnim.mountCalvin(document.getElementById('panim'));
+    if (cur.anim && window.PhotoAnim) window.PhotoAnim[cur.anim === 'gly' ? 'mountGly' : 'mountCalvin'](document.getElementById('panim'));
     gpreview();
   }
   function learnAnim() {
@@ -449,20 +449,52 @@
   function ring(cx, cy, r, n, rr, fill) { var s = ''; for (var i = 0; i < n; i++) { var a = i / n * Math.PI * 2 - Math.PI / 2; s += '<circle cx="' + (cx + r * Math.cos(a)).toFixed(1) + '" cy="' + (cy + r * Math.sin(a)).toFixed(1) + '" r="' + rr + '" fill="' + fill + '"/>'; } return s; }
   function hexa(cx, cy, r, c) { var pts = [], i; for (i = 0; i < 6; i++) pts.push((cx + r * Math.cos(i * Math.PI / 3 + Math.PI / 6)).toFixed(1) + ',' + (cy + r * Math.sin(i * Math.PI / 3 + Math.PI / 6)).toFixed(1)); return '<polygon points="' + pts.join(' ') + '" fill="' + c + '" stroke="#fff" stroke-width="2"/>'; }
   function chain(x, y, n, c, r) { var s = '<path d="M' + x + ' ' + y + ' L' + (x + (n - 1) * 20) + ' ' + y + '" stroke="' + c + '" stroke-width="4"/>'; for (var i = 0; i < n; i++) s += '<circle cx="' + (x + i * 20) + '" cy="' + y + '" r="' + (r || 8) + '" fill="' + c + '"/>'; return s; }
+  function txt(x, y, s, size, fill, anchor, w) { return '<text x="' + x + '" y="' + y + '" text-anchor="' + (anchor || 'middle') + '" fill="' + fill + '" style="font-size:' + size + 'px;font-weight:' + (w || 700) + ';font-family:system-ui,-apple-system,Segoe UI,sans-serif">' + s + '</text>'; }
+  function tpill(x, y, w, fill, label, size) { return '<rect x="' + (x - w / 2) + '" y="' + (y - 10) + '" width="' + w + '" height="20" rx="10" fill="' + fill + '"/>' + txt(x, y + 4, label, size || 11.5, '#fff', 'middle', 800); }
+  function tri(x, y, ang, c) { return '<path d="M-5 -5 L5 0 L-5 5 Z" fill="' + c + '" transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + ang + ')"/>'; }
+  function cbeads(x, y, n, c, r, gap, pl, pr) {
+    var s = '<line x1="' + (pl ? x - 11 : x) + '" y1="' + y + '" x2="' + (x + (n - 1) * gap + (pr ? 11 : 0)) + '" y2="' + y + '" stroke="#7B8A94" stroke-width="3"/>', i;
+    for (i = 0; i < n; i++) s += '<circle cx="' + (x + i * gap) + '" cy="' + y + '" r="' + r + '" fill="' + c + '"/>';
+    if (pl) s += '<circle cx="' + (x - 11) + '" cy="' + y + '" r="6.5" fill="' + G.or + '"/>' + txt(x - 11, y + 3.5, 'P', 9, '#fff', 'middle', 800);
+    if (pr) s += '<circle cx="' + (x + (n - 1) * gap + 11) + '" cy="' + y + '" r="6.5" fill="' + G.or + '"/>' + txt(x + (n - 1) * gap + 11, y + 3.5, 'P', 9, '#fff', 'middle', 800);
+    return s;
+  }
+  var CK = '#4A5A66', GRY = '#8E989E', AR = '#8A959C';
   var THUMB = {
-    photo: tsvg('#E6F0FB', '<rect y="82" width="240" height="53" fill="#E7F3E1"/>' + membrane(62, [[26, 40, G.ps], [88, 34, G.pu], [138, 40, G.ps], [190, 22, G.or]]) +
-      '<circle cx="40" cy="28" r="14" fill="#F2B600"/><path d="M40 4v8M40 44v8M16 28h8M56 28h8M23 11l6 6M51 39l6 6M57 11l-6 6M29 39l-6 6" stroke="#F2B600" stroke-width="3" stroke-linecap="round"/>' +
-      '<circle cx="110" cy="38" r="7" fill="' + G.rd + '"/><circle cx="150" cy="30" r="7" fill="' + G.rd + '"/><circle cx="176" cy="44" r="7" fill="' + G.rd + '"/>'),
-    atmung: tsvg('#FBEFE3', '<rect x="22" y="22" width="196" height="92" rx="46" fill="#F6C99B" stroke="' + G.or + '" stroke-width="4"/><path d="M44 68 C58 36 66 100 80 68 S102 36 116 68 S138 100 152 68 S172 36 196 68" fill="none" stroke="' + G.or + '" stroke-width="5" stroke-linecap="round"/><circle cx="62" cy="96" r="7" fill="' + G.ps + '"/><circle cx="120" cy="40" r="7" fill="' + G.bl + '"/><circle cx="170" cy="96" r="7" fill="' + G.rd + '"/>'),
-    ueberblick: tsvg('#FBEFE3', [32, 92, 148, 208].map(function (x, i) { return '<circle cx="' + x + '" cy="68" r="19" fill="' + [G.bl, G.or, G.pu, G.rd][i] + '"/><text x="' + x + '" y="75" text-anchor="middle" font-size="20" font-weight="800" fill="#fff" font-family="system-ui,sans-serif">' + (i + 1) + '</text>'; }).join('') + [53, 113, 169].map(function (x) { return arrow(x, 68, x + 17, 68); }).join('')),
-    glykolyse: tsvg('#E8F2FB', hexa(54, 68, 30, G.bl) + arrow(92, 68, 120, 68) + chain(138, 40, 3, G.or, 8) + chain(138, 96, 3, G.or, 8)),
-    pdh: tsvg('#F2ECF9', chain(26, 68, 3, G.or, 9) + arrow(78, 68, 104, 68) + chain(122, 52, 2, G.or, 9) + '<circle cx="190" cy="52" r="15" fill="' + G.bd + '"/><circle cx="134" cy="98" r="14" fill="' + G.pu + '"/><circle cx="196" cy="98" r="11" fill="' + G.ps + '"/>'),
-    citratzyklus: tsvg('#FBEFE3', '<circle cx="120" cy="68" r="38" fill="none" stroke="' + G.or + '" stroke-width="6"/>' + ring(120, 68, 38, 6, 11, G.or) + '<path d="M168 40 L158 56 L176 56 Z" fill="' + G.dk + '"/>'),
-    atmungskette: tsvg('#FBEFE3', '<rect y="86" width="240" height="49" fill="#F6E3CC"/>' + membrane(52, [[16, 30, G.ps], [58, 30, G.pu], [100, 30, G.ps], [142, 30, G.bl], [190, 34, G.or]]) +
-      '<circle cx="40" cy="26" r="7" fill="' + G.rd + '"/><circle cx="110" cy="28" r="7" fill="' + G.rd + '"/><circle cx="156" cy="24" r="7" fill="' + G.rd + '"/><circle cx="208" cy="106" r="9" fill="' + G.or + '"/>')
+    photo: tsvg('#E6F0FB', '<rect y="58" width="240" height="77" fill="#E7F3E1"/>' + membrane(58, [[10, 42, G.ps], [66, 34, G.pu], [114, 42, G.ps], [176, 28, G.or]]) +
+      txt(31, 78, 'PS II', 11.5, '#fff', 'middle', 800) + txt(83, 78, 'b₆f', 11.5, '#fff', 'middle', 800) + txt(135, 78, 'PS I', 11.5, '#fff', 'middle', 800) + txt(190, 78, 'ATP', 11, '#fff', 'middle', 800) +
+      '<circle cx="14" cy="14" r="8" fill="#F2B600"/><path d="M22 20 L29 44 M118 14 L128 44" stroke="#F2B600" stroke-width="3" stroke-linecap="round"/>' + tri(30, 46, 75, '#F2B600') + tri(129, 46, 74, '#F2B600') + txt(38, 24, 'hν', 11, G.dk, 'start', 700) + txt(132, 24, 'hν', 11, G.dk, 'start', 700) +
+      '<path d="M83 50 L83 28" stroke="' + G.rd + '" stroke-width="2.5"/>' + tri(83, 28, -90, G.rd) + txt(92, 40, 'H⁺', 11, G.rd, 'start', 800) +
+      '<path d="M190 98 L190 112" stroke="' + G.rd + '" stroke-width="2.5"/>' + tri(190, 112, 90, G.rd) + txt(200, 114, 'H⁺', 11, G.rd, 'start', 800) +
+      txt(234, 14, 'Lumen', 11, G.dk, 'end', 600) + txt(8, 128, 'Stroma', 11, G.dk, 'start', 600) + txt(120, 120, 'NADPH', 11, G.ps, 'middle', 800)),
+    atmung: tsvg('#FBEFE3', txt(120, 20, 'C₆H₁₂O₆ + 6 O₂ → 6 CO₂ + 6 H₂O', 11.5, G.dk, 'middle', 700) +
+      '<ellipse cx="108" cy="82" rx="88" ry="40" fill="#F6C99B" stroke="' + G.or + '" stroke-width="4"/>' +
+      '<path d="M44 82 C48 58 58 58 62 82 S76 106 80 82 S94 58 98 82 S112 106 116 82 S130 58 134 82 S148 106 152 82" fill="none" stroke="#B5651D" stroke-width="3.5" stroke-linecap="round"/>' +
+      txt(108, 124, 'Mitochondrium', 11, '#8A4B12', 'middle', 700) + tpill(207, 82, 46, G.or, 'ATP', 12)),
+    ueberblick: tsvg('#FBEFE3', [32, 92, 148, 208].map(function (x, i) { return '<circle cx="' + x + '" cy="52" r="19" fill="' + [G.bl, G.or, G.pu, G.rd][i] + '"/>' + txt(x, 59, i + 1, 20, '#fff', 'middle', 800) + txt(x, 98, ['Cytosol', 'Matrix', 'Matrix', 'Membran'][i], 11, G.dk, 'middle', 700); }).join('') + [53, 113, 169].map(function (x) { return arrow(x, 52, x + 17, 52); }).join('') +
+      txt(120, 124, 'Glucose → ATP', 11.5, '#8A4B12', 'middle', 700)),
+    glykolyse: tsvg('#E8F2FB', cbeads(20, 36, 6, CK, 6, 13, 0, 0) + txt(52, 58, 'Glucose (C₆)', 11, G.dk, 'middle', 700) + arrow(96, 36, 124, 36, AR) +
+      cbeads(146, 26, 3, CK, 6, 13, 0, 1) + cbeads(146, 48, 3, CK, 6, 13, 0, 1) + txt(180, 70, '2 × Pyruvat (C₃)', 11, G.dk, 'middle', 700) +
+      tpill(48, 100, 62, G.or, '+2 ATP', 11.5) + tpill(124, 100, 76, G.ps, '+2 NADH', 11.5) + tpill(196, 100, 62, GRY, '2 H₂O', 11.5)),
+    pdh: tsvg('#F2ECF9', cbeads(18, 44, 3, CK, 6, 13, 0, 0) + txt(31, 66, 'Pyruvat', 11, G.dk, 'middle', 700) + arrow(64, 44, 98, 44, AR) +
+      cbeads(114, 34, 2, CK, 6, 13, 0, 0) + '<line x1="127" y1="34" x2="148" y2="34" stroke="#7B8A94" stroke-width="3"/>' + tpill(172, 34, 46, G.pu, 'CoA', 11.5) + txt(146, 62, 'Acetyl-CoA', 11, G.dk, 'middle', 700) +
+      tpill(60, 100, 50, GRY, 'CO₂', 11.5) + tpill(138, 100, 70, G.ps, 'NADH', 11.5) + txt(210, 104, 'PDH', 11, '#5E3C85', 'middle', 800)),
+    citratzyklus: tsvg('#FBEFE3', '<circle cx="96" cy="70" r="34" fill="none" stroke="' + AR + '" stroke-width="3"/>' + [45, 135, 225, 315].map(function (a) { var r = a * Math.PI / 180; return tri(96 + 34 * Math.sin(r), 70 - 34 * Math.cos(r), a, AR); }).join('') +
+      [[0, 'C₆'], [90, 'C₅'], [180, 'C₄'], [270, 'C₄']].map(function (n) { var r = n[0] * Math.PI / 180, x = 96 + 34 * Math.sin(r), y = 70 - 34 * Math.cos(r); return '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="12" fill="' + G.or + '"/>' + txt(x.toFixed(1), (y + 4).toFixed(1), n[1], 11, '#fff', 'middle', 800); }).join('') +
+      txt(6, 18, 'Acetyl-CoA', 11, G.dk, 'start', 700) + arrow(72, 20, 86, 31, AR) +
+      tpill(204, 24, 54, GRY, '2 CO₂', 11.5) + tpill(204, 52, 62, G.ps, '3 NADH', 11.5) + tpill(204, 80, 62, G.pu, 'FADH₂', 11.5) + tpill(204, 108, 50, G.or, 'GTP', 11.5)),
+    atmungskette: tsvg('#FBEFE3', '<rect y="84" width="240" height="51" fill="#F6E3CC"/>' + membrane(52, [[12, 30, G.ps], [50, 24, G.pu], [84, 36, G.ps], [128, 34, G.bl], [176, 30, G.or]]) +
+      txt(27, 69, 'I', 12, '#fff', 'middle', 800) + txt(62, 69, 'II', 12, '#fff', 'middle', 800) + txt(102, 69, 'III', 12, '#fff', 'middle', 800) + txt(145, 69, 'IV', 12, '#fff', 'middle', 800) +
+      '<rect x="186" y="78" width="10" height="12" fill="' + G.or + '"/><circle cx="191" cy="101" r="13" fill="#C0561F"/>' + txt(191, 105, 'ATP', 10.5, '#fff', 'middle', 800) +
+      [27, 102, 145].map(function (x) { return '<path d="M' + x + ' 44 L' + x + ' 30" stroke="' + G.rd + '" stroke-width="2.5"/>' + tri(x, 30, -90, G.rd) + txt(x, 22, 'H⁺', 11, G.rd, 'middle', 800); }).join('') +
+      txt(8, 130, 'Matrix', 11, G.dk, 'start', 600) +
+      tpill(30, 106, 48, G.ps, 'NADH', 11) + tpill(112, 114, 64, GRY, 'O₂ → H₂O', 10.5)),
+    calvin: tsvg('#E7F3E1', '<circle cx="100" cy="72" r="40" fill="none" stroke="' + AR + '" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>' + [60, 180, 300].map(function (a) { var r = a * Math.PI / 180; return tri(100 + 40 * Math.sin(r), 72 - 40 * Math.cos(r), a, AR); }).join('') +
+      tpill(100, 32, 50, CK, 'RuBP', 11.5) + tpill(134.6, 92, 56, CK, '3-PGA', 11.5) + tpill(65.4, 92, 44, CK, 'G3P', 11.5) +
+      tpill(100, 10, 60, '#2A8A47', 'RubisCO', 10.5) + tpill(204, 30, 44, GRY, 'CO₂', 11.5) + arrow(180, 31, 128, 33, AR) +
+      tpill(206, 78, 44, '#C0561F', 'ATP', 11.5) + tpill(206, 104, 58, G.ps, 'NADPH', 11.5) + arrow(182, 82, 166, 87, AR) + arrow(176, 104, 166, 100, AR))
   };
   THUMB.photosynthese = THUMB.photo;
-  THUMB.calvin = tsvg('#E7F3E1', '<circle cx="104" cy="68" r="46" fill="none" stroke="#8A959C" stroke-width="5" stroke-dasharray="2 9" stroke-linecap="round"/>' + ring(104, 68, 46, 5, 9, '#4A5A66') + '<circle cx="104" cy="22" r="9" fill="#D65A4A"/><rect x="74" y="54" width="60" height="28" rx="14" fill="#8E989E"/><text x="104" y="73" text-anchor="middle" font-size="15" font-weight="800" fill="#fff" font-family="system-ui,sans-serif">CO₂</text>' + arrow(152, 68, 196, 68, '#8A959C') + '<circle cx="214" cy="68" r="12" fill="' + G.ps + '"/>');
   var GROUPS = [
     { id: 'ps', name: 'Photosynthese', sub: 'Licht- und Dunkelreaktion', thumb: 'photo', ids: ['photosynthese', 'calvin'] },
     { id: 'zr', name: 'Zellatmung', sub: 'Von Glucose bis zur Atmungskette', thumb: 'atmung', ids: ['ueberblick', 'glykolyse', 'pdh', 'citratzyklus', 'atmungskette'] }

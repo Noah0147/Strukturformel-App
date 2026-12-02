@@ -17,7 +17,7 @@
 
   /* ---------- Glykolyse ---------- */
   var gly = {
-    id: 'glykolyse', type: 'steps', name: 'Glykolyse', sub: 'Cytosol · Glucose → 2 Pyruvat',
+    id: 'glykolyse', type: 'steps', anim: 'gly', name: 'Glykolyse', sub: 'Cytosol · Glucose → 2 Pyruvat',
     intro: 'Die Glykolyse baut Glucose (C₆) im Cytosol zu zwei Pyruvat (C₃) ab. Sie braucht keinen Sauerstoff. In der Vorbereitungsphase (Schritt 1–5) werden zwei ATP investiert, in der Ertragsphase (Schritt 6–10) entstehen vier ATP und zwei NADH. Tippe auf ein Zwischenprodukt, um die Struktur in der Datenbank zu öffnen.',
     mets: M,
     start: ['glc'],

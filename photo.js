@@ -913,6 +913,253 @@
     requestAnimationFrame(frame);
   }
 
+  /* ================= Glykolyse (pro Glucose) ================= */
+  var GX = 340, GP = 46.5, GSP = 510;
+  function GY(k) { return 86 + GP * (k - 1); }
+  function GR(k) { return (GY(k) + GY(k + 1)) / 2; }
+  var GLAB = ['Glucose (C_6)', 'G6P (C_6)', 'F6P (C_6)', 'FBP (C_6)', 'DHAP + GAP (C_3)', '1,3-BPG (C_3)', '3-PG (C_3)', '2-PG (C_3)', 'PEP (C_3)', 'Pyruvat (C_3)'];
+  var GLAB5 = '2 GAP (C_3)';
+  /* Zeitplan: reine Funktion der Konstanten, daher bleibt setT(t) eine reine Funktion der Zeit */
+  var G = (function () {
+    var t = 0.3, ky = [[0, 0, GY(1), 0], [0.3, 0, GY(1), 1]], lab = [0.3], ev = {}, tk = {}, gs = [0], o = {};
+    function go(y, d) { ky.push([t + d, 0, y, 1]); t += d; }
+    function hold(d) { t += d; ky.push([t, 0, ky[ky.length - 1][2], 1]); }
+    function arrive(k) { go(GY(k), 0.5); lab[k - 1] = t; hold(0.5); }
+    function mid(k) { go(GR(k), 0.5); }
+    function simple(i) { ev[i] = t + 0.5; hold(1.1); }
+    function token(i) { tk[i] = t; ev[i] = t + 1.3; hold(1.9); }
+    mid(1); token(1);
+    arrive(2); mid(2); simple(2);
+    gs[1] = t; arrive(3); mid(3); token(3);
+    gs[2] = t; arrive(4); mid(4); simple(4);
+    arrive(5); o.tpi = t + 0.1; ev[5] = t + 0.4; hold(1.2);
+    gs[3] = t; o.m0 = t; go(GR(5), 0.8); o.m1 = t; token(6);
+    gs[4] = t; arrive(6); mid(6); token(7);
+    arrive(7); mid(7); simple(8);
+    gs[5] = t; arrive(8); mid(8); simple(9);
+    arrive(9); mid(9); token(10);
+    arrive(10); o.end = t; gs[6] = t + 0.7;
+    return { ky: ky, lab: lab, ev: ev, tk: tk, gs: gs, o: o, T: t + 0.7 + 4.6 };
+  })();
+  var GST = [
+    ['Aktivierung der Glucose', 'Die <b>Hexokinase</b> überträgt ein Phosphat von <b>1 ATP</b> auf Glucose (→ Glucose-6-phosphat). Die <b>Phosphoglucose-Isomerase</b> lagert zu Fructose-6-phosphat um.'],
+    ['Zweite Phosphorylierung', 'Die <b>Phosphofructokinase-1</b> (Schlüsselenzym) verbraucht <b>1 weiteres ATP</b>: Fructose-1,6-bisphosphat entsteht. Bis hier wurden <b>2 ATP</b> investiert.'],
+    ['Spaltung in zwei C₃-Moleküle', 'Die <b>Aldolase</b> spaltet das C₆ in <b>DHAP</b> und <b>GAP</b>. Die <b>Triosephosphat-Isomerase</b> wandelt DHAP in GAP um: Ab jetzt läuft alles <b>2-mal</b> ab.'],
+    ['Oxidation: NADH entsteht', 'Die <b>GAP-Dehydrogenase</b> oxidiert GAP, baut ein <b>Pᵢ</b> ein und reduziert <b>NAD⁺ zu NADH</b>. Pro Glucose entstehen <b>2 NADH</b>.'],
+    ['ATP-Gewinn: Substratkettenphosphorylierung', 'Die <b>Phosphoglycerat-Kinase</b> überträgt ein Phosphat auf ADP: <b>2 ATP</b>. Die <b>Mutase</b> verschiebt das Phosphat von C3 nach C2.'],
+    ['Enolase und Pyruvatkinase', 'Die <b>Enolase</b> spaltet H₂O ab (→ PEP). Die <b>Pyruvatkinase</b> überträgt das Phosphat auf ADP: <b>2 weitere ATP</b> und Pyruvat.'],
+    ['Bilanz pro Glucose', '<b>4 ATP</b> gebildet − <b>2 ATP</b> investiert = <b>netto 2 ATP</b>, dazu <b>2 NADH</b> und <b>2 Pyruvat</b>.']
+  ];
+  var GLEG = [
+    ['c', 'c', CC.c, '#fff', 'C', 'Kohlenstoff-Atom', 'Jede Perle ist ein C-Atom: Glucose hat 6, die Triosen und Pyruvat haben 3.', null],
+    ['p', 'c', CC.p, '#fff', 'P', 'Phosphat (P)', 'Phosphatgruppe: G6P und F6P haben eine, FBP und 1,3-BPG zwei, 3-PG, 2-PG und PEP eine.', null],
+    ['n', 'p', '#1E2B33', '#fff', '×2', 'Anzahl der Moleküle', 'Nach der Spaltung entstehen aus 1 Glucose zwei C₃-Moleküle, daher läuft der Rest 2-mal ab.', null],
+    ['atp', 'p', CC.atp, '#fff', 'ATP', 'ATP und ADP', 'ATP gibt ein Phosphat ab (→ ADP) oder wird aus ADP und Pᵢ neu gebildet.', null],
+    ['nadh', 'p', C.nadph, '#fff', 'NADH', 'NADH und NAD⁺', 'NAD⁺ nimmt Elektronen auf und wird zu NADH.', null],
+    ['pi', 'p', CC.gr, '#fff', 'P_i', 'Anorganisches Phosphat', 'Freies Phosphat (Pᵢ) wird von der GAP-Dehydrogenase eingebaut.', null]
+  ];
+  /* Chain ohne Drehung: Phosphat links/rechts/mittig (unten), Doppelbindung, Zähler-Plakette */
+  function setCh(g, n, pl, pr, pm, dbl, badge) {
+    var key = [n, pl, pr, pm, dbl, badge].join('|'); if (g._k === key) return; g._k = key; g.textContent = ''; g._sub = [];
+    var gap = 15, w = (n - 1) * gap, x0 = -w / 2, k, xl = x0 - 21, xr = x0 + w + 21, xm = pr ? xr + 8.5 : x0 + w + 6.5, sg;
+    el('line', { x1: pl ? xl : x0, y1: 0, x2: pr ? xr : x0 + w, y2: 0, stroke: '#7B8A94', 'stroke-width': 3 }, g);
+    if (dbl) el('line', { x1: x0 + gap, y1: 0, x2: x0 + 2 * gap, y2: 0, stroke: '#EEF3F6', 'stroke-width': 1.2 }, g);
+    if (pm) el('line', { x1: x0 + gap, y1: 0, x2: x0 + gap, y2: 20, stroke: '#7B8A94', 'stroke-width': 3 }, g);
+    for (k = 0; k < n; k++) el('circle', { cx: x0 + k * gap, cy: 0, r: 6.5, fill: CC.c }, g);
+    [[pl, xl, 0], [pr, xr, 0], [pm, x0 + gap, 24]].forEach(function (q) { if (q[0]) { sg = el('g', {}, g); el('circle', { r: 8.5, fill: CC.p }, sg); ctext(sg, 0, 0, 'P', 10.5, '#fff', 800); g._sub.push([sg, q[1], q[2]]); } });
+    if (badge) { sg = el('g', {}, g); el('rect', { x: -15, y: -9, width: 30, height: 18, rx: 9, fill: '#1E2B33' }, sg); ctext(sg, 0, 0, badge, 12, '#fff', 800); g._sub.push([sg, xm + 19, 0]); }
+  }
+  function putG(g, x, y, op, sx, sc) {
+    g.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') scale(' + (sx * sc).toFixed(3) + ' ' + sc.toFixed(3) + ')');
+    g.setAttribute('opacity', Math.max(0, Math.min(1, op)).toFixed(2));
+    (g._sub || []).forEach(function (q) { q[0].setAttribute('transform', 'translate(' + q[1] + ' ' + q[2] + ') scale(' + (sx < 0 ? -1 : 1) + ' 1)'); });
+  }
+  /* Energieträger: Schritt, Zielzeile (Mitte zwischen Zeilen), Chips [Text vorher, nachher, Farbe vorher, nachher, Breite, Rand rechts, Versatz y] */
+  var GTK = {
+    1: { r: 1, e: 44, L: [['ATP', 'ADP', CC.atp, CC.gr, 66, 0]], col: 'a' },
+    3: { r: 3, e: 67, L: [['ATP', 'ADP', CC.atp, CC.gr, 66, 0]], col: 'a' },
+    6: { r: 5, e: 78.5, L: [['2 NAD^+', '2 NADH', CC.gr, C.nadph, 78, -18], ['2 P_i', '', CC.gr, CC.gr, 58, 18]], col: 'g' },
+    7: { r: 6, e: 78.5, L: [['2 ADP', '2 ATP', CC.gr, CC.atp, 74, 0]], col: 'a' },
+    10: { r: 9, e: 55.5, L: [['2 ADP', '2 ATP', CC.gr, CC.atp, 74, 0]], col: 'a' }
+  };
+
+  function GlyAnim(box) {
+    var S = {}, svg, dyn, t = 0, play = true, speed = 0.35, lastTs = null, lastStep = -1, drag = false, TG = G.T, ev = G.ev, o = G.o;
+    box.innerHTML =
+      '<div class="pa">' +
+      '<div class="pa-cap" aria-live="polite"><span class="pa-n" id="pa-n">1</span><div><p class="pa-t" id="pa-t"></p><p class="pa-d" id="pa-d"></p></div></div>' +
+      '<div class="pa-stage"><svg id="pa-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Animation der Glykolyse im Cytosol"></svg></div>' +
+      '<div class="pa-steps" id="pa-steps" role="group" aria-label="Schritte">' + GST.map(function (s, i) { return '<button type="button" data-s="' + i + '" aria-label="Schritt ' + (i + 1) + ': ' + s[0] + '">' + (i === GST.length - 1 ? '✓' : i + 1) + '</button>'; }).join('') + '</div>' +
+      '<div class="pa-ctl"><button type="button" class="tbtn" id="pa-prev" aria-label="Voriger Schritt">‹</button><button type="button" class="tbtn pa-play" id="pa-play">Pause</button><button type="button" class="tbtn" id="pa-next" aria-label="Nächster Schritt">›</button>' +
+      '<select class="sel" id="pa-speed" aria-label="Tempo (Geschwindigkeit)"><option value="0.35" selected>1×</option><option value="0.525">1,5×</option><option value="0.7">2×</option><option value="1.05">3×</option></select></div>' +
+      '<input type="range" id="pa-r" min="0" max="' + TG.toFixed(2) + '" step="0.01" value="0" aria-label="Zeitleiste">' +
+      '<div class="pa-leg" id="pa-leg" role="group" aria-label="Legende">' + GLEG.map(function (l, i) { return '<button type="button" class="pa-lb" data-l="' + i + '" aria-pressed="false" aria-label="' + l[5] + '"><span class="pa-sym pa-' + l[1] + '" style="background:' + l[2] + ';color:' + l[3] + '">' + html(l[4]) + '</span></button>'; }).join('') + '</div>' +
+      '<p class="pa-leg-info" id="pa-leg-info" aria-live="polite">Tippe auf ein Symbol, um den Namen zu sehen.</p>' +
+      '<p class="pa-tip">Vereinfacht: Gezeigt wird ein Molekül pro Weg, nach der Spaltung steht ×2 für beide C₃-Moleküle. G6P/F6P = Glucose-/Fructose-6-phosphat, FBP = Fructose-1,6-bisphosphat, DHAP = Dihydroxyacetonphosphat, GAP = Glycerinaldehyd-3-phosphat, BPG = Bisphosphoglycerat, PG = Phosphoglycerat, PEP = Phosphoenolpyruvat. Die Enzyme stehen in der Beschreibung oben.</p>' +
+      '</div>';
+    svg = box.querySelector('#pa-svg');
+    var $ = function (id) { return box.querySelector('#' + id); };
+    function chipRow(parent, items, cy, size) {
+      var ws = items.map(function (it) { return width(it[0], size, 800) + 30; }), tot = ws.reduce(function (a, b) { return a + b; }, 0) + 34 * (items.length - 1), x = (W - tot) / 2;
+      items.forEach(function (it, i) {
+        el('rect', { x: x, y: cy - 17, width: ws[i], height: 34, rx: 17, fill: it[1] }, parent);
+        ctext(parent, x + ws[i] / 2, cy, it[0], size, '#fff', 800);
+        x += ws[i];
+        if (i < items.length - 1) { ctext(parent, x + 17, cy, '+', 24, C.mute, 700); x += 34; }
+      });
+    }
+    function build() {
+      var k, y1 = GY(1), y5 = GY(5), y10 = GY(10);
+      svg.setAttribute('viewBox', '0 ' + Y0 + ' ' + W + ' ' + (H + 36));
+      el('rect', { y: Y0, width: W, height: H + 36, fill: '#FBFCFB' }, svg);
+      el('rect', { x: 0, y: 56, width: W, height: 492, fill: '#EDF3F8' }, svg);
+      el('rect', { x: 0, y: 20, width: W, height: 36, fill: '#FFFFFF' }, svg);
+      el('line', { x1: 0, y1: 56, x2: W, y2: 56, stroke: '#DDE3E0' }, svg);
+      text(svg, 12, 43, 'Glykolyse im Cytosol', 14, C.mute, 700);
+      text(svg, W - 12, 43, 'pro Glucose', 14, C.mute, 700, 'end');
+      el('line', { x1: GX, y1: y1, x2: GX, y2: y10, stroke: GRAY, 'stroke-width': 3, 'stroke-dasharray': '3 8', 'stroke-linecap': 'round' }, svg);
+      S.arcs = [[y1, y5], [y5, y10]].map(function (a) { return el('line', { x1: GX, y1: a[0], x2: GX, y2: a[1], stroke: PH[0], 'stroke-width': 6, 'stroke-linecap': 'round', opacity: 0 }, svg); });
+      [1, 2, 3, 4, 5, 6, 7, 8, 9].forEach(function (s) { el('path', { d: 'M-8 -6 L8 -6 L0 7 Z', fill: GRAY, transform: 'translate(' + GX + ' ' + GR(s).toFixed(1) + ')' }, svg); });
+      /* Phasen rechts, gleiche linke Kante = gleicher Abstand zum Weg */
+      S.pillR = []; S.pillX = 560;
+      [['1. Vorbereitung', GY(3)], ['2. Ertrag', GY(8)]].forEach(function (l, i) {
+        var w = width(l[0], 15, 800) + 26;
+        S.pillR.push(el('rect', { x: S.pillX, y: l[1] - 15, width: w, height: 30, rx: 15, fill: PH[0], stroke: '#6E0F0A', 'stroke-width': 0 }, svg));
+        ctext(svg, S.pillX + w / 2, l[1], l[0], 15, '#fff', 800);
+      });
+      S.lab = GLAB.map(function (s, i) { var tx = ctext(svg, 0, GY(i + 1), s, 16, C.ink, 800); tx._p.cx = 232 - width(s, 16, 800) / 2; tx._s = null; setC(tx, s); return tx; });
+      S.lab5 = ctext(svg, 232 - width(GLAB5, 16, 800) / 2, GY(5), GLAB5, 16, C.ink, 800);
+      el('rect', { x: 0, y: 548, width: W, height: 64, fill: '#FFFFFF' }, svg);
+      el('line', { x1: 0, y1: 548, x2: W, y2: 548, stroke: '#DDE3E0' }, svg);
+      var items = [['C-Atom', 8, CC.c, ''], ['Phosphat', 10, CC.p, 'P'], ['ATP / ADP', 0, CC.atp, ''], ['NADH', 0, C.nadph, '']], tw = items.map(function (it) { return width(it[0], 14.5, 600); }), sum = 0, x0, gap;
+      items.forEach(function (it, i) { it[1] = it[1] || 8; sum += it[1] * 2 + 10 + tw[i]; });
+      gap = (W - 56 - sum) / (items.length - 1); x0 = 28;
+      items.forEach(function (it, i) {
+        var g = el('g', { transform: 'translate(' + (x0 + it[1]) + ' 580)' }, svg);
+        el('circle', { r: it[1], fill: it[2] }, g);
+        if (it[3]) ctext(g, 0, 0, it[3], 11, '#fff', 800);
+        text(svg, x0 + it[1] * 2 + 10, 585, it[0], 14.5, C.ink, 600);
+        x0 += it[1] * 2 + 10 + tw[i] + gap;
+      });
+      /* Zähler unter den Phasen */
+      function tag(py, dy, w, fill) { var g = el('g', { opacity: 0 }, svg); el('rect', { x: S.pillX, y: py + dy - 12, width: w, height: 24, rx: 12, fill: fill }, g); g._t = ctext(g, S.pillX + w / 2, py + dy, 'x', 13.5, '#fff', 800); g._w = w; return g; }
+      S.tAtp = tag(GY(3), 40, 84, CC.atp); S.tNad = tag(GY(8), 40, 100, C.nadph); S.tAt2 = tag(GY(8), 70, 84, CC.atp);
+      dyn = el('g', {}, svg);
+      S.act = el('g', { opacity: 0 }, dyn); S.actC = el('circle', { r: 60, 'fill-opacity': 0.28, 'stroke-width': 3, 'stroke-dasharray': '5 5' }, S.act);
+      S.m = el('g', { opacity: 0 }, dyn); S.m2 = el('g', { opacity: 0 }, dyn);
+      S.tok = {};
+      [1, 3, 6, 7, 10].forEach(function (i) { S.tok[i] = GTK[i].L.map(function (q) { return pill(dyn, q[4], 28, q[2], q[0], 15); }); });
+      S.h2o = pill(dyn, 74, 28, CC.gr, '2 H_2O', 15);
+      /* Bilanz */
+      S.bil = el('g', { opacity: 0 }, svg);
+      el('rect', { x: 30, y: 120, width: 660, height: 268, rx: 22, fill: '#FFFFFF', 'fill-opacity': 1, stroke: '#CBD5D1', 'stroke-width': 2 }, S.bil);
+      ctext(S.bil, 360, 154, 'Bilanz pro Glucose', 22, C.ink, 800);
+      chipRow(S.bil, [['1 Glucose', CC.c], ['2 NAD^+', CC.gr], ['2 ADP + 2 P_i', CC.atp]], 204, 17);
+      el('path', { d: 'M360 232 L360 260 M348 250 L360 262 L372 250', fill: 'none', stroke: C.mute, 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, S.bil);
+      chipRow(S.bil, [['2 Pyruvat', CC.c], ['2 NADH', C.nadph], ['2 ATP', CC.atp]], 304, 17);
+      ctext(S.bil, 360, 358, 'Netto: 4 ATP gebildet − 2 ATP investiert', 15, C.mute, 700);
+    }
+    function setT(tt) {
+      tt = ((tt % TG) + TG) % TG; t = tt;
+      var i, s = 0, f, y, a, b;
+      for (i = GST.length - 1; i >= 0; i--) if (tt >= G.gs[i]) { s = i; break; }
+      if (s !== lastStep) {
+        lastStep = s;
+        $('pa-n').textContent = s === GST.length - 1 ? '✓' : s + 1;
+        $('pa-t').textContent = GST[s][0]; $('pa-d').innerHTML = GST[s][1];
+        var bs = box.querySelectorAll('#pa-steps button');
+        for (i = 0; i < bs.length; i++) bs[i].setAttribute('aria-current', i === s ? 'step' : 'false');
+      }
+      var bo = seg(tt, G.gs[6], G.gs[6] + 0.6) * (1 - seg(tt, TG - 0.9, TG - 0.3));
+      S.bil.setAttribute('opacity', bo.toFixed(2));
+      dyn.setAttribute('opacity', ((1 - 0.9 * bo) * (1 - seg(tt, TG - 0.7, TG))).toFixed(2));
+      /* Beschriftungen erscheinen, sobald das Molekül den Zustand erreicht */
+      for (i = 0; i < 10; i++) S.lab[i].setAttribute('opacity', (0.3 + 0.7 * seg(tt, G.lab[i] - 0.3, G.lab[i])).toFixed(2));
+      S.lab[4].setAttribute('opacity', (tt < ev[5] ? 0.3 + 0.7 * seg(tt, G.lab[4] - 0.3, G.lab[4]) : 0).toFixed(2));
+      S.lab5.setAttribute('opacity', seg(tt, ev[5], ev[5] + 0.3).toFixed(2));
+      /* Hauptkette: Form nach Ereigniszeit */
+      var fm = tt < ev[1] ? [6, 0, 0, 0, 0, ''] : tt < ev[3] ? [6, 0, 1, 0, 0, ''] : tt < ev[4] ? [6, 1, 1, 0, 0, ''] : [3, 0, 1, 0, 0, ''];
+      var bd = tt >= o.m0 + 0.4 ? '×2' : '';
+      if (tt >= ev[4]) {
+        if (tt >= ev[6]) fm = [3, 1, 1, 0, 0, '×2'];
+        if (tt >= ev[7]) fm = [3, 0, 1, 0, 0, '×2'];
+        if (tt >= ev[8]) fm = [3, 0, 0, 1, 0, '×2'];
+        if (tt >= ev[9]) fm = [3, 0, 0, 1, 1, '×2'];
+        if (tt >= ev[10]) fm = [3, 0, 0, 0, 0, '×2'];
+        if (tt < ev[6]) fm[5] = bd;
+      }
+      setCh(S.m, fm[0], fm[1], fm[2], fm[3], fm[4], fm[5]);
+      y = lin(tt, G.ky);
+      var sp = ez(seg(tt, ev[4], ev[4] + 0.6)), mg = ez(seg(tt, o.m0, o.m1)), mx = tt < ev[4] ? 0 : (22.5 + 15.5 * sp) * (1 - mg);
+      var pp = ev[1] ? 0 : 0, pops = 0, k;
+      [1, 2, 3, 4, 6, 7, 8, 9, 10].forEach(function (e) { var u = seg(tt, ev[e], ev[e] + 0.4); if (u > 0 && u < 1) pops = Math.max(pops, 0.14 * Math.sin(Math.PI * u)); });
+      putG(S.m, GX + mx, y[1], y[2], 1, 1 + pops);
+      setCh(S.m2, 3, 1, 0, 0, 0, '');
+      var fl = 1 - 2 * ez(seg(tt, o.tpi, o.tpi + 0.6)), m2x = -(22.5 + 15.5 * sp) * (1 - mg);
+      putG(S.m2, GX + m2x, y[1], (tt >= ev[4] ? 1 : 0) * (1 - seg(tt, o.m1 - 0.25, o.m1)) * y[2], fl === 0 ? 0.01 : fl, 1);
+      /* Energieträger */
+      var act = 0, ac = null, acol = null;
+      Object.keys(GTK).forEach(function (key) {
+        var d = GTK[key], a0 = G.tk[key], e = ev[key], ry = GR(d.r), fin = ez(seg(tt, a0 + 0.2, a0 + 0.9)), fout = ez(seg(tt, a0 + 1.7, a0 + 2.4)), op = seg(tt, a0 + 0.2, a0 + 0.5) * (1 - seg(tt, a0 + 2.1, a0 + 2.4)), after = tt >= e;
+        d.L.forEach(function (q, j) {
+          var g = S.tok[key][j], dock = GX + d.e + 4 + q[4] / 2, x = GSP + (dock - GSP) * (fin - fout);
+          setTok(g, after ? (q[1] || q[0]) : q[0], q[4], after ? q[3] : q[2]);
+          put(g, [x, ry + q[5], (after && !q[1]) ? 0 : op]);
+        });
+        if (tt >= a0 + 0.9 && tt < a0 + 1.7) {
+          act = Math.min(seg(tt, a0 + 0.9, a0 + 1.1), 1 - seg(tt, a0 + 1.5, a0 + 1.7)); ac = [GX + d.e + 2, ry]; acol = d.col === 'g' ? ['#8ADBA8', C.nadph] : ['#F5B93A', '#E39A1B'];
+        }
+      });
+      if (ac) { S.act.setAttribute('transform', 'translate(' + ac[0].toFixed(1) + ' ' + ac[1].toFixed(1) + ')'); S.actC.setAttribute('r', (57 + 3 * Math.sin(tt * 9)).toFixed(1)); S.actC.setAttribute('fill', acol[0]); S.actC.setAttribute('stroke', acol[1]); S.act.setAttribute('opacity', act.toFixed(2)); }
+      else S.act.setAttribute('opacity', 0);
+      var wu = seg(tt, ev[9], ev[9] + 0.9);
+      put(S.h2o, [GX + 55.5 + 4 + 37 + (GSP - (GX + 96.5)) * ez(wu), GR(8), seg(tt, ev[9], ev[9] + 0.2) * (1 - seg(tt, ev[9] + 0.6, ev[9] + 0.9))]);
+      /* Phasen */
+      [[0.3, o.m0], [o.m0, o.end + 0.2]].forEach(function (w, i) {
+        var op = seg(tt, w[0], w[0] + 0.4) * (1 - seg(tt, w[1] - 0.4, w[1]));
+        S.arcs[i].setAttribute('opacity', (0.85 * op).toFixed(2));
+        S.pillR[i].setAttribute('stroke-width', (4 * op).toFixed(1));
+      });
+      function ctr(g, txt, on) { g.setAttribute('opacity', on.toFixed(2)); if (txt) setC(g._t, txt); }
+      ctr(S.tAtp, tt >= ev[3] ? '−2 ATP' : '−1 ATP', seg(tt, ev[1], ev[1] + 0.4));
+      ctr(S.tNad, '+2 NADH', seg(tt, ev[6], ev[6] + 0.4));
+      ctr(S.tAt2, tt >= ev[10] ? '+4 ATP' : '+2 ATP', seg(tt, ev[7], ev[7] + 0.4));
+      if (!drag) $('pa-r').value = tt;
+    }
+    function stepOfG(x) { var i; for (i = GST.length - 1; i >= 0; i--) if (x >= G.gs[i]) return i; return 0; }
+    function setPlay(p) { play = p; $('pa-play').textContent = p ? 'Pause' : 'Weiter'; lastTs = null; }
+    function jump(i) { i = Math.max(0, Math.min(GST.length - 1, i)); setT(G.gs[i] + 0.01); }
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('button') : null; if (!b) return;
+      if (b.id === 'pa-play') setPlay(!play);
+      else if (b.id === 'pa-next') { var c0 = stepOfG(t); jump(c0 + 1 >= GST.length ? 0 : c0 + 1); }
+      else if (b.id === 'pa-prev') { var s1 = stepOfG(t); jump(t - G.gs[s1] > 1.5 ? s1 : s1 - 1); }
+      else if (b.hasAttribute('data-s')) jump(parseInt(b.getAttribute('data-s'), 10));
+      else if (b.hasAttribute('data-l')) {
+        var l = GLEG[parseInt(b.getAttribute('data-l'), 10)], on = b.getAttribute('aria-pressed') !== 'true', all = box.querySelectorAll('.pa-lb'), j;
+        for (j = 0; j < all.length; j++) all[j].setAttribute('aria-pressed', 'false');
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        $('pa-leg-info').innerHTML = on ? '<b>' + l[5] + '</b>: ' + l[6] : 'Tippe auf ein Symbol, um den Namen zu sehen.';
+      }
+    });
+    $('pa-speed').addEventListener('change', function () { speed = parseFloat(this.value); });
+    var r = $('pa-r');
+    r.addEventListener('input', function () { drag = true; setT(parseFloat(r.value)); });
+    r.addEventListener('change', function () { drag = false; });
+    r.addEventListener('pointerup', function () { drag = false; });
+    function frame(ts) {
+      if (!box.isConnected) return;
+      var vis = box.offsetParent !== null && !document.hidden;
+      if (play && vis && lastTs != null) setT(t + Math.min(0.1, (ts - lastTs) / 1000) * speed);
+      lastTs = vis ? ts : null;
+      requestAnimationFrame(frame);
+    }
+    build(); setT(0);
+    box._pa = { S: S, setT: setT, svg: svg, G: G };
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) setPlay(false);
+    requestAnimationFrame(frame);
+  }
+
   function mc(q, opts, a, why) { return { q: q, o: opts, a: a, why: why }; }
   var ps = {
     id: 'photosynthese', type: 'anim', name: 'Lichtreaktion der Fotosynthese', sub: 'Elektronentransportkette in der Thylakoidmembran',
@@ -953,5 +1200,5 @@
     modes: ['pairs0', 'pairs1', 'pairs2']
   };
   window.PATHWAYS = (window.PATHWAYS || []).concat([ps]);
-  window.PhotoAnim = { mount: function (box, cb) { new Anim(box, cb); }, mountCalvin: function (box) { new CalvinAnim(box); } };
+  window.PhotoAnim = { mount: function (box, cb) { new Anim(box, cb); }, mountCalvin: function (box) { new CalvinAnim(box); }, mountGly: function (box) { new GlyAnim(box); } };
 })();
