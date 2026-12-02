@@ -12,7 +12,20 @@
   function comp(id) { for (var i = 0; i < cur.comps.length; i++) if (cur.comps[i].id === id) return cur.comps[i]; return null; }
   function molObj(id) { var ms = window.MOLECULES || []; for (var i = 0; i < ms.length; i++) if (ms[i].id === id) return ms[i]; return null; }
   var svgC = {};
-  function molSvg(id) { var m = molObj(id); return m ? (svgC[id] || (svgC[id] = window.Chem.renderPH(m.m, 7.4, 'Strukturformel bei pH 7,4', true))) : ''; }
+  var SKEY = 'strukturformel-schem-v1', schem = false;
+  try { schem = localStorage.getItem(SKEY) === '1'; } catch (e) {}
+  function schemeSvg(id) {
+    var s = cur && cur.sch && cur.sch[id]; if (!s) return '';
+    var gap = 30, w = (s.n - 1) * gap, x0 = 120 - w / 2, cy = 52, k, h = '', used = {}, xl = x0 - 36, xr = x0 + w + 36, ft = 'font-family:system-ui,sans-serif;font-weight:800;';
+    h += '<svg viewBox="0 0 240 104" role="img" aria-label="Schema: ' + s.n + ' C-Atome' + (s.l + s.r ? ', ' + (s.l + s.r) + ' Phosphat' : '') + '">';
+    h += '<line x1="' + (s.l ? xl : x0) + '" y1="' + cy + '" x2="' + (s.r ? xr : x0 + w) + '" y2="' + cy + '" stroke="#7B8A94" stroke-width="5"/>';
+    (s.o || []).forEach(function (b) { var dn = used[b] ? 1 : 0; used[b] = 1; var y = dn ? cy + 28 : cy - 28; h += '<line x1="' + (x0 + b * gap) + '" y1="' + cy + '" x2="' + (x0 + b * gap) + '" y2="' + y + '" stroke="#D65A4A" stroke-width="3"/><circle cx="' + (x0 + b * gap) + '" cy="' + y + '" r="8" fill="#D65A4A"/><text x="' + (x0 + b * gap) + '" y="' + (y + 4) + '" text-anchor="middle" style="' + ft + 'font-size:11px;fill:#fff">O</text>'; });
+    for (k = 0; k < s.n; k++) h += '<circle cx="' + (x0 + k * gap) + '" cy="' + cy + '" r="12" fill="#4A5A66"/>';
+    [[s.l, xl], [s.r, xr]].forEach(function (q) { if (q[0]) h += '<circle cx="' + q[1] + '" cy="' + cy + '" r="15" fill="#E08A2C"/><text x="' + q[1] + '" y="' + (cy + 5.5) + '" text-anchor="middle" style="' + ft + 'font-size:16px;fill:#fff">P</text>'; });
+    return h + '</svg>';
+  }
+  function molSvg(id) { var sc = schem ? schemeSvg(id) : ''; return sc || molSvg0(id); }
+  function molSvg0(id) { var m = molObj(id); return m ? (svgC[id] || (svgC[id] = window.Chem.renderPH(m.m, 7.4, 'Strukturformel bei pH 7,4', true))) : ''; }
   function isOv() { return cur.type === 'overview'; }
   var HY = { 'Dihydroxyacetonphosphat': 'Dihydroxy&shy;aceton&shy;phosphat', '1,3-Bisphosphoglycerat': '1,3-Bis&shy;phospho&shy;glycerat', '2-Phosphoglycerat': '2-Phospho&shy;glycerat', '3-Phosphoglycerat': '3-Phospho&shy;glycerat',
     'Phosphoenolpyruvat': 'Phospho&shy;enol&shy;pyruvat', 'Glycerinaldehyd-3-phosphat': 'Glycerin&shy;aldehyd-3-&shy;phosphat', 'Fructose-1,6-bisphosphat': 'Fructose-1,6-&shy;bisphosphat', 'Glucose-6-phosphat': 'Glucose-6-&shy;phosphat',
@@ -118,7 +131,7 @@
     var st = cur.steps[i], d = cur.dia, style = 'left:' + pc(p[0], d.size[0]) + ';top:' + pc(p[1], d.size[1]);
     var txt = d.pillText || String(i + 1), cls = 'gp' + (d.pillText ? ' wide' : ''), attr;
     if (o.train) {
-      if (round.mode === 'enz') {
+      if (round.mode === 'enz' || (round.mode === 'structs' && round.slotBy['e' + i])) {
         var key = 'e' + i;
         cls += slotCls(key);
         if (round.done) txt = st.ab; else if (round.put[key] != null) txt = abOf(chipBy(round.put[key]).val);
@@ -236,7 +249,8 @@
       keys.forEach(function (k) { r.slots.push({ key: k, val: base === 'names' ? nodeName(k) : cur.mets[k].m }); });
       r.title = base === 'names' ? 'Namen zuordnen' : 'Strukturen zuordnen';
       r.hint = base === 'names' ? 'Wähle unten einen Namen und tippe dann auf das Feld im Diagramm, in das er gehört.' : 'Hier stehen nur die Namen. Wähle unten eine Struktur und tippe dann auf das Feld im Diagramm, in das sie gehört.';
-      r.chips = r.slots.map(function (s) { return base === 'names' ? { val: s.val, label: s.val } : { val: s.val, mol: s.val }; });
+      if (base === 'structs' && cur.rub) { r.slots.push({ key: 'e0', val: cur.steps[0].e }); r.hint += ' Ordne auch das Enzym im Sechseck 1 zu.'; }
+      r.chips = r.slots.map(function (s) { return base === 'names' || s.key === 'e0' ? { val: s.val, label: s.val } : { val: s.val, mol: s.val }; });
     } else if (base === 'enz') {
       cur.steps.forEach(function (st, i) { r.slots.push({ key: 'e' + i, val: st.e }); });
       r.title = 'Enzyme zuordnen'; r.hint = 'Die Sechsecke sind die Enzyme der Schritte 1 bis ' + cur.steps.length + '. Wähle unten ein Enzym und tippe auf das passende Sechseck.';
@@ -263,7 +277,7 @@
   }
   function taskHtml() {
     var r = round, h = '';
-    if (r.mode === 'names' || r.mode === 'structs' || r.mode === 'enz') { h = graphHtml({ train: true }); if (!isOv()) h += '<p class="zhint">Tipp: Auf eine Struktur tippen (bzw. auf ⤢) vergrößert sie. Gezeichnet bei pH 7,4, also als Anionen (Carboxylat, Phosphat).</p>'; }
+    if (r.mode === 'names' || r.mode === 'structs' || r.mode === 'enz') { h = graphHtml({ train: true }); if (!isOv()) h += '<p class="zhint">' + (schem && cur.sch ? 'Schema: graue Perlen = C-Atome, orange P = Phosphat, rot = O. ' : '') + 'Tipp: Auf eine Struktur tippen (bzw. auf ⤢) vergrößert sie. Gezeichnet bei pH 7,4, also als Anionen (Carboxylat, Phosphat).</p>'; }
     else if (r.mode === 'comps') {
       h = '<div class="gd scheme" style="aspect-ratio:' + cur.dia.size[0] + ' / ' + cur.dia.size[1] + '">' + cur.svg;
       r.slots.forEach(function (s) {
@@ -363,7 +377,17 @@
     r.selChip = r.selChip === id ? null : id; paintTask();
   }
 
-  function render() { if (mode === 'learn') learn(); else if (mode === 'quiz') quiz(); else train(); }
+  var sbtn = document.createElement('button');
+  sbtn.type = 'button'; sbtn.id = 'p-schem'; sbtn.className = 'hbtn sbtn'; sbtn.setAttribute('aria-pressed', schem ? 'true' : 'false'); sbtn.hidden = true;
+  sbtn.title = 'Statt der Strukturformeln ein Schema zeigen: C-Atome als Perlen, Phosphat als orange P';
+  sbtn.innerHTML = '<span class="hsw"></span><span>Schematisch</span>';
+  bar.appendChild(sbtn);
+  sbtn.addEventListener('click', function () {
+    schem = !schem; sbtn.setAttribute('aria-pressed', schem ? 'true' : 'false');
+    try { localStorage.setItem(SKEY, schem ? '1' : '0'); } catch (e) {}
+    if (view === 'path') render();
+  });
+  function render() { sbtn.hidden = !(cur && cur.sch); if (mode === 'learn') learn(); else if (mode === 'quiz') quiz(); else train(); }
   function setMode(m) {
     mode = m;
     document.getElementById('pm-learn').setAttribute('aria-pressed', m === 'learn');

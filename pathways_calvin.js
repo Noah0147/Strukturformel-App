@@ -50,6 +50,8 @@
     notes: [[180, 232, 'Angaben'], [180, 254, 'pro 3 CO₂'], [180, 276, '→ 1 G3P netto']] };
   ['+3 CO₂', '−6 ATP', '−6 NADPH', '−1 G3P', '−3 ATP'].forEach(function (t, i) { cal.steps[i].tag = t; });
   ['RubisCO', 'PGK', 'GAPDH', 'Regen.', 'PRK'].forEach(function (t, i) { cal.steps[i].ab = t; });
-  cal.modes = ['names', 'structs', 'enz'];
+  cal.modes = ['names', 'structs'];
+  cal.rub = true;
+  cal.sch = { rubp: { n: 5, l: 1, r: 1, o: [1] }, pg3: { n: 3, l: 0, r: 1, o: [0, 0] }, bpg13: { n: 3, l: 1, r: 1, o: [0] }, gap: { n: 3, l: 0, r: 1, o: [0] }, ru5p: { n: 5, l: 0, r: 1, o: [1] } };
   window.PATHWAYS = (window.PATHWAYS || []).concat([cal]);
 })();

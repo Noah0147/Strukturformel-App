@@ -511,3 +511,4 @@ i.good { background: var(--accent); } i.mid { background: var(--warn); } i.low {
 #gpool { max-height: 30vh; gap: 6px; }
 #gpool .pick:not(.st) { font-size: 13px; padding: 5px 9px; }
 #gpool .pick.st { padding: 2px; }
+.hbtn.sbtn { position: static; margin: 0 0 0 auto; box-shadow: none; padding: 4px 12px 4px 6px; }
