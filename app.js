@@ -3,7 +3,7 @@
   var CARDS = window.MOLECULES.slice();
   var Chem = window.Chem;
   var CATS = (window.CATEGORIES || []).slice();
-  if (I18N.lang === 'en') CARDS.forEach(function (c) { c.nameDe = c.name; c.name = T(c.name); c.groups = (c.groups || []).map(function (g) { return T(g); }); });
+  if (I18N.lang === 'en') CARDS.forEach(function (c) { c.nameDe = c.name; c.name = T(c.name); c.groups = (c.groups || []).map(function (g) { return T(g); }); c.altDe = c.alt || ''; c.whereDe = c.where || ''; if (c.alt) c.alt = T(c.alt); if (c.ster) c.ster = T(c.ster); if (c.where) c.where = T(c.where); });
   CARDS.forEach(function (c) {
     if (CATS.indexOf(c.cat) < 0) CATS.push(c.cat);
     c.svg = Chem.render(c.m, T('Strukturformel eines Moleküls')); c.svgH = Chem.getH();
@@ -64,7 +64,7 @@
 
   $('sub').textContent = T('{n} Moleküle aus Alltag und Biochemie. Erst raten, dann umdrehen.', { n: CARDS.length });
   var ver = (window.DATA_VERSION || '').split('-');
-  $('foot').textContent = T('{n} Karten', { n: CARDS.length }) + (ver.length === 3 ? ' · ' + T('Stand') + ' ' + parseInt(ver[2], 10) + '.' + ver[1] + '.' + ver[0] : '') + ' · ' + T('Version') + ' 84';
+  $('foot').textContent = T('{n} Karten', { n: CARDS.length }) + (ver.length === 3 ? ' · ' + T('Stand') + ' ' + parseInt(ver[2], 10) + '.' + ver[1] + '.' + ver[0] : '') + ' · ' + T('Version') + ' 85';
 
   function buildCatOptions() {
     var html = '<option value="all">' + T('Alle Kategorien') + ' (' + CARDS.length + ')</option>';
@@ -346,7 +346,7 @@
     return s.replace(/<[^>]*>/g, '').replace(/[^a-z0-9+\- ]+/g, ' ').replace(/\s+/g, ' ').trim();
   }
   CARDS.forEach(function (c) {
-    c.n = { name: norm(c.name), alt: norm((c.alt || '') + ' ' + (c.nameDe || '')), f: norm(c.formula), g: norm((c.groups || []).join(' ')), w: norm(c.where), id: norm(c.id) };
+    c.n = { name: norm(c.name), alt: norm((c.alt || '') + ' ' + (c.altDe || '') + ' ' + (c.nameDe || '')), f: norm(c.formula), g: norm((c.groups || []).join(' ')), w: norm((c.where || '') + ' ' + (c.whereDe || '')), id: norm(c.id) };
   });
   var dbQ = '', dbCat = 'all', dbOpen = null, dbScroll = 0;
   function score(c, toks) {

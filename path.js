@@ -468,10 +468,10 @@
       '<path d="M83 42 L83 24" stroke="' + G.rd + '" stroke-width="2.5"/>' + tri(83, 24, -90, G.rd) + txt(92, 36, 'H⁺', 11, G.rd, 'start', 800) +
       '<path d="M190 100 L190 118" stroke="' + G.rd + '" stroke-width="2.5"/>' + tri(190, 118, 90, G.rd) + txt(200, 114, 'H⁺', 11, G.rd, 'start', 800) +
       txt(120, 120, 'NADPH', 11, G.ps, 'middle', 800)),
-    atmung: tsvg('#FBEFE3', txt(120, 20, 'C₆H₁₂O₆ + 6 O₂ → 6 CO₂ + 6 H₂O', 11.5, G.dk, 'middle', 700) +
-      '<ellipse cx="108" cy="82" rx="88" ry="40" fill="#F6C99B" stroke="' + G.or + '" stroke-width="4"/>' +
-      '<path d="M44 82 C48 58 58 58 62 82 S76 106 80 82 S94 58 98 82 S112 106 116 82 S130 58 134 82 S148 106 152 82" fill="none" stroke="#B5651D" stroke-width="3.5" stroke-linecap="round"/>' +
-      txt(108, 124, 'Mitochondrium', 11, '#8A4B12', 'middle', 700) + tpill(207, 82, 46, G.or, 'ATP', 12)),
+    atmung: tsvg('#FBEFE3', '<ellipse cx="104" cy="62" rx="90" ry="44" fill="#F6C99B" stroke="' + G.or + '" stroke-width="4"/>' +
+      '<path d="M38 62 C42 36 54 36 58 62 S72 88 76 62 S90 36 94 62 S108 88 112 62 S126 36 130 62 S144 88 148 62" fill="none" stroke="#B5651D" stroke-width="3.5" stroke-linecap="round"/>' +
+      arrow(160, 62, 176, 62) + tpill(209, 62, 46, G.or, 'ATP', 12) +
+      txt(104, 124, T('Mitochondrium'), 11.5, '#8A4B12', 'middle', 700)),
     ueberblick: tsvg('#FBEFE3', [32, 92, 148, 208].map(function (x, i) { return '<circle cx="' + x + '" cy="52" r="19" fill="' + [G.bl, G.or, G.pu, G.rd][i] + '"/>' + txt(x, 59, i + 1, 20, '#fff', 'middle', 800) + txt(x, 98, ['Cytosol', 'Matrix', 'Matrix', 'Membran'][i], 11, G.dk, 'middle', 700); }).join('') + [53, 113, 169].map(function (x) { return arrow(x, 52, x + 17, 52); }).join('') +
       txt(120, 124, 'Glucose → ATP', 11.5, '#8A4B12', 'middle', 700)),
     glykolyse: tsvg('#E8F2FB', cbeads(20, 36, 6, CK, 6, 13, 0, 0) + txt(52, 58, 'Glucose (C₆)', 11, G.dk, 'middle', 700) + arrow(96, 36, 124, 36, AR) +
