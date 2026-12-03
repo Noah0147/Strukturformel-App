@@ -1,6 +1,6 @@
 /* Service Worker: Netz zuerst, damit neue Karten sofort erscheinen. Ohne Netz kommt die letzte Kopie aus dem Cache. */
-var CACHE = 'strukturformel-karten-v82';
-var ASSETS = ['./', 'index.html', 'styles.css', 'chem.js', 'molecules.js', 'app.js', 'pathways.js', 'pathways_zr.js', 'pathways_calvin.js', 'photo.js', 'path.js', 'progress.js', 'stats.js', 'manifest.webmanifest',
+var CACHE = 'strukturformel-karten-v83';
+var ASSETS = ['./', 'index.html', 'styles.css', 'i18n.js', 'i18n_en.js', 'chem.js', 'molecules.js', 'app.js', 'pathways.js', 'pathways_zr.js', 'pathways_calvin.js', 'photo.js', 'path.js', 'progress.js', 'stats.js', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon.png'];
 
 self.addEventListener('install', function (e) {

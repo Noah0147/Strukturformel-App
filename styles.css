@@ -511,3 +511,6 @@ i.good { background: var(--accent); } i.mid { background: var(--warn); } i.low {
 #gpool .pick.st { width: 120px; padding: 2px; white-space: normal; }
 .gp.long { width: 56px; font-size: 9px; letter-spacing: -.2px; }
 .hbtn.sbtn { position: static; margin: 0 0 0 auto; box-shadow: none; padding: 4px 12px 4px 6px; }
+
+.hrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.seg.lang button { padding: 4px 9px; font-size: 13px; font-weight: 600; }

@@ -34,31 +34,31 @@
     sall: 'M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 21h8M10 18h4'
   };
   function icon(k) { return '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (IC[k] || IC.first) + '"/></svg>'; }
-  var WD = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+  var WD = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'].map(function (x) { return T(x); });
 
   function render() {
-    var D = P.data(), T = P.totals(), td = P.today(), M = window.MOLECULES || [], CATS = window.CATEGORIES || [];
-    var tp = pct(td.ok, td.n), gp = pct(T.ok, T.n);
+    var D = P.data(), TT = P.totals(), td = P.today(), M = window.MOLECULES || [], CATS = window.CATEGORIES || [];
+    var tp = pct(td.ok, td.n), gp = pct(TT.ok, TT.n);
     var due = P.dueIds(M.map(function (m) { return m.id; })).length;
     var h = '';
 
     h += '<div class="stiles">' +
-      '<div class="stile' + cls(tp) + '"><span class="sl">Heute</span><b>' + (tp == null ? '–' : tp + ' %') + '</b><span class="ss">' + td.n + (td.n === 1 ? ' Antwort' : ' Antworten') + '</span></div>' +
-      '<div class="stile' + cls(gp) + '"><span class="sl">Insgesamt</span><b>' + (gp == null ? '–' : gp + ' %') + '</b><span class="ss">' + T.n + ' Antworten</span></div>' +
-      '<div class="stile"><span class="sl">Serie</span><b>' + P.streak() + '</b><span class="ss">' + (P.streak() === 1 ? 'Tag' : 'Tage') + ' in Folge</span></div>' +
-      '<div class="stile"><span class="sl">Sicher gelernt</span><b>' + P.mastered() + '</b><span class="ss">von ' + M.length + ' Karten</span></div>' +
+      '<div class="stile' + cls(tp) + '"><span class="sl">' + T('Heute') + '</span><b>' + (tp == null ? '–' : tp + ' %') + '</b><span class="ss">' + td.n + ' ' + (td.n === 1 ? T('Antwort') : T('Antworten')) + '</span></div>' +
+      '<div class="stile' + cls(gp) + '"><span class="sl">' + T('Insgesamt') + '</span><b>' + (gp == null ? '–' : gp + ' %') + '</b><span class="ss">' + TT.n + ' ' + T('Antworten') + '</span></div>' +
+      '<div class="stile"><span class="sl">' + T('Serie') + '</span><b>' + P.streak() + '</b><span class="ss">' + (P.streak() === 1 ? T('Tag') : T('Tage')) + ' ' + T('in Folge') + '</span></div>' +
+      '<div class="stile"><span class="sl">' + T('Sicher gelernt') + '</span><b>' + P.mastered() + '</b><span class="ss">' + T('von {n} Karten', { n: M.length }) + '</span></div>' +
       '</div>';
 
-    h += '<div class="banner"><p>' + (due ? '<b>' + due + '</b> ' + (due === 1 ? 'Karte ist' : 'Karten sind') + ' zur Wiederholung fällig.' : 'Gerade ist nichts zur Wiederholung fällig.') + '</p>' +
-      (due ? '<button type="button" class="tbtn" id="st-due">Jetzt wiederholen</button>' : '') + '</div>';
+    h += '<div class="banner"><p>' + (due ? '<b>' + due + '</b> ' + (due === 1 ? T('Karte ist zur Wiederholung fällig.') : T('Karten sind zur Wiederholung fällig.')) : T('Gerade ist nichts zur Wiederholung fällig.')) + '</p>' +
+      (due ? '<button type="button" class="tbtn" id="st-due">' + T('Jetzt wiederholen') + '</button>' : '') + '</div>';
 
     // Letzte 7 Tage
     var days = [], mx = 1, i;
     for (i = 6; i >= 0; i--) { var k = P.dayAdd(-i), d = D.days[k] || { n: 0, ok: 0 }; days.push({ k: k, n: d.n, ok: d.ok }); if (d.n > mx) mx = d.n; }
-    h += '<div class="scard"><h3>Letzte 7 Tage</h3><div class="wk">' + days.map(function (x) {
+    h += '<div class="scard"><h3>' + T('Letzte 7 Tage') + '</h3><div class="wk">' + days.map(function (x) {
       var p = pct(x.ok, x.n), dt = new Date(x.k + 'T12:00:00');
       return '<div class="wkc"><span class="wkn">' + (x.n || '') + '</span><div class="wkb"><i class="' + cls(p).trim() + '" style="height:' + (x.n ? Math.max(8, Math.round(100 * x.n / mx)) : 0) + '%"></i></div><span class="wkp">' + (p == null ? '' : p + '%') + '</span><span class="wkd">' + WD[dt.getDay()] + '</span></div>';
-    }).join('') + '</div><p class="sfoot">Balkenhöhe = Anzahl der Antworten, Farbe = Quote.</p></div>';
+    }).join('') + '</div><p class="sfoot">' + T('Balkenhöhe = Anzahl der Antworten, Farbe = Quote.') + '</p></div>';
 
     // Gruppen
     var rows = [], unused = 0;
@@ -69,32 +69,32 @@
       rows.push({ c: c, n: g[0], ok: g[1], p: pct(g[1], g[0]), tot: tot, done: done });
     });
     rows.sort(function (a, b) { return (a.p - b.p) || (b.n - a.n); });
-    h += '<div class="scard"><h3>Nach Gruppe</h3>' + (rows.length ? rows.map(function (r, ix) {
+    h += '<div class="scard"><h3>' + T('Nach Gruppe') + '</h3>' + (rows.length ? rows.map(function (r, ix) {
       var prob = r.n >= 5 && r.p < 70 && ix < 3;
-      return '<div class="grow"><div class="gh"><span class="sgn">' + r.c + (prob ? ' <em>Hier hakt es</em>' : '') + '</span><span class="sgp' + cls(r.p) + '">' + r.p + ' %</span></div>' +
+      return '<div class="grow"><div class="gh"><span class="sgn">' + T(r.c) + (prob ? ' <em>' + T('Hier hakt es') + '</em>' : '') + '</span><span class="sgp' + cls(r.p) + '">' + r.p + ' %</span></div>' +
         '<div class="gbar"><i class="' + cls(r.p).trim() + '" style="width:' + r.p + '%"></i></div>' +
-        '<span class="gs">' + r.n + ' Antworten' + (r.tot ? ' · ' + r.done + ' von ' + r.tot + ' Karten sicher' : '') + '</span></div>';
-    }).join('') + (unused ? '<p class="sfoot">' + unused + ' Gruppen noch nicht geübt.</p>' : '') : '<p class="sfoot">Noch keine Daten. Bewerte ein paar Karten im Tab „Lernen“.</p>') + '</div>';
+        '<span class="gs">' + r.n + ' ' + T('Antworten') + (r.tot ? ' · ' + T('{a} von {b} Karten sicher', { a: r.done, b: r.tot }) : '') + '</span></div>';
+    }).join('') + (unused ? '<p class="sfoot">' + T('{n} Gruppen noch nicht geübt.', { n: unused }) + '</p>' : '') : '<p class="sfoot">' + T('Noch keine Daten. Bewerte ein paar Karten im Tab „Lernen“.') + '</p>') + '</div>';
 
     // Schwierigste Moleküle
     var hard = M.map(function (m) { var c = D.cards[m.id]; return c && c.n >= 2 && c.ok < c.n ? { m: m, n: c.n, ok: c.ok, p: c.ok / c.n } : null; })
       .filter(Boolean).sort(function (a, b) { return (a.p - b.p) || (b.n - a.n); }).slice(0, 6);
     if (hard.length) {
-      h += '<div class="scard"><h3>Schwierigste Moleküle</h3>' + hard.map(function (x) {
-        return '<button type="button" class="hrow" data-id="' + x.m.id + '"><span class="hn">' + x.m.name + '<small>' + x.m.cat + '</small></span><span class="sgp' + cls(Math.round(100 * x.p)) + '">' + x.ok + ' von ' + x.n + '</span></button>';
-      }).join('') + '<p class="sfoot">Tippen öffnet die Karte in der Datenbank.</p></div>';
+      h += '<div class="scard"><h3>' + T('Schwierigste Moleküle') + '</h3>' + hard.map(function (x) {
+        return '<button type="button" class="hrow" data-id="' + x.m.id + '"><span class="hn">' + x.m.name + '<small>' + T(x.m.cat) + '</small></span><span class="sgp' + cls(Math.round(100 * x.p)) + '">' + T('{a} von {b}', { a: x.ok, b: x.n }) + '</span></button>';
+      }).join('') + '<p class="sfoot">' + T('Tippen öffnet die Karte in der Datenbank.') + '</p></div>';
     }
 
     // Erfolge
     var got = P.ach.filter(function (a) { return P.got(a.k); }).length;
-    h += '<div class="scard"><h3>Erfolge <span class="sn">' + got + ' von ' + P.ach.length + '</span></h3><div class="achs">' + P.ach.map(function (a) {
+    h += '<div class="scard"><h3>' + T('Erfolge') + ' <span class="sn">' + T('{a} von {b}', { a: got, b: P.ach.length }) + '</span></h3><div class="achs">' + P.ach.map(function (a) {
       var dt = P.got(a.k), v = Math.min(a.v(), a.g);
-      return '<div class="ach' + (dt ? ' on' : '') + '"><span class="ai">' + icon(a.k) + '</span><b>' + a.t + '</b><span class="ad">' + a.d + '</span><span class="af">' + (dt ? 'erreicht am ' + fmt(dt) : (a.nogoal ? 'noch offen' : v + ' / ' + a.g)) + '</span></div>';
+      return '<div class="ach' + (dt ? ' on' : '') + '"><span class="ai">' + icon(a.k) + '</span><b>' + T(a.t) + '</b><span class="ad">' + T(a.d) + '</span><span class="af">' + (dt ? T('erreicht am') + ' ' + fmt(dt) : (a.nogoal ? T('noch offen') : v + ' / ' + a.g)) + '</span></div>';
     }).join('') + '</div></div>';
 
-    h += '<div class="scard sreset">' + (resetAsk ? '<p>Wirklich alle Statistiken, Erfolge und Wiederholungstermine löschen? Die „Gewusst“/„Nochmal“-Markierungen im Lernen-Tab bleiben.</p><div class="tools"><button type="button" class="tbtn" id="st-yes">Ja, löschen</button><button type="button" class="tbtn" id="st-no">Abbrechen</button></div>'
-      : '<button type="button" class="tbtn" id="st-reset">Statistik zurücksetzen</button>') + '</div>';
-    h += '<p class="sfoot">Wiederholung: „Nochmal“ kommt nach 5 Minuten wieder, „Schwer“ nach 20 Minuten, „Mittel“ nach 1 Stunde. „Gut“ schiebt die Karte in die nächste Box (1, 3, 7, dann 16 Tage). Als richtig zählen „Mittel“ und „Gut“. Die Daten bleiben nur auf diesem Gerät.</p>';
+    h += '<div class="scard sreset">' + (resetAsk ? '<p>' + T('Wirklich alle Statistiken, Erfolge und Wiederholungstermine löschen? Die „Gewusst“/„Nochmal“-Markierungen im Lernen-Tab bleiben.') + '</p><div class="tools"><button type="button" class="tbtn" id="st-yes">' + T('Ja, löschen') + '</button><button type="button" class="tbtn" id="st-no">' + T('Abbrechen') + '</button></div>'
+      : '<button type="button" class="tbtn" id="st-reset">' + T('Statistik zurücksetzen') + '</button>') + '</div>';
+    h += '<p class="sfoot">' + T('Wiederholung: „Nochmal“ kommt nach 5 Minuten wieder, „Schwer“ nach 20 Minuten, „Mittel“ nach 1 Stunde. „Gut“ schiebt die Karte in die nächste Box (1, 3, 7, dann 16 Tage). Als richtig zählen „Mittel“ und „Gut“. Die Daten bleiben nur auf diesem Gerät.') + '</p>';
     root.innerHTML = h;
   }
 

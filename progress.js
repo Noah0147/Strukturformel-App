@@ -54,14 +54,14 @@
   }
   function fmtGap(ms) {
     var m = Math.max(1, Math.round(ms / 6e4));
-    if (m < 60) return m + ' Min';
-    if (m < 60 * 24) return Math.round(m / 60) + ' Std';
-    var d = Math.round(m / 1440); return d + (d === 1 ? ' Tag' : ' Tage');
+    if (m < 60) return m + ' ' + T('Min');
+    if (m < 60 * 24) return Math.round(m / 60) + ' ' + T('Std');
+    var d = Math.round(m / 1440); return d + ' ' + (d === 1 ? T('Tag') : T('Tage'));
   }
   /* Vorschau der Zeiten für die Bewertungs-Knöpfe. */
   function preview(id) {
     var c = D.cards[id], b = c ? c.b : 1, nb = Math.min(5, (c ? b : 1) + 1);
-    return { again: '5 Min', hard: '20 Min', mid: '1 Std', good: (c && c.dt > Date.now()) ? 'unverändert' : GAPS[nb - 1] + (GAPS[nb - 1] === 1 ? ' Tag' : ' Tage') };
+    return { again: '5 ' + T('Min'), hard: '20 ' + T('Min'), mid: '1 ' + T('Std'), good: (c && c.dt > Date.now()) ? T('unverändert') : GAPS[nb - 1] + ' ' + (GAPS[nb - 1] === 1 ? T('Tag') : T('Tage')) };
   }
   /* Wann wird die nächste noch nicht fällige Karte fällig? (ms, oder null) */
   function nextIn(ids) {

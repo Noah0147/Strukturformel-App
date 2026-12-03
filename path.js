@@ -17,7 +17,7 @@
   function schemeSvg(id) {
     var s = cur && cur.sch && cur.sch[id]; if (!s) return '';
     var gap = 30, w = (s.n - 1) * gap, x0 = 120 - w / 2, cy = 52, k, h = '', used = {}, xl = x0 - 36, xr = x0 + w + 36, ft = 'font-family:system-ui,sans-serif;font-weight:800;';
-    h += '<svg viewBox="0 0 240 104" role="img" aria-label="Schema: ' + s.n + ' C-Atome' + (s.l + s.r ? ', ' + (s.l + s.r) + ' Phosphat' : '') + '">';
+    h += '<svg viewBox="0 0 240 104" role="img" aria-label="' + T('Schema:') + ' ' + s.n + ' ' + T('C-Atome') + (s.l + s.r ? ', ' + (s.l + s.r) + ' ' + T('Phosphat') : '') + '">';
     h += '<line x1="' + (s.l ? xl : x0) + '" y1="' + cy + '" x2="' + (s.r ? xr : x0 + w) + '" y2="' + cy + '" stroke="#7B8A94" stroke-width="5"/>';
     (s.o || []).forEach(function (b) { var dn = used[b] ? 1 : 0; used[b] = 1; var y = dn ? cy + 28 : cy - 28; h += '<line x1="' + (x0 + b * gap) + '" y1="' + cy + '" x2="' + (x0 + b * gap) + '" y2="' + y + '" stroke="#D65A4A" stroke-width="3"/><circle cx="' + (x0 + b * gap) + '" cy="' + y + '" r="8" fill="#D65A4A"/><text x="' + (x0 + b * gap) + '" y="' + (y + 3.2) + '" text-anchor="middle" style="' + ft + 'font-size:10.5px;fill:#fff">O</text>'; });
     for (k = 0; k < s.n; k++) h += '<circle cx="' + (x0 + k * gap) + '" cy="' + cy + '" r="12" fill="#4A5A66"/>';
@@ -25,13 +25,14 @@
     return h + '</svg>';
   }
   function molSvg(id) { var sc = schem ? schemeSvg(id) : ''; return sc || molSvg0(id); }
-  function molSvg0(id) { var m = molObj(id); return m ? (svgC[id] || (svgC[id] = window.Chem.renderPH(m.m, 7.4, 'Strukturformel bei pH 7,4', true))) : ''; }
+  function molSvg0(id) { var m = molObj(id); return m ? (svgC[id] || (svgC[id] = window.Chem.renderPH(m.m, 7.4, T('Strukturformel bei pH 7,4'), true))) : ''; }
   function isOv() { return cur.type === 'overview'; }
   var HY = { 'Dihydroxyacetonphosphat': 'Dihydroxy&shy;aceton&shy;phosphat', '1,3-Bisphosphoglycerat': '1,3-Bis&shy;phospho&shy;glycerat', '2-Phosphoglycerat': '2-Phospho&shy;glycerat', '3-Phosphoglycerat': '3-Phospho&shy;glycerat',
     'Phosphoenolpyruvat': 'Phospho&shy;enol&shy;pyruvat', 'Glycerinaldehyd-3-phosphat': 'Glycerin&shy;aldehyd-3-&shy;phosphat', 'Fructose-1,6-bisphosphat': 'Fructose-1,6-&shy;bisphosphat', 'Glucose-6-phosphat': 'Glucose-6-&shy;phosphat',
     'Fructose-6-phosphat': 'Fructose-6-&shy;phosphat', 'α-Ketoglutarat': 'α-Keto&shy;glutarat', 'Pyruvat-Dehydrogenase': 'Pyruvat-Dehydro&shy;genase' };
-  function hy(n) { return HY[n] || n; }
+  function hy(n) { return I18N.lang === 'en' ? T(n) : (HY[n] || n); }
   function nodeName(k) { return isOv() ? cur.stages['gpca'.indexOf(k)].n : cur.mets[k].n; }
+  function dn(k) { return T(nodeName(k)); }
 
   /* ---------- Geometrie ---------- */
   function box(k) { var d = cur.dia, p = d.nodes[k]; return { x: p[0], y: p[1], w: d.node[0], h: d.node[1] }; }
@@ -81,8 +82,8 @@
     h = '<div class="gd" style="aspect-ratio:' + W + ' / ' + H + '"><svg class="gsvg" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true"><defs><marker id="gar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--accent)"/></marker></defs>';
     if (d.ring) h += '<ellipse class="gring" cx="' + d.ring[0] + '" cy="' + d.ring[1] + '" rx="132" ry="185"/>';
     g.ar.forEach(function (a) { h += '<path class="ga" d="M' + a[0][0].toFixed(1) + ',' + a[0][1].toFixed(1) + ' L' + a[1][0].toFixed(1) + ',' + a[1][1].toFixed(1) + '" marker-end="url(#gar)"/>'; });
-    g.tags.forEach(function (t) { var ls = String(t[3]).split('|'); h += '<text class="gtag" x="' + t[0].toFixed(1) + '" y="' + (t[1] - (ls.length - 1) * 5).toFixed(1) + '" text-anchor="' + t[2] + '">' + ls.map(function (l, li) { return '<tspan x="' + t[0].toFixed(1) + '" dy="' + (li ? 10 : 0) + '">' + l + '</tspan>'; }).join('') + '</text>'; });
-    (d.notes || []).forEach(function (t) { h += '<text class="gtag" x="' + t[0] + '" y="' + t[1] + '" text-anchor="middle">' + t[2] + '</text>'; });
+    g.tags.forEach(function (t) { var ls = T(String(t[3])).split('|'); h += '<text class="gtag" x="' + t[0].toFixed(1) + '" y="' + (t[1] - (ls.length - 1) * 5).toFixed(1) + '" text-anchor="' + t[2] + '">' + ls.map(function (l, li) { return '<tspan x="' + t[0].toFixed(1) + '" dy="' + (li ? 10 : 0) + '">' + l + '</tspan>'; }).join('') + '</text>'; });
+    (d.notes || []).forEach(function (t) { h += '<text class="gtag" x="' + t[0] + '" y="' + t[1] + '" text-anchor="middle">' + T(t[2]) + '</text>'; });
     h += '</svg>';
     Object.keys(d.nodes).forEach(function (key) { h += nodeHtml(key, o); });
     g.pills.forEach(function (p, i) { h += pillHtml(i, p, o); });
@@ -101,7 +102,7 @@
   function isRight(s) { var id = round.put[s.key]; return id != null && chipBy(id).val === s.val; }
   function chipBy(id) { for (var i = 0; i < round.chips.length; i++) if (round.chips[i].id === id) return round.chips[i]; return null; }
   function nodeHtml(k, o) {
-    var d = cur.dia, p = d.nodes[k], w = d.node[0], hh = d.node[1], ov = isOv(), nm = nodeName(k), slot = o.train && round.slotBy[k] && (round.mode === 'names' || round.mode === 'structs');
+    var d = cur.dia, p = d.nodes[k], w = d.node[0], hh = d.node[1], ov = isOv(), nm = dn(k), slot = o.train && round.slotBy[k] && (round.mode === 'names' || round.mode === 'structs');
     var cls = 'gn' + (ov ? ' ov' : '') + (slot && round.selSlot === k ? ' sel' : '') + (!o.train && selN && selN.t === 'n' && selN.k === k ? ' sel' : '');
     var sc = slot ? slotCls(k) : '';
     var st = 'left:' + pc(p[0], d.size[0]) + ';top:' + pc(p[1], d.size[1]) + ';width:' + pc(w, d.size[0]) + ';height:' + pc(hh, d.size[1]);
@@ -110,11 +111,11 @@
     if (ov) {
       var s = cur.stages['gpca'.indexOf(k)], nameHtml = nm;
       if (slot && round.mode === 'names') nameHtml = slotText(k);
-      inner = '<span class="gl b' + (slot && round.mode === 'names' ? sc : '') + '">' + nameHtml + '</span><span class="gx">' + s.ort + '</span>' + (o.train ? '<span class="gx">' + s.aus + '</span>' : '');
+      inner = '<span class="gl b' + (slot && round.mode === 'names' ? sc : '') + '">' + nameHtml + '</span><span class="gx">' + T(s.ort) + '</span>' + (o.train ? '<span class="gx">' + T(s.aus) + '</span>' : '');
     } else {
       var thumb = molSvg(cur.mets[k].m), lab = nm;
       if (slot && round.mode === 'structs') thumb = round.done ? molSvg(round.slotBy[k].val) : (round.put[k] != null ? molSvg(chipBy(round.put[k]).val) : '<span class="gq">?</span>');
-      if (slot && round.mode === 'names') lab = slotText(k); else lab = hy(nm);
+      if (slot && round.mode === 'names') lab = slotText(k); else lab = hy(nodeName(k));
       var zA = '', zI = '';
       if (slot && round.mode === 'names') zA = ' data-zoom="' + cur.mets[k].m + '"';
       if (slot && round.mode === 'structs') { var zm = round.done ? round.slotBy[k].val : (round.put[k] != null ? chipBy(round.put[k]).val : null); if (zm) zI = '<i class="zm" data-zoom="' + zm + '">⤢</i>'; }
@@ -124,8 +125,8 @@
   }
   function slotText(k) {
     var s = round.slotBy[k];
-    if (round.done) return s.val;
-    return round.put[k] != null ? chipBy(round.put[k]).label : '?';
+    if (round.done) return T(s.val);
+    return round.put[k] != null ? T(chipBy(round.put[k]).label) : '?';
   }
   function pillHtml(i, p, o) {
     var st = cur.steps[i], d = cur.dia, style = 'left:' + pc(p[0], d.size[0]) + ';top:' + pc(p[1], d.size[1]);
@@ -141,34 +142,34 @@
       return '<span class="' + cls + '" style="' + style + '">' + txt + '</span>';
     }
     if (selN && selN.t === 'e' && selN.k === i) cls += ' sel';
-    return '<button type="button" class="' + cls + '" style="' + style + '" data-e="' + i + '" aria-label="Schritt ' + (i + 1) + ': ' + esc(st.e) + '">' + txt + '</button>';
+    return '<button type="button" class="' + cls + '" style="' + style + '" data-e="' + i + '" aria-label="' + T('Schritt {n}', { n: i + 1 }) + ': ' + esc(T(st.e)) + '">' + txt + '</button>';
   }
   function abOf(name) { for (var i = 0; i < cur.steps.length; i++) if (cur.steps[i].e === name) return cur.steps[i].ab || String(i + 1); return '?'; }
 
   /* ---------- Verstehen ---------- */
-  function row(k, v) { return v && v !== '–' ? '<div class="prow"><b>' + k + '</b><span>' + v + '</span></div>' : ''; }
+  function row(k, v) { return v && v !== '–' ? '<div class="prow"><b>' + T(k) + '</b><span>' + T(v) + '</span></div>' : ''; }
   function info() {
     var c = comp(selN);
-    if (!c) return '<p class="hint">Tippe im Schema ein Bauteil an oder wähle unten eins aus.</p>';
-    return '<h2 class="name">' + c.name + '</h2><p class="alt">' + c.alt + '</p>' +
+    if (!c) return '<p class="hint">' + T('Tippe im Schema ein Bauteil an oder wähle unten eins aus.') + '</p>';
+    return '<h2 class="name">' + T(c.name) + '</h2><p class="alt">' + T(c.alt) + '</p>' +
       row('Aufgabe', c.rolle) + row('Reaktion', c.reaktion) + row('Cofaktoren', c.cof) + row('Protonen', c.h) + row('Hemmstoffe', c.hemm) +
-      '<div class="where"><h3>Im Alltag</h3><p>' + c.alltag + '</p></div>';
+      '<div class="where"><h3>' + T('Im Alltag') + '</h3><p>' + T(c.alltag) + '</p></div>';
   }
   function balHtml(b0) {
     var b = b0 || cur.bil;
-    if (!b) return '<p class="pintro">' + cur.intro + '</p>';
+    if (!b) return '<p class="pintro">' + T(cur.intro) + '</p>';
     function side(arr) {
       return arr.map(function (s) {
         var q = s.split('|'), g = q[1] ? ' g' + q[1] : '';
-        return '<span class="bt' + g + '">' + q[0] + '</span>';
+        return '<span class="bt' + g + '">' + T(q[0]) + '</span>';
       }).join('<span class="bp"> + </span>');
     }
-    return '<h3 class="ph3">Bilanz</h3><p class="bbasis">' + b.basis + '</p><div class="beq"><p class="bln">' + side(b.rein) + '</p><span class="bdown" aria-hidden="true">↓</span><p class="bln">' + side(b.raus) + '</p></div>' + (b.note ? '<p class="bnote">' + b.note + '</p>' : '');
+    return '<h3 class="ph3">' + T('Bilanz') + '</h3><p class="bbasis">' + T(b.basis) + '</p><div class="beq"><p class="bln">' + side(b.rein) + '</p><span class="bdown" aria-hidden="true">↓</span><p class="bln">' + side(b.raus) + '</p></div>' + (b.note ? '<p class="bnote">' + T(b.note) + '</p>' : '');
   }
-  function factsCard() { return '<div class="pcard"><h3 class="ph3">Zum Merken</h3><ul class="pfacts">' + cur.facts.map(function (f) { return '<li>' + f + '</li>'; }).join('') + '</ul></div>'; }
+  function factsCard() { return '<div class="pcard"><h3 class="ph3">' + T('Zum Merken') + '</h3><ul class="pfacts">' + cur.facts.map(function (f) { return '<li>' + T(f) + '</li>'; }).join('') + '</ul></div>'; }
   function learnScheme() {
     body.innerHTML = '<div class="pcard">' + balHtml() + '<div class="pdia" id="pdia">' + cur.svg + '</div>' +
-      '<div class="chips pchips" id="pchips">' + cur.comps.map(function (c) { return '<button type="button" class="pick" data-k="' + c.id + '">' + c.name + '</button>'; }).join('') + '</div>' +
+      '<div class="chips pchips" id="pchips">' + cur.comps.map(function (c) { return '<button type="button" class="pick" data-k="' + c.id + '">' + T(c.name) + '</button>'; }).join('') + '</div>' +
       '<div class="pinfo" id="pinfo"></div></div>' + factsCard();
     mark();
   }
@@ -184,34 +185,34 @@
   function stepRows(k) {
     var made = [], used = [];
     cur.steps.forEach(function (st, i) {
-      if (st.b.indexOf(k) >= 0) made.push((i + 1) + ' · ' + st.e);
-      if (st.a.indexOf(k) >= 0) used.push((i + 1) + ' · ' + st.e);
+      if (st.b.indexOf(k) >= 0) made.push((i + 1) + ' · ' + T(st.e));
+      if (st.a.indexOf(k) >= 0) used.push((i + 1) + ' · ' + T(st.e));
     });
-    return row('Gebildet durch', made.join('<br>')) + row('Umgesetzt durch', used.join('<br>'));
+    return row('Gebildet durch', made.join('<br>').replace(/^/, '')) + row('Umgesetzt durch', used.join('<br>'));
   }
   function gpreview() {
     var el = document.getElementById('gprev'); if (!el) return;
-    if (!selN) { el.innerHTML = '<p class="hint">Tippe ein ' + (isOv() ? 'Feld' : 'Zwischenprodukt oder ein sechseckiges Enzym-Symbol') + ' an, um Details zu sehen.</p>'; return; }
+    if (!selN) { el.innerHTML = '<p class="hint">' + (isOv() ? T('Tippe ein Feld an, um Details zu sehen.') : T('Tippe ein Zwischenprodukt oder ein sechseckiges Enzym-Symbol an, um Details zu sehen.')) + '</p>'; return; }
     var h;
     if (selN.t === 'e') {
       var st = cur.steps[selN.k];
-      h = '<div class="rxh"><i>' + (selN.k + 1) + '</i><span class="en">' + st.e + '</span>' + (st.key ? '<span class="keyb">Kontrollpunkt</span>' : '') + (st.irr ? '<span class="irrb">irreversibel</span>' : '') + '</div>' +
-        '<div class="rxl">' + st.a.map(function (k) { return cur.mets[k].n; }).join(' + ') + ' → ' + st.b.map(function (k) { return cur.mets[k].n; }).join(' + ') + '</div>' +
-        (st.co.length ? '<div class="chips">' + st.co.map(function (c) { return '<span class="chip">' + c + '</span>'; }).join('') + '</div>' : '') + '<p class="rxn">' + st.note + '</p>';
+      h = '<div class="rxh"><i>' + (selN.k + 1) + '</i><span class="en">' + T(st.e) + '</span>' + (st.key ? '<span class="keyb">' + T('Kontrollpunkt') + '</span>' : '') + (st.irr ? '<span class="irrb">' + T('irreversibel') + '</span>' : '') + '</div>' +
+        '<div class="rxl">' + st.a.map(function (k) { return T(cur.mets[k].n); }).join(' + ') + ' → ' + st.b.map(function (k) { return T(cur.mets[k].n); }).join(' + ') + '</div>' +
+        (st.co.length ? '<div class="chips">' + st.co.map(function (c) { return '<span class="chip">' + T(c) + '</span>'; }).join('') + '</div>' : '') + '<p class="rxn">' + T(st.note) + '</p>';
     } else if (isOv()) {
       var s = cur.stages['gpca'.indexOf(selN.k)];
-      h = '<h2 class="name">' + s.n + '</h2>' + row('Ort', s.ort) + row('Eingang', s.ein) + row('Ausgang', s.aus) + row('Sauerstoff', s.o2);
+      h = '<h2 class="name">' + T(s.n) + '</h2>' + row('Ort', s.ort) + row('Eingang', s.ein) + row('Ausgang', s.aus) + row('Sauerstoff', s.o2);
     } else {
       var m = cur.mets[selN.k], c = molObj(m.m);
-      h = '<div class="pvs">' + molSvg(m.m) + '</div><h2 class="name">' + m.n + '</h2>' + (c ? '<p class="alt">' + c.formula + '</p>' : '') + stepRows(selN.k) +
-        '<button type="button" class="tbtn" data-open="' + m.m + '">In der Datenbank öffnen</button>';
+      h = '<div class="pvs">' + molSvg(m.m) + '</div><h2 class="name">' + T(m.n) + '</h2>' + (c ? '<p class="alt">' + c.formula + '</p>' : '') + stepRows(selN.k) +
+        '<button type="button" class="tbtn" data-open="' + m.m + '">' + T('In der Datenbank öffnen') + '</button>';
     }
     el.innerHTML = h;
   }
   function learnGraph() {
     var h = '<div class="pcard">' + balHtml() + '<div id="gdia">' + graphHtml({}) + '</div><div class="pinfo" id="gprev"></div></div>';
     (cur.extra || []).forEach(function (x) {
-      h += '<div class="pcard"><h3 class="ph3">' + x.title + '</h3>' + x.items.map(function (it) { return '<div class="prow"><b>' + it[0] + '</b><span>' + it[1] + '</span></div>'; }).join('') + '</div>';
+      h += '<div class="pcard"><h3 class="ph3">' + T(x.title) + '</h3>' + x.items.map(function (it) { return '<div class="prow"><b>' + T(it[0]) + '</b><span>' + T(it[1]) + '</span></div>'; }).join('') + '</div>';
     });
     if (cur.anim) h = '<div class="pcard"><div id="panim"></div></div>' + h;
     body.innerHTML = h + factsCard();
@@ -231,7 +232,7 @@
     var es = cur.steps.map(function (s) { return s.e; }), out = [];
     cur.steps.forEach(function (st) {
       var wrong = shuffle(es.filter(function (e) { return e !== st.e; })).slice(0, 3), opts = shuffle([st.e].concat(wrong));
-      out.push({ q: 'Welches Enzym katalysiert: ' + st.a.map(function (k) { return cur.mets[k].n; }).join(' + ') + ' → ' + st.b.map(function (k) { return cur.mets[k].n; }).join(' + ') + '?', o: opts, a: opts.indexOf(st.e), why: st.e + ': ' + st.note });
+      out.push({ q: T('Welches Enzym katalysiert: {r}?', { r: st.a.map(function (k) { return T(cur.mets[k].n); }).join(' + ') + ' → ' + st.b.map(function (k) { return T(cur.mets[k].n); }).join(' + ') }), o: opts.map(function (e) { return T(e); }), a: opts.indexOf(st.e), why: T(st.e) + ': ' + T(st.note) });
     });
     return out;
   }
@@ -239,7 +240,7 @@
     var g = shuffle(genQs()).slice(0, 2), h = shuffle(cur.qs).slice(0, QN - g.length);
     return shuffle(g.concat(h)).map(function (q) {
       var idx = shuffle(q.o.map(function (_, i) { return i; }));
-      return { q: q.q, o: idx.map(function (i) { return q.o[i]; }), a: idx.indexOf(q.a), why: q.why, chosen: null };
+      return { q: T(q.q), o: idx.map(function (i) { return T(q.o[i]); }), a: idx.indexOf(q.a), why: T(q.why), chosen: null };
     });
   }
   function buildTask(m) {
@@ -248,22 +249,22 @@
     if (base === 'names' || base === 'structs') {
       var keys = Object.keys(d.nodes);
       keys.forEach(function (k) { r.slots.push({ key: k, val: base === 'names' ? nodeName(k) : cur.mets[k].m }); });
-      r.title = base === 'names' ? 'Namen zuordnen' : 'Strukturen zuordnen';
-      r.hint = base === 'names' ? 'Wähle unten einen Namen und tippe dann auf das Feld im Diagramm, in das er gehört.' : 'Hier stehen nur die Namen. Wähle unten eine Struktur und tippe dann auf das Feld im Diagramm, in das sie gehört.';
-      if (base === 'structs' && cur.rub) { r.slots.push({ key: 'e0', val: cur.steps[0].e }); r.hint += ' Ordne auch das Enzym im Sechseck 1 zu.'; }
+      r.title = base === 'names' ? T('Namen zuordnen') : T('Strukturen zuordnen');
+      r.hint = base === 'names' ? T('Wähle unten einen Namen und tippe dann auf das Feld im Diagramm, in das er gehört.') : T('Hier stehen nur die Namen. Wähle unten eine Struktur und tippe dann auf das Feld im Diagramm, in das sie gehört.');
+      if (base === 'structs' && cur.rub) { r.slots.push({ key: 'e0', val: cur.steps[0].e }); r.hint += ' ' + T('Ordne auch das Enzym im Sechseck 1 zu.'); }
       r.chips = r.slots.map(function (s) { return base === 'names' || s.key === 'e0' ? { val: s.val, label: s.val } : { val: s.val, mol: s.val }; });
     } else if (base === 'enz') {
       cur.steps.forEach(function (st, i) { r.slots.push({ key: 'e' + i, val: st.e }); });
-      r.title = 'Enzyme zuordnen'; r.hint = 'Die Sechsecke sind die Enzyme der Schritte 1 bis ' + cur.steps.length + '. Wähle unten ein Enzym und tippe auf das passende Sechseck.';
+      r.title = T('Enzyme zuordnen'); r.hint = T('Die Sechsecke sind die Enzyme der Schritte 1 bis {n}. Wähle unten ein Enzym und tippe auf das passende Sechseck.', { n: cur.steps.length });
       r.chips = r.slots.map(function (s) { return { val: s.val, label: s.val }; });
     } else if (base === 'pairs') {
       var pr = cur.pairs[n];
       pr.rows.forEach(function (rw, i) { r.slots.push({ key: 'r' + i, val: rw[1], left: rw[0] }); });
-      r.title = pr.title; r.hint = pr.hint + ' Wähle unten eine Antwort und tippe auf das Feld daneben.';
+      r.title = T(pr.title); r.hint = T(pr.hint) + ' ' + T('Wähle unten eine Antwort und tippe auf das Feld daneben.');
       r.chips = r.slots.map(function (s) { return { val: s.val, label: s.val }; });
     } else if (base === 'comps') {
       d.comps.forEach(function (c) { r.slots.push({ key: c.key, val: c.val, short: c.short, pos: c.pos }); });
-      r.title = 'Bauteile benennen'; r.hint = 'Im Schema fehlen die Beschriftungen. Wähle unten einen Namen und tippe auf das passende Bauteil.';
+      r.title = T('Bauteile benennen'); r.hint = T('Im Schema fehlen die Beschriftungen. Wähle unten einen Namen und tippe auf das passende Bauteil.');
       r.chips = r.slots.map(function (s) { return { val: s.val, label: s.val }; });
     }
     r.slots.forEach(function (s) { r.slotBy[s.key] = s; });
@@ -278,18 +279,18 @@
   }
   function taskHtml() {
     var r = round, h = '';
-    if (r.mode === 'names' || r.mode === 'structs' || r.mode === 'enz') { h = graphHtml({ train: true }); if (!isOv()) h += '<p class="zhint">' + (schem && cur.sch ? 'Schema: graue Perlen = C-Atome, orange P = Phosphat, rot = O. ' : '') + 'Tipp: Auf eine Struktur tippen (bzw. auf ⤢) vergrößert sie. Gezeichnet bei pH 7,4, also als Anionen (Carboxylat, Phosphat).</p>'; }
+    if (r.mode === 'names' || r.mode === 'structs' || r.mode === 'enz') { h = graphHtml({ train: true }); if (!isOv()) h += '<p class="zhint">' + (schem && cur.sch ? T('Schema: graue Perlen = C-Atome, orange P = Phosphat, rot = O.') + ' ' : '') + T('Tipp: Auf eine Struktur tippen (bzw. auf ⤢) vergrößert sie. Gezeichnet bei pH 7,4, also als Anionen (Carboxylat, Phosphat).') + '</p>'; }
     else if (r.mode === 'comps') {
       h = '<div class="gd scheme" style="aspect-ratio:' + cur.dia.size[0] + ' / ' + cur.dia.size[1] + '">' + cur.svg;
       r.slots.forEach(function (s) {
-        var t = r.done ? s.short : (r.put[s.key] != null ? shortOf(chipBy(r.put[s.key]).val) : '?');
+        var t = r.done ? T(s.short) : (r.put[s.key] != null ? T(shortOf(chipBy(r.put[s.key]).val)) : '?');
         h += '<button type="button" class="gc' + slotCls(s.key) + '" data-slot="' + s.key + '" style="left:' + pc(s.pos[0], cur.dia.size[0]) + ';top:' + pc(s.pos[1], cur.dia.size[1]) + ';width:' + pc(s.pos[2], cur.dia.size[0]) + ';height:' + pc(s.pos[3], cur.dia.size[1]) + '">' + t + '</button>';
       });
       h += '</div>';
     } else {
       h = '<div class="prs">' + r.slots.map(function (s) {
-        var t = r.done ? s.val : (r.put[s.key] != null ? chipBy(r.put[s.key]).label : '?');
-        return '<div class="pr"><span class="prl">' + s.left + '</span><button type="button" class="pslot' + slotCls(s.key) + '" data-slot="' + s.key + '">' + t + '</button></div>';
+        var t = r.done ? T(s.val) : (r.put[s.key] != null ? T(chipBy(r.put[s.key]).label) : '?');
+        return '<div class="pr"><span class="prl">' + T(s.left) + '</span><button type="button" class="pslot' + slotCls(s.key) + '" data-slot="' + s.key + '">' + t + '</button></div>';
       }).join('') + '</div>';
     }
     return h;
@@ -300,7 +301,7 @@
     if (round.done) return '';
     var used = {}, k; for (k in r.put) if (r.put[k] != null) used[r.put[k]] = 1;
     return r.chips.filter(function (c) { return !used[c.id]; }).map(function (c) {
-      return '<button type="button" class="pick' + (c.mol ? ' st' : '') + (r.selChip === c.id ? ' on' : '') + '" data-chip="' + c.id + '">' + (c.mol ? molSvg(c.mol) + '<i class="zm" data-zoom="' + c.mol + '">⤢</i>' : c.label) + '</button>';
+      return '<button type="button" class="pick' + (c.mol ? ' st' : '') + (r.selChip === c.id ? ' on' : '') + '" data-chip="' + c.id + '">' + (c.mol ? molSvg(c.mol) + '<i class="zm" data-zoom="' + c.mol + '">⤢</i>' : T(c.label)) + '</button>';
     }).join('');
   }
   function qHtml() {
@@ -325,26 +326,26 @@
   }
   function result() {
     var s = score(), all = s.d === s.dn;
-    return '<div class="banner pres"><p><b>' + s.d + ' von ' + s.dn + ' richtig.</b> ' + (all ? 'Sehr gut, alles gewusst.' : 'Rot markierte Felder zeigen die richtige Lösung.') + '</p><button type="button" class="tbtn" id="p-new">Neue Runde</button></div>';
+    return '<div class="banner pres"><p><b>' + T('{a} von {b} richtig.', { a: s.d, b: s.dn }) + '</b> ' + (all ? T('Sehr gut, alles gewusst.') : T('Rot markierte Felder zeigen die richtige Lösung.')) + '</p><button type="button" class="tbtn" id="p-new">' + T('Neue Runde') + '</button></div>';
   }
   function qresult() {
     var s = qscore(), all = s.q === s.qn;
-    return '<div class="banner pres"><p><b>' + s.q + ' von ' + s.qn + ' richtig.</b> ' + (all ? 'Sehr gut, alles gewusst.' : 'Unter den Fragen stehen die Erklärungen.') + '</p><button type="button" class="tbtn" id="q-new">Neue Fragen</button></div>';
+    return '<div class="banner pres"><p><b>' + T('{a} von {b} richtig.', { a: s.q, b: s.qn }) + '</b> ' + (all ? T('Sehr gut, alles gewusst.') : T('Unter den Fragen stehen die Erklärungen.')) + '</p><button type="button" class="tbtn" id="q-new">' + T('Neue Fragen') + '</button></div>';
   }
   function quiz() {
     if (!qz) qz = { qs: pickQs(), done: false };
-    body.innerHTML = '<div id="pres"></div><div class="pcard" id="pq"></div><div class="actions"><button type="button" class="btn primary wide" id="q-check">Auswerten</button><button type="button" class="btn" id="q-new2">Neue Fragen</button></div>';
+    body.innerHTML = '<div id="pres"></div><div class="pcard" id="pq"></div><div class="actions"><button type="button" class="btn primary wide" id="q-check">' + T('Auswerten') + '</button><button type="button" class="btn" id="q-new2">' + T('Neue Fragen') + '</button></div>';
     paintQ();
   }
   function paintQ() {
-    document.getElementById('pq').innerHTML = '<h3 class="ph3">Fragen: ' + esc(cur.name) + '</h3>' + qHtml();
+    document.getElementById('pq').innerHTML = '<h3 class="ph3">' + T('Fragen:') + ' ' + esc(T(cur.name)) + '</h3>' + qHtml();
     document.getElementById('pres').innerHTML = qz.done ? qresult() : '';
     document.getElementById('q-check').hidden = qz.done;
   }
   function train() {
     if (!round) newRound();
     body.innerHTML = '<div id="pres"></div><div class="pcard"><h3 class="ph3" id="ttl"></h3><p class="hint left" id="thint"></p><div id="gdia"></div><div class="chips pool" id="gpool"></div></div>' +
-      '<div class="actions"><button type="button" class="btn primary wide" id="p-check">Auswerten</button><button type="button" class="btn" id="p-new2">Neue Runde</button></div>';
+      '<div class="actions"><button type="button" class="btn primary wide" id="p-check">' + T('Auswerten') + '</button><button type="button" class="btn" id="p-new2">' + T('Neue Runde') + '</button></div>';
     paint(true);
   }
   function paintTask() {
@@ -354,7 +355,7 @@
   function paint(full) {
     var r = round;
     document.getElementById('ttl').textContent = r.title;
-    document.getElementById('thint').textContent = r.hint + (r.mode === 'pairs' || r.mode.indexOf('pairs') === 0 ? '' : ' Die Antworten unten lassen sich seitlich verschieben.');
+    document.getElementById('thint').textContent = r.hint + (r.mode === 'pairs' || r.mode.indexOf('pairs') === 0 ? '' : ' ' + T('Die Antworten unten lassen sich seitlich verschieben.'));
     paintTask();
     document.getElementById('pres').innerHTML = round.done ? result() : '';
     document.getElementById('p-check').hidden = round.done;
@@ -380,8 +381,8 @@
 
   var sbtn = document.createElement('button');
   sbtn.type = 'button'; sbtn.id = 'p-schem'; sbtn.className = 'hbtn sbtn'; sbtn.setAttribute('aria-pressed', schem ? 'true' : 'false'); sbtn.hidden = true;
-  sbtn.title = 'Statt der Strukturformeln ein Schema zeigen: C-Atome als Perlen, Phosphat als orange P';
-  sbtn.innerHTML = '<span class="hsw"></span><span>Schematisch</span>';
+  sbtn.title = T('Statt der Strukturformeln ein Schema zeigen: C-Atome als Perlen, Phosphat als orange P');
+  sbtn.innerHTML = '<span class="hsw"></span><span>' + T('Schematisch') + '</span>';
   bar.appendChild(sbtn);
   sbtn.addEventListener('click', function () {
     schem = !schem; sbtn.setAttribute('aria-pressed', schem ? 'true' : 'false');
@@ -399,9 +400,9 @@
 
   function zoom(id) {
     var m = molObj(id); if (!m) return;
-    var nm = (mode === 'learn' || (round && round.done)) ? '<p class="zn">' + (m.name || m.n || '') + '</p>' : '';
+    var nm = (mode === 'learn' || (round && round.done)) ? '<p class="zn">' + T(m.name || m.n || '') + '</p>' : '';
     var el = document.createElement('div'); el.className = 'pzoom';
-    el.innerHTML = '<div class="zbox">' + molSvg(id) + nm + '<p class="zc">Zum Schließen tippen</p></div>';
+    el.innerHTML = '<div class="zbox">' + molSvg(id) + nm + '<p class="zc">' + T('Zum Schließen tippen') + '</p></div>';
     el.addEventListener('click', function () { el.remove(); });
     document.body.appendChild(el);
   }
@@ -494,8 +495,8 @@
   };
   THUMB.photosynthese = THUMB.photo;
   var GROUPS = [
-    { id: 'ps', name: 'Photosynthese', sub: 'Licht- und Dunkelreaktion', thumb: 'photo', ids: ['photosynthese', 'calvin'] },
-    { id: 'zr', name: 'Zellatmung', sub: 'Von Glucose bis zur Atmungskette', thumb: 'atmung', ids: ['ueberblick', 'glykolyse', 'pdh', 'citratzyklus', 'atmungskette'] }
+    { id: 'ps', name: T('Photosynthese'), sub: T('Licht- und Dunkelreaktion'), thumb: 'photo', ids: ['photosynthese', 'calvin'] },
+    { id: 'zr', name: T('Zellatmung'), sub: T('Von Glucose bis zur Atmungskette'), thumb: 'atmung', ids: ['ueberblick', 'glykolyse', 'pdh', 'citratzyklus', 'atmungskette'] }
   ];
   var view = 'root', grp = null;
   function pIndex(id) { for (var i = 0; i < P.length; i++) if (P[i].id === id) return i; return -1; }
@@ -504,10 +505,10 @@
     view = level; bar.hidden = true; body.hidden = true; hub.hidden = false;
     if (level === 'root') {
       hub.className = 'phub';
-      hub.innerHTML = '<h2 class="phub-h">Stoffwechsel</h2><div class="pgrid pg1">' + GROUPS.map(function (g) { return tile('data-g="' + g.id + '"', g.thumb, g.name, g.sub); }).join('') + '</div>';
+      hub.innerHTML = '<h2 class="phub-h">' + T('Stoffwechsel') + '</h2><div class="pgrid pg1">' + GROUPS.map(function (g) { return tile('data-g="' + g.id + '"', g.thumb, g.name, g.sub); }).join('') + '</div>';
     } else {
       hub.className = 'phub';
-      hub.innerHTML = '<div class="phub-top"><button type="button" class="tbtn" data-hb="1">‹ Stoffwechsel</button><h2 class="phub-h">' + esc(grp.name) + '</h2></div><div class="pgrid pg2">' + grp.ids.map(function (id) { var p = P[pIndex(id)]; return p ? tile('data-p="' + id + '"', id, p.name, p.sub) : ''; }).join('') + '</div>';
+      hub.innerHTML = '<div class="phub-top"><button type="button" class="tbtn" data-hb="1">‹ ' + T('Stoffwechsel') + '</button><h2 class="phub-h">' + esc(grp.name) + '</h2></div><div class="pgrid pg2">' + grp.ids.map(function (id) { var p = P[pIndex(id)]; return p ? tile('data-p="' + id + '"', id, T(p.name), T(p.sub)) : ''; }).join('') + '</div>';
     }
     window.scrollTo(0, 0);
   }
@@ -515,7 +516,7 @@
     var i = pIndex(id); if (i < 0) return;
     cur = P[i]; selN = null; round = null; qz = null; view = 'path';
     hub.hidden = true; bar.hidden = false; body.hidden = false;
-    back.textContent = '‹ ' + (grp && grp.ids.length > 1 ? grp.name : 'Stoffwechsel');
+    back.textContent = '‹ ' + (grp && grp.ids.length > 1 ? grp.name : T('Stoffwechsel'));
     setMode(mode); window.scrollTo(0, 0);
   }
   hub.addEventListener('click', function (e) {
