@@ -942,7 +942,7 @@
     return { ky: ky, lab: lab, ev: ev, tk: tk, gs: gs, o: o, T: t + 0.7 + 4.6 };
   })();
   var GST = [
-    ['Aktivierung der Glucose', 'Die <b>Hexokinase</b> überträgt ein Phosphat von <b>1 ATP</b> auf Glucose (→ Glucose-6-phosphat). Die <b>Phosphoglucose-Isomerase</b> lagert zu Fructose-6-phosphat um.'],
+    ['Aktivierung der Glucose', 'Die <b>Hexokinase</b> überträgt ein Phosphat von <b>1 ATP</b> auf Glucose (→ Glucose-6-phosphat). Die <b>Phosphoglucose-Isomerase</b> lagert zu Fructose-6-phosphat um: Das rote <b>O</b> (C=O-Gruppe) wandert von C1 nach C2, aus der Aldose wird eine Ketose.'],
     ['Zweite Phosphorylierung', 'Die <b>Phosphofructokinase-1</b> (Schlüsselenzym) verbraucht <b>1 weiteres ATP</b>: Fructose-1,6-bisphosphat entsteht. Bis hier wurden <b>2 ATP</b> investiert.'],
     ['Spaltung in zwei C₃-Moleküle', 'Die <b>Aldolase</b> spaltet das C₆ in <b>DHAP</b> und <b>GAP</b>. Die <b>Triosephosphat-Isomerase</b> wandelt DHAP in GAP um: Ab jetzt läuft alles <b>2-mal</b> ab.'],
     ['Oxidation: NADH entsteht', 'Die <b>GAP-Dehydrogenase</b> oxidiert GAP, baut ein <b>Pᵢ</b> ein und reduziert <b>NAD⁺ zu NADH</b>. Pro Glucose entstehen <b>2 NADH</b>.'],
@@ -1047,6 +1047,8 @@
       dyn = el('g', {}, svg);
       S.act = el('g', { opacity: 0 }, dyn); S.actC = el('circle', { r: 60, 'fill-opacity': 0.28, 'stroke-width': 3, 'stroke-dasharray': '5 5' }, S.act);
       S.m = el('g', { opacity: 0 }, dyn); S.m2 = el('g', { opacity: 0 }, dyn);
+      /* C=O-Markierung: wandert bei der Isomerisierung (G6P → F6P) von C1 nach C2 */
+      S.co = el('g', { opacity: 0 }, dyn); S.coL = el('line', { stroke: '#D65A4A', 'stroke-width': 3, 'stroke-linecap': 'round' }, S.co); S.coC = el('circle', { r: 7, fill: '#D65A4A' }, S.co); ctext(S.co, 0, 0, 'O', 9.5, '#fff', 800);
       S.tok = {};
       [1, 3, 6, 7, 10].forEach(function (i) { S.tok[i] = GTK[i].L.map(function (q) { return pill(dyn, q[4], 28, q[2], q[0], 15); }); });
       S.h2o = pill(dyn, 74, 28, CC.gr, '2 H_2O', 15);
@@ -1097,6 +1099,12 @@
       setCh(S.m2, 3, 1, 0, 0, 0, '');
       var fl = 1 - 2 * ez(seg(tt, o.tpi, o.tpi + 0.6)), m2x = -(22.5 + 15.5 * sp) * (1 - mg);
       putG(S.m2, GX + m2x, y[1], (tt >= ev[4] ? 1 : 0) * (1 - seg(tt, o.m1 - 0.25, o.m1)) * y[2], fl === 0 ? 0.01 : fl, 1);
+      var cu = ez(seg(tt, ev[2] - 0.45, ev[2] + 0.55)), cx = -37.5 + 15 * cu, cy = -17 - 7 * Math.sin(Math.PI * cu), cl = 0;
+      S.coL.setAttribute('x1', cx); S.coL.setAttribute('x2', cx); S.coL.setAttribute('y1', -5); S.coL.setAttribute('y2', cy + 4);
+      S.coC.setAttribute('cx', cx); S.coC.setAttribute('cy', cy);
+      S.co.lastChild.setAttribute('transform', 'translate(' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ')');
+      S.co.setAttribute('transform', 'translate(' + (GX + mx).toFixed(1) + ' ' + y[1].toFixed(1) + ') scale(' + (1 + pops).toFixed(3) + ')');
+      S.co.setAttribute('opacity', (Math.max(0, Math.min(1, y[2])) * (1 - seg(tt, ev[4] - 0.35, ev[4]))).toFixed(2));
       /* Energieträger */
       var act = 0, ac = null, acol = null;
       Object.keys(GTK).forEach(function (key) {
