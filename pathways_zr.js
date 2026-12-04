@@ -193,6 +193,7 @@
   ['−1 ATP', '', '−1 ATP', '', '', '+2 NADH', '+2 ATP', '', '−2 H₂O', '+2 ATP'].forEach(function (t, i) { gly.steps[i].tag = t; });
   ['HK', 'PGI', 'PFK-1', 'ALD', 'TPI', 'GAPDH', 'PGK', 'PGM', 'ENO', 'PK'].forEach(function (t, i) { gly.steps[i].ab = t; });
   gly.modes = ['names', 'structs', 'enz'];
+  gly.sch = { glc: { n: 6, l: 0, r: 0, o: [0] }, g6p: { n: 6, l: 0, r: 1, o: [0] }, f6p: { n: 6, l: 0, r: 1, o: [1] }, fbp: { n: 6, l: 1, r: 1, o: [1] }, dhap: { n: 3, l: 0, r: 1, o: [1] }, gap: { n: 3, l: 0, r: 1, o: [0] }, bpg: { n: 3, l: 1, r: 1, o: [0] }, pg3: { n: 3, l: 0, r: 1, o: [0, 0] }, pg2: { n: 3, l: 0, r: 0, m: 1, o: [0, 0] }, pep: { n: 3, l: 0, r: 0, m: 1, d: 1, o: [0, 0] }, pyr: { n: 3, l: 0, r: 0, o: [0, 0, 1] } };
 
   tca.dia = { size: [360, 504], node: [90, 76], ring: [180, 245],
     nodes: { cit: [180, 46], iso: [298, 124], akg: [316, 245], scoa: [298, 366], suc: [180, 444], fum: [62, 366], mal: [44, 245], oaa: [62, 124], acoa: [180, 245] },

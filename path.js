@@ -16,10 +16,12 @@
   try { schem = localStorage.getItem(SKEY) === '1'; } catch (e) {}
   function schemeSvg(id) {
     var s = cur && cur.sch && cur.sch[id]; if (!s) return '';
-    var gap = 30, w = (s.n - 1) * gap, x0 = 120 - w / 2, cy = 52, k, h = '', used = {}, xl = x0 - 36, xr = x0 + w + 36, ft = 'font-family:system-ui,sans-serif;font-weight:800;';
-    h += '<svg viewBox="0 0 240 104" role="img" aria-label="' + T('Schema:') + ' ' + s.n + ' ' + T('C-Atome') + (s.l + s.r ? ', ' + (s.l + s.r) + ' ' + T('Phosphat') : '') + '">';
+    var gap = s.n > 5 ? 24 : 30, w = (s.n - 1) * gap, x0 = 120 - w / 2, cy = 52, k, h = '', used = {}, xl = x0 - 36, xr = x0 + w + 36, ft = 'font-family:system-ui,sans-serif;font-weight:800;';
+    h += '<svg viewBox="0 0 240 104" role="img" aria-label="' + T('Schema:') + ' ' + s.n + ' ' + T('C-Atome') + (s.l + s.r + (s.m ? 1 : 0) ? ', ' + (s.l + s.r + (s.m ? 1 : 0)) + ' ' + T('Phosphat') : '') + '">';
     h += '<line x1="' + (s.l ? xl : x0) + '" y1="' + cy + '" x2="' + (s.r ? xr : x0 + w) + '" y2="' + cy + '" stroke="#7B8A94" stroke-width="5"/>';
     (s.o || []).forEach(function (b) { var dn = used[b] ? 1 : 0; used[b] = 1; var y = dn ? cy + 28 : cy - 28; h += '<line x1="' + (x0 + b * gap) + '" y1="' + cy + '" x2="' + (x0 + b * gap) + '" y2="' + y + '" stroke="#D65A4A" stroke-width="3"/><circle cx="' + (x0 + b * gap) + '" cy="' + y + '" r="8" fill="#D65A4A"/><text x="' + (x0 + b * gap) + '" y="' + (y + 3.2) + '" text-anchor="middle" style="' + ft + 'font-size:10.5px;fill:#fff">O</text>'; });
+    if (s.d != null) h += '<line x1="' + (x0 + s.d * gap) + '" y1="' + cy + '" x2="' + (x0 + (s.d + 1) * gap) + '" y2="' + cy + '" stroke="#EEF3F6" stroke-width="1.8"/>';
+    if (s.m != null) h += '<line x1="' + (x0 + s.m * gap) + '" y1="' + cy + '" x2="' + (x0 + s.m * gap) + '" y2="' + (cy + 34) + '" stroke="#7B8A94" stroke-width="5"/><circle cx="' + (x0 + s.m * gap) + '" cy="' + (cy + 34) + '" r="15" fill="#E08A2C"/><text x="' + (x0 + s.m * gap) + '" y="' + (cy + 39.5) + '" text-anchor="middle" style="' + ft + 'font-size:16px;fill:#fff">P</text>';
     for (k = 0; k < s.n; k++) h += '<circle cx="' + (x0 + k * gap) + '" cy="' + cy + '" r="12" fill="#4A5A66"/>';
     [[s.l, xl], [s.r, xr]].forEach(function (q) { if (q[0]) h += '<circle cx="' + q[1] + '" cy="' + cy + '" r="15" fill="#E08A2C"/><text x="' + q[1] + '" y="' + (cy + 5.5) + '" text-anchor="middle" style="' + ft + 'font-size:16px;fill:#fff">P</text>'; });
     return h + '</svg>';
