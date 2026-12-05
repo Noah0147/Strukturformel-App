@@ -30,7 +30,7 @@
 
   function mc(q, opts, a, why) { return { q: q, o: opts, a: a, why: why }; }
   window.PATHWAYS = [{
-    id: 'atmungskette', name: 'Atmungskette', sub: 'Oxidative Phosphorylierung in der inneren Mitochondrienmembran',
+    id: 'atmungskette', anim: 'etc', name: 'Atmungskette', sub: 'Oxidative Phosphorylierung in der inneren Mitochondrienmembran',
     intro: 'Die Atmungskette überträgt Elektronen von NADH und FADH₂ über mehrere Komplexe auf Sauerstoff. Die frei werdende Energie pumpt Protonen aus der Matrix in den Intermembranraum. Der entstehende Protonengradient treibt die ATP-Synthase an. Tippe ein Bauteil im Schema an.',
     svg: svg,
     facts: [

@@ -65,7 +65,7 @@
 
   /* ---------- Pyruvat-Dehydrogenase ---------- */
   var pdh = {
-    id: 'pdh', type: 'steps', name: 'Pyruvat-Dehydrogenase', sub: 'Mitochondrienmatrix · Pyruvat → Acetyl-CoA',
+    id: 'pdh', type: 'steps', anim: 'pdh', name: 'Pyruvat-Dehydrogenase', sub: 'Mitochondrienmatrix · Pyruvat → Acetyl-CoA',
     intro: 'Die Brückenreaktion verbindet Glykolyse und Citratzyklus. Pyruvat gelangt in die Mitochondrienmatrix und wird dort vom Pyruvat-Dehydrogenase-Komplex (PDH) oxidativ decarboxyliert. Es entstehen Acetyl-CoA, CO₂ und NADH. Pro Glucose läuft die Reaktion zweimal.',
     mets: M, start: ['pyr'],
     steps: [
@@ -101,7 +101,7 @@
 
   /* ---------- Citratzyklus ---------- */
   var tca = {
-    id: 'citratzyklus', type: 'steps', name: 'Citratzyklus', sub: 'Mitochondrienmatrix · Acetyl-CoA → 2 CO₂',
+    id: 'citratzyklus', type: 'steps', anim: 'tca', name: 'Citratzyklus', sub: 'Mitochondrienmatrix · Acetyl-CoA → 2 CO₂',
     intro: 'Der Citratzyklus (Krebs-Zyklus) oxidiert die Acetylgruppe von Acetyl-CoA vollständig zu zwei CO₂. Die Energie wird in 3 NADH, 1 FADH₂ und 1 GTP gespeichert. Oxalacetat wird dabei zurückgebildet, der Zyklus schließt sich. Tippe auf ein Zwischenprodukt, um die Struktur in der Datenbank zu öffnen.',
     mets: M, start: ['oaa', 'acoa'],
     steps: [

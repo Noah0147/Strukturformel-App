@@ -173,7 +173,9 @@
     body.innerHTML = '<div class="pcard">' + balHtml() + '<div class="pdia" id="pdia">' + cur.svg + '</div>' +
       '<div class="chips pchips" id="pchips">' + cur.comps.map(function (c) { return '<button type="button" class="pick" data-k="' + c.id + '">' + T(c.name) + '</button>'; }).join('') + '</div>' +
       '<div class="pinfo" id="pinfo"></div></div>' + factsCard();
+    if (cur.anim) body.innerHTML = '<div class="pcard"><div id="panim"></div></div>' + body.innerHTML;
     mark();
+    if (cur.anim && window.PhotoAnim) window.PhotoAnim[{ etc: 'mountEtc' }[cur.anim]](document.getElementById('panim'));
   }
   function mark() {
     var els = body.querySelectorAll('[data-k]');
@@ -218,7 +220,7 @@
     });
     if (cur.anim) h = '<div class="pcard"><div id="panim"></div></div>' + h;
     body.innerHTML = h + factsCard();
-    if (cur.anim && window.PhotoAnim) window.PhotoAnim[cur.anim === 'gly' ? 'mountGly' : 'mountCalvin'](document.getElementById('panim'));
+    if (cur.anim && window.PhotoAnim) window.PhotoAnim[{ gly: 'mountGly', pdh: 'mountPdh', tca: 'mountTca', etc: 'mountEtc' }[cur.anim] || 'mountCalvin'](document.getElementById('panim'));
     gpreview();
   }
   function learnAnim() {
