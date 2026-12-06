@@ -159,11 +159,11 @@
   })();
   function pyAt(t) { return lin(t, P.ky)[1]; }
   var PST = [
-    ['Decarboxylierung (E1)', 'Pyruvat bindet an <b>TPP</b> (Vitamin B₁) im E1-Enzym. Die Carboxygruppe wird als <b>CO₂</b> abgespalten (rotes C). Es bleibt <b>Hydroxyethyl-TPP</b> (C₂).'],
-    ['Oxidation und Übertragung (E2)', 'Die C₂-Einheit wird oxidiert und als Acetylgruppe auf <b>Liponamid</b> übertragen. Dabei wird dessen Disulfid reduziert (eine SH-Gruppe, die andere trägt die Acetylgruppe), TPP wird frei.'],
-    ['Übertragung auf CoA (E2)', 'Die Acetylgruppe wandert von Liponamid auf <b>Coenzym A</b> (Vitamin B₅). <b>Acetyl-CoA</b> entsteht, das nun voll reduzierte Liponamid (zwei SH-Gruppen) bleibt zurück.'],
-    ['Regeneration (E3)', 'Die <b>Dihydrolipoyl-Dehydrogenase</b> (E3) oxidiert das Liponamid wieder. Die Elektronen gehen über FAD auf <b>NAD⁺</b>: <b>NADH</b> entsteht.'],
-    ['Bilanz pro Pyruvat', '<b>1 Acetyl-CoA</b>, <b>1 CO₂</b> und <b>1 NADH</b>. Pro Glucose läuft die Reaktion <b>2-mal</b> ab. Sie ist irreversibel.']
+    ['Decarboxylierung (E1)', 'Pyruvat bindet an <b>TPP</b> (E1). Die Carboxygruppe geht als <b>CO₂</b> ab (rotes C). Es bleibt <b>Hydroxyethyl-TPP</b> (C₂).'],
+    ['Oxidation und Übertragung (E2)', 'Die C₂-Einheit wird oxidiert und als Acetylgruppe auf <b>Liponamid</b> (E2) übertragen. Dessen Disulfid wird reduziert.'],
+    ['Übertragung auf CoA (E2)', 'Die Acetylgruppe geht auf <b>Coenzym A</b>: <b>Acetyl-CoA</b> entsteht. Liponamid bleibt voll reduziert (2 SH).'],
+    ['Regeneration (E3)', '<b>E3</b> oxidiert Liponamid wieder. Die e⁻ gehen über FAD auf <b>NAD⁺</b>: <b>NADH</b>.'],
+    ['Bilanz pro Pyruvat', '<b>1 Acetyl-CoA</b>, <b>1 CO₂</b>, <b>1 NADH</b>. Pro Glucose 2-mal, irreversibel.']
   ];
   var PLEG = [
     ['c', 'c', CC.c, '#fff', 'C', 'Kohlenstoff-Atom', 'Jede Perle ist ein C-Atom: Pyruvat hat 3, die Acetylgruppe nur 2.', null],
@@ -267,15 +267,15 @@
     return { kf: kf, lab: lab, ev: ev, tk: tk, gs: gs, T: t + 0.2 + 0.7 + 4.6 };
   })();
   var TST = [
-    ['Citrat-Synthase: C₂ + C₄ → C₆', 'Acetyl-CoA liefert die <b>Acetylgruppe</b> (blaue C-Atome) an <b>Oxalacetat</b>: <b>Citrat</b> (C₆) entsteht, CoA wird frei. Rot: die zwei C-Atome des Oxalacetats, die später als CO₂ gehen.'],
-    ['Aconitase: Umlagerung', 'Citrat wird über cis-Aconitat zu <b>Isocitrat</b> umgelagert: Die OH-Gruppe wandert, damit sie im nächsten Schritt oxidiert werden kann.'],
-    ['Isocitrat-Dehydrogenase: 1. CO₂', 'Isocitrat wird oxidiert (<b>NAD⁺ → NADH</b>) und decarboxyliert: <b>CO₂</b> geht ab (C₆ → C₅, α-Ketoglutarat). Das CO₂ stammt aus dem Oxalacetat, nicht aus der Acetylgruppe.'],
-    ['α-Ketoglutarat-Dehydrogenase: 2. CO₂', 'Wie bei der PDH: <b>NAD⁺ → NADH</b>, <b>CoA</b> wird gebunden, <b>CO₂</b> geht ab (C₅ → C₄): <b>Succinyl-CoA</b>. Die Acetyl-C-Atome (blau) sind noch im Molekül.'],
-    ['Succinyl-CoA-Synthetase: GTP', 'Die energiereiche Thioesterbindung treibt die Bildung von <b>GTP</b> aus GDP + Pᵢ an (Substratkettenphosphorylierung). CoA wird frei, <b>Succinat</b> entsteht.'],
-    ['Succinat-Dehydrogenase: FADH₂', 'Succinat wird zu <b>Fumarat</b> oxidiert, es entsteht eine Doppelbindung. <b>FAD → FADH₂</b>. Das Enzym ist zugleich Komplex II der Atmungskette.'],
-    ['Fumarase: Wasseranlagerung', 'Wasser wird an die Doppelbindung gelagert: aus Fumarat entsteht <b>Malat</b>.'],
-    ['Malat-Dehydrogenase: Zyklus geschlossen', 'Malat wird zu <b>Oxalacetat</b> oxidiert (<b>NAD⁺ → NADH</b>). Der Zyklus ist geschlossen. Die blauen C-Atome sitzen jetzt im Oxalacetat.'],
-    ['Bilanz pro Acetyl-CoA', '<b>2 CO₂</b>, <b>3 NADH</b>, <b>1 FADH₂</b> und <b>1 GTP</b>. Pro Glucose (2 Acetyl-CoA) also 4 CO₂, 6 NADH, 2 FADH₂ und 2 GTP.']
+    ['Citrat-Synthase: C₂ + C₄ → C₆', '<b>Acetyl</b> (blau) + <b>Oxalacetat</b> → <b>Citrat</b> (C₆), CoA wird frei. Rot: C-Atome, die später als CO₂ gehen.'],
+    ['Aconitase: Umlagerung', 'Citrat → cis-Aconitat → <b>Isocitrat</b>: Die OH-Gruppe wandert.'],
+    ['Isocitrat-Dehydrogenase: 1. CO₂', 'Isocitrat wird oxidiert (<b>NAD⁺ → NADH</b>) und decarboxyliert: <b>CO₂</b> geht ab (C₆ → C₅). Es stammt aus dem Oxalacetat.'],
+    ['α-Ketoglutarat-Dehydrogenase: 2. CO₂', '<b>NAD⁺ → NADH</b>, <b>CoA</b> bindet, <b>CO₂</b> geht ab (C₅ → C₄): <b>Succinyl-CoA</b>.'],
+    ['Succinyl-CoA-Synthetase: GTP', 'Die Thioesterbindung treibt <b>GDP + Pᵢ → GTP</b> an. CoA wird frei, <b>Succinat</b> entsteht.'],
+    ['Succinat-Dehydrogenase: FADH₂', 'Succinat → <b>Fumarat</b> (Doppelbindung), <b>FAD → FADH₂</b>. Zugleich Komplex II der Atmungskette.'],
+    ['Fumarase: Wasseranlagerung', 'Wasser wird angelagert: Fumarat → <b>Malat</b>.'],
+    ['Malat-Dehydrogenase: Zyklus geschlossen', 'Malat → <b>Oxalacetat</b> (<b>NAD⁺ → NADH</b>). Zyklus geschlossen. Die blauen C sitzen jetzt im Oxalacetat.'],
+    ['Bilanz pro Acetyl-CoA', '<b>2 CO₂</b>, <b>3 NADH</b>, <b>1 FADH₂</b>, <b>1 GTP</b>. Pro Glucose das Doppelte.']
   ];
   var TLEG = [
     ['c', 'c', CC.c, '#fff', 'C', 'Kohlenstoff-Atom (Oxalacetat)', 'Jede Perle ist ein C-Atom. Grau: die C-Atome, die aus dem Oxalacetat stammen.', null],
@@ -400,13 +400,13 @@
     g1: [15.6, 18.6, 20.7], g2: [33.0, 35.1], T: 36.6 + 0.2 + 0.7 + 4.4
   };
   var EST = [
-    ['Komplex I: NADH gibt Elektronen ab', '<b>NADH</b> wird zu NAD⁺ oxidiert und übergibt zwei Elektronen an <b>Komplex I</b> (NADH-Dehydrogenase). Komplex I pumpt dabei <b>4 H⁺</b> aus der Matrix in den Intermembranraum. Die Elektronen gehen auf <b>Ubichinon (Q)</b> über: <b>QH₂</b>.'],
-    ['Komplex III: weitere 4 H⁺', 'QH₂ diffundiert in der Membran zu <b>Komplex III</b> (Cytochrom-bc₁-Komplex) und gibt die Elektronen ab. Komplex III pumpt <b>4 H⁺</b> (Q-Zyklus). Die Elektronen gehen auf <b>Cytochrom c</b> über.'],
-    ['Komplex IV: O₂ wird zu H₂O', 'Cytochrom c bringt die Elektronen durch den Intermembranraum zu <b>Komplex IV</b> (Cytochrom-c-Oxidase). Dort wird <b>O₂</b> zu <b>H₂O</b> reduziert (mit H⁺ aus der Matrix). Komplex IV pumpt <b>2 H⁺</b>. Insgesamt sind es 4 + 4 + 2 = <b>10 H⁺</b> im Intermembranraum.'],
-    ['ATP-Synthase: ≈ 2,5 ATP pro NADH', 'Der H⁺-Gradient (protonenmotorische Kraft) treibt H⁺ durch die <b>ATP-Synthase</b> zurück in die Matrix. Dabei entsteht aus <b>ADP + Pᵢ → ATP</b>. Mit etwa 4 H⁺ pro ATP (inkl. Phosphat-Transport) ergeben 10 H⁺ rund <b>2,5 ATP</b>.'],
-    ['Komplex II: Einstieg von FADH₂', 'Die Succinat-Dehydrogenase (<b>Komplex II</b>, auch Enzym des Citratzyklus) oxidiert <b>Succinat → Fumarat</b> (FAD → FADH₂) und gibt die Elektronen direkt an Q. Komplex II pumpt <b>keine</b> H⁺, es folgen nur Komplex III (4 H⁺) und IV (2 H⁺): zusammen <b>6 H⁺</b>.'],
-    ['ATP-Synthase: ≈ 1,5 ATP pro FADH₂', '6 H⁺ fließen durch die ATP-Synthase zurück. Das reicht für etwa <b>1,5 ATP</b> pro FADH₂, weniger als bei NADH, weil Komplex I übersprungen wird.'],
-    ['Bilanz', '<b>1 NADH</b> ≈ <b>2,5 ATP</b>, <b>1 FADH₂</b> ≈ <b>1,5 ATP</b>. Pro Glucose (10 NADH + 2 FADH₂) sind das ≈ <b>28 ATP</b> aus der Atmungskette (nach Transportverlusten ca. 26–28); mit Glykolyse und Citratzyklus insgesamt etwa 30–32 ATP.']
+    ['Komplex I: NADH gibt Elektronen ab', '<b>NADH</b> → NAD⁺: Zwei e⁻ gehen an <b>Komplex I</b> (pumpt <b>4 H⁺</b>) und weiter auf <b>Ubichinon</b> (QH₂).'],
+    ['Komplex III: weitere 4 H⁺', 'QH₂ gibt die e⁻ an <b>Komplex III</b> (pumpt <b>4 H⁺</b>), weiter auf <b>Cytochrom c</b>.'],
+    ['Komplex IV: O₂ wird zu H₂O', 'Cyt c bringt die e⁻ zu <b>Komplex IV</b>: <b>O₂ → H₂O</b>, pumpt <b>2 H⁺</b>. Zusammen <b>10 H⁺</b>.'],
+    ['ATP-Synthase: ≈ 2,5 ATP pro NADH', 'H⁺ fließen durch die <b>ATP-Synthase</b> zurück: <b>ADP + Pᵢ → ATP</b>. 10 H⁺ ≈ <b>2,5 ATP</b> (ca. 4 H⁺ pro ATP).'],
+    ['Komplex II: Einstieg von FADH₂', '<b>Komplex II</b> (Succinat → Fumarat, FAD → FADH₂) gibt e⁻ direkt an Q und pumpt <b>kein</b> H⁺. Nur III + IV: <b>6 H⁺</b>.'],
+    ['ATP-Synthase: ≈ 1,5 ATP pro FADH₂', '6 H⁺ fließen zurück: ≈ <b>1,5 ATP</b>, weniger als bei NADH (Komplex I übersprungen).'],
+    ['Bilanz', '<b>1 NADH</b> ≈ <b>2,5 ATP</b>, <b>1 FADH₂</b> ≈ <b>1,5 ATP</b>. Pro Glucose ≈ <b>28 ATP</b> aus der Kette (nach Transport ca. 26–28), insgesamt ca. 30–32.']
   ];
   var ELEG = [
     ['h', 'c', HC, '#fff', '+', 'Proton (H⁺)', 'Wird von Komplex I, III und IV aus der Matrix in den Intermembranraum gepumpt und fließt über die ATP-Synthase zurück.', null],

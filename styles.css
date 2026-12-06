@@ -457,7 +457,7 @@ i.good { background: var(--accent); } i.mid { background: var(--warn); } i.low {
 .pa-modes { display: flex; gap: 6px; }
 .pa-modes button { flex: 1; min-height: 44px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface); color: var(--muted); font-weight: 700; font-size: 15px; cursor: pointer; }
 .pa-modes button[aria-selected="true"] { background: var(--accent); border-color: transparent; color: var(--accent-ink); }
-.pa-cap { display: flex; gap: 12px; align-items: flex-start; min-height: 8.2em; }
+.pa-cap { display: flex; gap: 12px; align-items: flex-start; min-height: 7em; }
 @media (min-width: 700px) { .pa-cap { min-height: 6em; } }
 .pa-n { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-weight: 800; font-size: 18px; display: grid; place-items: center; }
 .pa-t { margin: 0 0 4px; font-size: 19px; font-weight: 800; line-height: 1.25; }

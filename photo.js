@@ -117,14 +117,14 @@
 
   /* Schritte: [Start, Ende, Titel, Text, Hervorhebung x, y, w, h] (Zeiten in Animationszeit, nicht Echtzeit) */
   var STEPS = [
-    [0, 3.4, 'Licht trifft Photosystem II', 'Jedes <b>Photon</b> regt <b>P680</b> an. Das angeregte P680* gibt je ein Elektron ab: zwei Photonen, zwei Elektronen.', 34, 224, 122, 102],
-    [3.4, 7.6, 'Wasserspaltung im Lumen', '<b>H₂O → ½ O₂ + 2 H⁺ + 2 e⁻</b> (pro Elektronenpaar). Die Elektronen füllen P680⁺ wieder auf, die H⁺ bleiben im Lumen.', 34, 224, 122, 102],
-    [7.6, 11.6, 'Plastochinon (PQ) lädt auf', 'PQ nimmt <b>2 e⁻</b> und <b>2 H⁺ aus dem Stroma</b> auf (→ PQH₂) und diffundiert in der Membran zum Cytochrom b₆f.', 150, 256, 112, 66],
-    [11.6, 15.0, 'Cytochrom b₆f: Q-Zyklus', 'Netto gelangen pro Elektronenpaar <b>4 H⁺ ins Lumen</b>. Die Elektronen gehen auf <b>Plastocyanin</b> (PC) über.', 239, 224, 102, 102],
-    [15.0, 20.4, 'Plastocyanin zu Photosystem I', 'PC bringt die Elektronen <b>einzeln</b> zu P700⁺. Ein <b>Photon</b> regt P700 an, das Elektron geht auf Ferredoxin.', 394, 224, 117, 102],
-    [20.4, 26.4, 'NADPH-Bildung im Stroma', 'Ferredoxin (Fd) trägt je <b>1 e⁻</b> zur FNR. <b>NADP⁺ + 2 e⁻ + H⁺ → NADPH</b>.', 428, 326, 142, 122],
-    [26.4, 35.4, 'ATP-Synthese', 'Die H⁺ strömen durch die a-Untereinheit und drehen den <b>c-Ring</b> samt γ-Welle. In F₁ wechseln die drei β-Zentren (offen → lose → fest): pro 120° entsteht <b>1 ATP</b>.', 572, 226, 146, 210],
-    [35.4, 44, 'Bilanz pro Elektronenpaar', '<b>4 Photonen</b> → <b>½ O₂</b>, <b>1 NADPH</b>, ca. <b>1,3 ATP</b>. Im Lumen sammeln sich 6 H⁺ pro Elektronenpaar.', 0, 0, 0, 0]
+    [0, 3.4, 'Licht trifft Photosystem II', '2 <b>Photonen</b> regen <b>P680</b> an. Jedes gibt ein <b>e⁻</b> ab.', 34, 224, 122, 102],
+    [3.4, 7.6, 'Wasserspaltung im Lumen', '<b>H₂O → ½ O₂ + 2 H⁺ + 2 e⁻</b>. Die e⁻ füllen P680⁺ auf, die H⁺ bleiben im Lumen.', 34, 224, 122, 102],
+    [7.6, 11.6, 'Plastochinon (PQ) lädt auf', 'PQ nimmt <b>2 e⁻</b> und <b>2 H⁺</b> aus dem Stroma auf und wandert zum Cytochrom b₆f.', 150, 256, 112, 66],
+    [11.6, 15.0, 'Cytochrom b₆f: Q-Zyklus', 'Netto <b>4 H⁺ ins Lumen</b>. Die e⁻ gehen auf <b>Plastocyanin</b> (PC).', 239, 224, 102, 102],
+    [15.0, 20.4, 'Plastocyanin zu Photosystem I', 'PC bringt die e⁻ zu P700⁺. Ein <b>Photon</b> regt P700 an, das e⁻ geht auf Ferredoxin.', 394, 224, 117, 102],
+    [20.4, 26.4, 'NADPH-Bildung im Stroma', 'Fd bringt je <b>1 e⁻</b> zur FNR: <b>NADP⁺ + 2 e⁻ + H⁺ → NADPH</b>.', 428, 326, 142, 122],
+    [26.4, 35.4, 'ATP-Synthese', 'H⁺ drehen den <b>c-Ring</b>. Pro 120° bildet F₁ <b>1 ATP</b>.', 572, 226, 146, 210],
+    [35.4, 44, 'Bilanz pro Elektronenpaar', '<b>4 Photonen</b> → <b>½ O₂</b>, <b>1 NADPH</b>, ca. <b>1,3 ATP</b>.', 0, 0, 0, 0]
   ];
 
   function stepOf(t, st) { for (var i = st.length - 1; i >= 0; i--) if (t >= st[i][0]) return i; return 0; }
@@ -136,12 +136,12 @@
   var PCKC = [[0, 305, 210], [12.6, 305, 210], [14.2, 432, 210], [14.8, 432, 210], [16.2, 305, 210], [16.6, 305, 210], [18.0, 432, 210], [18.6, 432, 210], [19.8, 305, 210]];
   var PQC = [368, 302];
   var STEPS_C = [
-    [0, 4.8, 'Licht trifft Photosystem I', 'Zwei <b>Photonen</b> regen <b>P700</b> an. Jedes P700* gibt ein Elektron an Ferredoxin ab. Photosystem II und die Wasserspaltung sind nicht beteiligt.'],
-    [4.8, 10.6, 'Ferredoxin gibt an PQ ab', 'Statt zur FNR geht das Elektron von <b>Fd</b> zurück auf <b>PQ</b> (über PGR5/PGRL1 oder NDH). Es entsteht <b>kein NADPH</b>. PQ nimmt <b>2 e⁻</b> und <b>2 H⁺</b> aus dem Stroma auf.'],
-    [10.6, 14.0, 'Cytochrom b₆f: Q-Zyklus', 'Wie im linearen Weg gelangen <b>4 H⁺</b> pro Elektronenpaar ins Lumen. Die Elektronen gehen auf <b>Plastocyanin</b> über.'],
-    [14.0, 19.2, 'Zurück zu Photosystem I', 'PC bringt die Elektronen <b>einzeln</b> zu P700⁺. Der Kreis ist geschlossen: <b>kein O₂</b>, kein NADPH, kein Netto-Elektronenverbrauch.'],
-    [19.2, 28.4, 'ATP-Synthese', 'Die <b>4 H⁺</b> drehen den c-Ring um ca. 103°. In F₁ ändern die β-Zentren schrittweise ihre Form. Das ergibt ca. <b>0,9 ATP</b> pro Elektronenpaar, aber <b>kein NADPH</b>.'],
-    [28.4, 36.5, 'Bilanz: zyklisch', '<b>2 Photonen</b> → ca. <b>0,9 ATP</b>, kein NADPH, kein O₂. Dieses Zusatz-ATP hebt das ATP : NADPH-Verhältnis auf den Bedarf des Calvin-Zyklus.']
+    [0, 4.8, 'Licht trifft Photosystem I', 'Zwei <b>Photonen</b> regen <b>P700</b> an, die e⁻ gehen auf Ferredoxin. PS II und Wasserspaltung ruhen.'],
+    [4.8, 10.6, 'Ferredoxin gibt an PQ ab', 'Fd gibt die e⁻ an <b>PQ</b> zurück statt an die FNR: <b>kein NADPH</b>. PQ nimmt <b>2 H⁺</b> aus dem Stroma auf.'],
+    [10.6, 14.0, 'Cytochrom b₆f: Q-Zyklus', 'Wie im linearen Weg: <b>4 H⁺</b> ins Lumen, die e⁻ gehen auf <b>Plastocyanin</b>.'],
+    [14.0, 19.2, 'Zurück zu Photosystem I', 'PC bringt die e⁻ zu P700⁺. Kreis geschlossen: <b>kein O₂</b>, kein NADPH.'],
+    [19.2, 28.4, 'ATP-Synthese', '<b>4 H⁺</b> drehen den c-Ring: ca. <b>0,9 ATP</b>, kein NADPH.'],
+    [28.4, 36.5, 'Bilanz: zyklisch', '<b>2 Photonen</b> → ca. <b>0,9 ATP</b>. Das Zusatz-ATP gleicht das ATP : NADPH-Verhältnis für den Calvin-Zyklus aus.']
   ];
 
   var LEG = [
@@ -611,12 +611,12 @@
   var CENZ = { rubisco: [360, 72, 104, 28, 'RubisCO'], pgk: [652, 322, 100, 30, 'PGK'], gapdh: [360, 462, 100, 30, 'GAPDH'], regen: [88, 322, 112, 30, 'Regeneration'], prk: [190, 150, 90, 30, 'PRK'], src: [360, 285, 150, 56, ''] };
   var CFLASH = [[1.6, 2.9, 'RubisCO', OLIVE, 'rubisco']];
   var CSTEPS = [
-    [0, 6.9, 'CO₂-Fixierung', 'Die <b>RubisCO</b> bindet <b>3 CO₂</b> an <b>3 RuBP</b> (C₅). Die instabilen C₆-Moleküle zerfallen sofort in <b>6 × 3-PGA</b> (C₃).'],
-    [6.9, 10.9, 'Reduktion, Teil 1: ATP', '6 × 3-PGA werden mit <b>6 ATP</b> phosphoryliert, es entsteht 1,3-Bisphosphoglycerat.'],
-    [10.9, 16.5, 'Reduktion, Teil 2: NADPH', '6 × 1,3-BPG werden mit <b>6 NADPH</b> zu G3P reduziert, 6 Pᵢ werden frei.'],
-    [16.5, 23.9, 'Ausgang und Regeneration', '<b>1 G3P</b> verlässt den Zyklus (Stärke, Saccharose). Aus <b>5 G3P</b> (C₃) entstehen <b>3 Ru5P</b> (C₅).'],
-    [23.9, 30.9, 'RuBP wird zurückgebildet', '3 Ru5P werden mit <b>3 ATP</b> phosphoryliert, es entstehen 3 RuBP. Der Zyklus ist geschlossen.'],
-    [30.9, TCV, 'Bilanz pro 3 CO₂', '<b>9 ATP</b> und <b>6 NADPH</b> → <b>1 G3P</b>. Pro CO₂ sind das <b>3 ATP</b> und <b>2 NADPH</b>.']
+    [0, 6.9, 'CO₂-Fixierung', '<b>RubisCO</b> bindet <b>3 CO₂</b> an <b>3 RuBP</b> (C₅). Es entstehen <b>6 × 3-PGA</b> (C₃).'],
+    [6.9, 10.9, 'Reduktion, Teil 1: ATP', '<b>6 ATP</b> phosphorylieren 6 × 3-PGA zu 1,3-Bisphosphoglycerat.'],
+    [10.9, 16.5, 'Reduktion, Teil 2: NADPH', '<b>6 NADPH</b> reduzieren 6 × 1,3-BPG zu <b>G3P</b>. 6 Pᵢ werden frei.'],
+    [16.5, 23.9, 'Ausgang und Regeneration', '<b>1 G3P</b> verlässt den Zyklus. Aus <b>5 G3P</b> (C₃) entstehen <b>3 Ru5P</b> (C₅).'],
+    [23.9, 30.9, 'RuBP wird zurückgebildet', '<b>3 ATP</b> phosphorylieren 3 Ru5P zu 3 RuBP. Zyklus geschlossen.'],
+    [30.9, TCV, 'Bilanz pro 3 CO₂', '<b>9 ATP</b> + <b>6 NADPH</b> → <b>1 G3P</b> (pro CO₂: 3 ATP, 2 NADPH).']
   ];
   var CLEG = [
     ['c', 'c', CC.c, '#fff', 'C', 'Kohlenstoff-Atom', 'Jede Perle ist ein C-Atom. So lässt sich zählen: RuBP hat 5, 3-PGA hat 3.', null],
@@ -944,13 +944,13 @@
     return { ky: ky, lab: lab, ev: ev, tk: tk, gs: gs, o: o, T: t + 0.7 + 4.6 };
   })();
   var GST = [
-    ['Aktivierung der Glucose', 'Die <b>Hexokinase</b> überträgt ein Phosphat von <b>1 ATP</b> auf Glucose (→ Glucose-6-phosphat). Die <b>Phosphoglucose-Isomerase</b> lagert zu Fructose-6-phosphat um: Das rote <b>O</b> (C=O-Gruppe) wandert von C1 nach C2, aus der Aldose wird eine Ketose.'],
-    ['Zweite Phosphorylierung', 'Die <b>Phosphofructokinase-1</b> (Schlüsselenzym) verbraucht <b>1 weiteres ATP</b>: Fructose-1,6-bisphosphat entsteht. Bis hier wurden <b>2 ATP</b> investiert.'],
-    ['Spaltung in zwei C₃-Moleküle', 'Die <b>Aldolase</b> spaltet das C₆ in <b>DHAP</b> und <b>GAP</b>. Die <b>Triosephosphat-Isomerase</b> wandelt DHAP in GAP um: Ab jetzt läuft alles <b>2-mal</b> ab.'],
-    ['Oxidation: NADH entsteht', 'Die <b>GAP-Dehydrogenase</b> oxidiert GAP, baut ein <b>Pᵢ</b> ein und reduziert <b>NAD⁺ zu NADH</b>. Pro Glucose entstehen <b>2 NADH</b>.'],
-    ['ATP-Gewinn: Substratkettenphosphorylierung', 'Die <b>Phosphoglycerat-Kinase</b> überträgt ein Phosphat auf ADP: <b>2 ATP</b>. Die <b>Mutase</b> verschiebt das Phosphat von C3 nach C2.'],
-    ['Enolase und Pyruvatkinase', 'Die <b>Enolase</b> spaltet H₂O ab (→ PEP). Die <b>Pyruvatkinase</b> überträgt das Phosphat auf ADP: <b>2 weitere ATP</b> und Pyruvat.'],
-    ['Bilanz pro Glucose', '<b>4 ATP</b> gebildet − <b>2 ATP</b> investiert = <b>netto 2 ATP</b>, dazu <b>2 NADH</b> und <b>2 Pyruvat</b>.']
+    ['Aktivierung der Glucose', '<b>Hexokinase</b>: Glucose + <b>ATP</b> → Glucose-6-phosphat. <b>Isomerase</b>: Aldose → Ketose (das rote <b>O</b> wandert von C1 nach C2).'],
+    ['Zweite Phosphorylierung', '<b>PFK-1</b> (Schlüsselenzym) verbraucht <b>1 weiteres ATP</b>: Fructose-1,6-bisphosphat. Bisher <b>2 ATP</b> investiert.'],
+    ['Spaltung in zwei C₃-Moleküle', '<b>Aldolase</b>: C₆ → <b>DHAP</b> + <b>GAP</b>. DHAP wird zu GAP umgewandelt: ab jetzt alles <b>2-mal</b>.'],
+    ['Oxidation: NADH entsteht', '<b>GAP-Dehydrogenase</b>: GAP wird oxidiert, <b>Pᵢ</b> eingebaut, <b>NAD⁺ → NADH</b> (2 NADH pro Glucose).'],
+    ['ATP-Gewinn: Substratkettenphosphorylierung', '<b>Phosphoglycerat-Kinase</b>: Phosphat auf ADP → <b>2 ATP</b>. Die Mutase verschiebt das Phosphat von C3 nach C2.'],
+    ['Enolase und Pyruvatkinase', '<b>Enolase</b> spaltet H₂O ab (→ PEP). <b>Pyruvatkinase</b>: Phosphat auf ADP → <b>2 ATP</b> + Pyruvat.'],
+    ['Bilanz pro Glucose', '<b>4 ATP</b> − <b>2 ATP</b> = <b>netto 2 ATP</b>, dazu <b>2 NADH</b> und <b>2 Pyruvat</b>.']
   ];
   var GLEG = [
     ['c', 'c', CC.c, '#fff', 'C', 'Kohlenstoff-Atom', 'Jede Perle ist ein C-Atom: Glucose hat 6, die Triosen und Pyruvat haben 3.', null],
