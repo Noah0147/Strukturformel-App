@@ -64,7 +64,7 @@
 
   $('sub').textContent = T('{n} Moleküle aus Alltag und Biochemie. Erst raten, dann umdrehen.', { n: CARDS.length });
   var ver = (window.DATA_VERSION || '').split('-');
-  $('foot').textContent = T('{n} Karten', { n: CARDS.length }) + (ver.length === 3 ? ' · ' + T('Stand') + ' ' + parseInt(ver[2], 10) + '.' + ver[1] + '.' + ver[0] : '') + ' · ' + T('Version') + ' 89';
+  $('foot').textContent = T('{n} Karten', { n: CARDS.length }) + (ver.length === 3 ? ' · ' + T('Stand') + ' ' + parseInt(ver[2], 10) + '.' + ver[1] + '.' + ver[0] : '') + ' · ' + T('Version') + ' 90';
 
   function buildCatOptions() {
     var html = '<option value="all">' + T('Alle Kategorien') + ' (' + CARDS.length + ')</option>';
@@ -416,16 +416,17 @@
   });
   $('db-detail').addEventListener('click', function (e) { if (e.target.id === 'db-back') closeDetail(); });
   function tab(which) {
-    var db = which === 'db', pa = which === 'path', sa = which === 'stats';
-    $('view-db').hidden = !db; $('view-path').hidden = !pa; $('view-stats').hidden = !sa; $('view-learn').hidden = db || pa || sa;
-    $('tab-db').setAttribute('aria-selected', db); $('tab-path').setAttribute('aria-selected', pa); $('tab-stats').setAttribute('aria-selected', sa); $('tab-learn').setAttribute('aria-selected', !db && !pa && !sa);
-    $('h-toggle').hidden = pa || sa;
-    $('sub').textContent = sa ? T('Dein Lernfortschritt und deine Erfolge.') : pa ? T('Stoffwechselwege verstehen und üben.') : db ? T('{n} Strukturen zum Nachschlagen.', { n: CARDS.length }) : T('{n} Moleküle aus Alltag und Biochemie. Erst raten, dann umdrehen.', { n: CARDS.length });
+    var ho = which === 'home', db = which === 'db', pa = which === 'path', sa = which === 'stats', le = !ho && !db && !pa && !sa;
+    $('view-home').hidden = !ho; $('view-db').hidden = !db; $('view-path').hidden = !pa; $('view-stats').hidden = !sa; $('view-learn').hidden = !le;
+    $('tab-home').setAttribute('aria-selected', ho); $('tab-db').setAttribute('aria-selected', db); $('tab-path').setAttribute('aria-selected', pa); $('tab-stats').setAttribute('aria-selected', sa); $('tab-learn').setAttribute('aria-selected', le);
+    $('h-toggle').hidden = pa || sa || ho;
+    $('sub').textContent = ho ? T('Wähle einen Bereich oder starte die Kurzführung.') : sa ? T('Dein Lernfortschritt und deine Erfolge.') : pa ? T('Stoffwechselwege verstehen und üben.') : db ? T('{n} Strukturen zum Nachschlagen.', { n: CARDS.length }) : T('{n} Moleküle aus Alltag und Biochemie. Erst raten, dann umdrehen.', { n: CARDS.length });
     if (pa && window.PathUI) window.PathUI.open();
     if (sa && window.StatsUI) window.StatsUI.open();
     if (db) { renderDb(); setTimeout(function () { if (!dbOpen) $('q').focus(); }, 0); }
-    try { history.replaceState(null, '', db ? '#datenbank' : pa ? '#stoffwechsel' : sa ? '#statistik' : location.pathname + location.search); } catch (e) {}
+    try { history.replaceState(null, '', db ? '#datenbank' : pa ? '#stoffwechsel' : sa ? '#statistik' : le ? '#quiz' : location.pathname + location.search); } catch (e) {}
   }
+  window.AppTab = tab;
   function refreshViews() {
     if (!$('view-learn').hidden) fill();
     if (!$('view-db').hidden) { if (dbOpen) { var y0 = window.pageYOffset; openDetail(dbOpen); window.scrollTo(0, y0); } else renderDb(); }
@@ -435,13 +436,14 @@
   $('lang-de').addEventListener('click', function () { I18N.set('de'); });
   $('lang-en').addEventListener('click', function () { I18N.set('en'); });
   setH(Chem.getH(), true);
+  $('tab-home').addEventListener('click', function () { if (window.HomeUI) window.HomeUI.render(); tab('home'); });
   $('tab-learn').addEventListener('click', function () { tab('learn'); });
   $('tab-db').addEventListener('click', function () { tab('db'); });
   $('tab-path').addEventListener('click', function () { tab('path'); });
   $('tab-stats').addEventListener('click', function () { tab('stats'); });
   window.startDue = function () { st.dueOnly = true; st.retryOnly = false; st.cat = 'all'; st.pos = 0; tab('learn'); update(); window.scrollTo(0, 0); };
   window.openMolecule = function (id) { tab('db'); openDetail(id); };
-  if (location.hash === '#datenbank') tab('db'); else if (location.hash === '#stoffwechsel') tab('path'); else if (location.hash === '#statistik') tab('stats');
+  if (location.hash === '#quiz') tab('learn'); else if (location.hash === '#datenbank') tab('db'); else if (location.hash === '#stoffwechsel') tab('path'); else if (location.hash === '#statistik') tab('stats'); else tab('home');
 
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
