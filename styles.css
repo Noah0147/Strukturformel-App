@@ -543,3 +543,31 @@ i.good { background: var(--accent); } i.mid { background: var(--warn); } i.low {
 .tr-btns .tbtn:disabled { opacity: .4; }
 .tr-next { background: var(--accent); color: var(--accent-ink); }
 body.touring { padding-bottom: calc(300px + env(safe-area-inset-bottom)); }
+
+/* Verständnishilfen der Animationen */
+.pa-stage { position: relative; }
+.pa-vw { display: inline-flex; align-self: flex-start; border: 1.5px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface); }
+.pa-vw button { min-height: 36px; padding: 0 14px; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.pa-vw button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.pa-aid .pa-t { margin: 0 0 2px; font-size: 13px; font-weight: 700; color: var(--muted); letter-spacing: .02em; }
+.pa-aid .pa-h { margin: 0 0 6px; font-size: 19px; font-weight: 800; line-height: 1.25; }
+.pa-aid .pa-d { font-size: 14.5px; color: var(--ink); }
+.pa-aid[data-view="overview"] .pa-d, .pa-aid[data-view="overview"] .pa-tip { display: none; }
+.pa-aid .pa-cap { min-height: 6.2em; }
+.pa-aid[data-view="overview"] .pa-cap { min-height: 5em; }
+.pa-fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.pa-fx-hole { position: absolute; border-radius: 14px; border: 2.5px solid var(--accent); box-shadow: 0 0 0 100vmax rgba(251, 252, 251, .72); opacity: 0; transition: left .55s ease, top .55s ease, width .55s ease, height .55s ease, opacity .4s ease; }
+.pa-fx-ring { position: absolute; inset: -2.5px; border-radius: 14px; border: 3px solid var(--accent); opacity: 0; }
+.pa-fx-hole.pulse .pa-fx-ring { animation: pa-ring 1.1s ease-out; }
+.pa-fx-lab { position: absolute; max-width: 80%; padding: 3px 10px; border-radius: 12px; background: var(--accent); color: var(--accent-ink); font-size: 13px; font-weight: 700; line-height: 1.3; white-space: nowrap; transition: opacity .3s ease, top .55s ease, left .55s ease, right .55s ease; }
+.pa-fx-lab.pop { animation: pa-pop .6s ease-out; }
+.pa-cnt { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.pa-cnt-t { flex: 0 0 100%; font-size: 12px; font-weight: 700; color: var(--muted); }
+.pa-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 14px; background: var(--surface); border: 1.5px solid var(--line); font-size: 13px; opacity: .55; }
+.pa-chip b { min-width: 1.2em; text-align: center; font-size: 15px; color: var(--cc); }
+.pa-chip.on { opacity: 1; border-color: var(--cc); }
+.pa-chip.pop { animation: pa-pop .6s ease-out; }
+.pa-key { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--soft); border-left: 4px solid var(--accent); font-size: 15px; font-weight: 600; line-height: 1.4; }
+@keyframes pa-ring { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.06); } }
+@keyframes pa-pop { 0% { transform: scale(.85); } 50% { transform: scale(1.12); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .pa-fx-hole, .pa-fx-lab { transition: none; } .pa-fx-hole.pulse .pa-fx-ring, .pa-fx-lab.pop, .pa-chip.pop { animation: none; } }

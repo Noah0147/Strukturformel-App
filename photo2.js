@@ -392,7 +392,7 @@
   }
 
   /* ================= Atmungskette (pro Elektronenpaar: erst NADH, dann FADH2) ================= */
-  var BLUEE = '#2F7FB0', FADE = '#6B5CA5', HC = CC.r, CXF = '#CBD8E3', CXS = '#9FB3C4', VF = '#E6DCC4', VS = '#C9B98F';
+  var BLUEE = '#2F7FB0', FADE = '#6B5CA5', HC = C.h, CXF = '#CBD8E3', CXS = '#9FB3C4', VF = '#E6DCC4', VS = '#C9B98F';
   var EQ = 154, EQ2 = 190, EQ3 = 222, QY = 226, CY0 = 336, CY1 = 396, CYY = 168;
   var ES = {
     gs: [0, 3.6, 7.4, 12.0, 22.2, 29.5, 36.6],
