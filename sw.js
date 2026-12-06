@@ -1,6 +1,6 @@
 /* Service Worker: Netz zuerst, damit neue Karten sofort erscheinen. Ohne Netz kommt die letzte Kopie aus dem Cache. */
-var CACHE = 'strukturformel-karten-v96';
-var ASSETS = ['./', 'index.html', 'styles.css', 'i18n.js', 'i18n_en.js', 'i18n_mol_names.js', 'i18n_mol_groups.js', 'i18n_mol_texts.js', 'i18n_path_en.js', 'i18n_home_en.js', 'home.js', 'chem.js', 'molecules.js', 'app.js', 'pathways.js', 'pathways_zr.js', 'pathways_calvin.js', 'photo.js', 'photo2.js', 'path.js', 'progress.js', 'stats.js', 'manifest.webmanifest',
+var CACHE = 'strukturformel-karten-v97';
+var ASSETS = ['./', 'index.html', 'styles.css', 'i18n.js', 'i18n_en.js', 'i18n_mol_names.js', 'i18n_mol_groups.js', 'i18n_mol_texts.js', 'i18n_path_en.js', 'i18n_home_en.js', 'i18n_fa_en.js', 'home.js', 'chem.js', 'molecules.js', 'app.js', 'pathways.js', 'pathways_zr.js', 'pathways_calvin.js', 'pathways_fa.js', 'photo.js', 'photo2.js', 'path.js', 'progress.js', 'stats.js', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon.png'];
 
 self.addEventListener('install', function (e) {

@@ -51,5 +51,6 @@ I18N.add({
 'Isoalloxazin-Ringsystem':'Isoalloxazine ring system','Ribitylkette':'Ribityl chain','Harnstoff-Ring (Imidazolidinon)':'Urea ring (imidazolidinone)','Thiophan-Ring':'Thiophane ring','Pteridin-Ringsystem':'Pteridine ring system',
 'p-Aminobenzoesäure':'p-Aminobenzoic acid','Glutaminsäure':'Glutamic acid','Corrin-Ring':'Corrin ring','Cobalt-Zentrum':'Cobalt centre','Cyanid-Ligand':'Cyanide ligand','Secosteroid (geöffneter B-Ring)':'Secosteroid (opened B ring)',
 'Konjugiertes Trien':'Conjugated triene','Chroman-Ring':'Chroman ring','Isoprenoide Seitenkette':'Isoprenoid side chain','Naphthochinon':'Naphthoquinone','Isoprenoide Phytylkette':'Isoprenoid phytyl chain',
-'C=C-Doppelbindung (E)':'C=C double bond (E)','Isoprenoide Kette (4 Einheiten)':'Isoprenoid chain (4 units)','Vier C=C-Doppelbindungen (E)':'Four C=C double bonds (E)'
+'C=C-Doppelbindung (E)':'C=C double bond (E)','Isoprenoide Kette (4 Einheiten)':'Isoprenoid chain (4 units)','Vier C=C-Doppelbindungen (E)':'Four C=C double bonds (E)',
+"Alkylrest R (Rest der Fettsäure)": "Alkyl group R (rest of the fatty acid)",
 });

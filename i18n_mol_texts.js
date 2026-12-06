@@ -553,5 +553,16 @@ I18N.add({
 "L-Tryptophan, (S)": "L-Tryptophan, (S)",
 "(3S,8S,9S,10R,13R,14S,17R), 3β-OH und β-Methylgruppen": "(3S,8S,9S,10R,13R,14S,17R), 3β-OH and β-methyl groups",
 "(2R,3S)-Isocitrat": "(2R,3S)-isocitrate",
-"α-D-Glucopyranosyl-(1→2)-β-D-fructofuranosid": "α-D-Glucopyranosyl-(1→2)-β-D-fructofuranoside"
+"α-D-Glucopyranosyl-(1→2)-β-D-fructofuranosid": "α-D-Glucopyranosyl-(1→2)-β-D-fructofuranoside",
+"Carbonsäure mit langer Kohlenwasserstoffkette (R = Rest)": "Carboxylic acid with a long hydrocarbon chain (R = rest)",
+"Ausgangsstoff der β-Oxidation. Fettsäuren stammen aus Nahrungsfett und aus den Fettspeichern. Gezeigt ist ein Ausschnitt: R steht für den restlichen Teil der Kohlenwasserstoffkette.": "Starting material of β-oxidation. Fatty acids come from dietary fat and from the fat stores. A section is shown: R stands for the rest of the hydrocarbon chain.",
+"Acyl-Coenzym A (R = Alkylrest)": "Acyl coenzyme A (R = alkyl group)",
+"Aktivierte Fettsäure. Die Acyl-CoA-Synthetase bildet den energiereichen Thioester unter ATP-Verbrauch. Jeder Durchlauf der β-Oxidation beginnt mit einem Acyl-CoA und endet mit einem um zwei C-Atome kürzeren Acyl-CoA.": "Activated fatty acid. Acyl-CoA synthetase forms the high-energy thioester using ATP. Each round of β-oxidation starts with an acyl-CoA and ends with an acyl-CoA that is two carbons shorter.",
+"trans-2-Enoyl-Coenzym A (R = Alkylrest)": "trans-2-Enoyl coenzyme A (R = alkyl group)",
+"Zwischenprodukt der β-Oxidation. Die Acyl-CoA-Dehydrogenase erzeugt die Doppelbindung zwischen C2 und C3 und überträgt zwei Elektronen auf FAD. Die Enoyl-CoA-Hydratase lagert danach Wasser an.": "Intermediate of β-oxidation. Acyl-CoA dehydrogenase creates the double bond between C2 and C3 and transfers two electrons to FAD. Enoyl-CoA hydratase then adds water.",
+"(S)-3-Hydroxyacyl-Coenzym A (R = Alkylrest)": "(S)-3-Hydroxyacyl coenzyme A (R = alkyl group)",
+"(S)-3-Hydroxyacyl-CoA, die L-Form": "(S)-3-Hydroxyacyl-CoA, the L form",
+"Zwischenprodukt der β-Oxidation. Die Enoyl-CoA-Hydratase lagert Wasser stereospezifisch an die Doppelbindung an. Die 3-Hydroxyacyl-CoA-Dehydrogenase oxidiert die Hydroxygruppe danach mit NAD⁺ zur Ketogruppe.": "Intermediate of β-oxidation. Enoyl-CoA hydratase adds water stereospecifically to the double bond. 3-Hydroxyacyl-CoA dehydrogenase then oxidises the hydroxyl group with NAD⁺ to the keto group.",
+"β-Ketoacyl-Coenzym A (R = Alkylrest)": "β-Ketoacyl coenzyme A (R = alkyl group)",
+"Letztes Zwischenprodukt eines Durchlaufs der β-Oxidation. Die Thiolase spaltet mit einem weiteren Coenzym A ein Acetyl-CoA ab. Übrig bleibt ein Acyl-CoA, das zwei C-Atome kürzer ist.": "Last intermediate of one round of β-oxidation. Thiolase uses another coenzyme A to cleave off an acetyl-CoA. What remains is an acyl-CoA that is two carbons shorter.",
 });

@@ -161,7 +161,7 @@
     return n;
   }
 
-  window.DATA_VERSION = '2026-12-06h';
+  window.DATA_VERSION = '2026-12-06i';
   window.CATEGORIES = ['Alkohole & Carbonyle', 'Säuren & Ester', 'Aromaten', 'Aminosäuren', 'Nucleobasen & Purine', 'Wirkstoffe & Aromastoffe', 'Stoffwechsel & Pflanzen', 'Vitamine', 'Zucker & Nucleotide', 'Steroide & Botenstoffe', 'Kleine Moleküle'];
 
 
@@ -1079,6 +1079,22 @@
     { id: 'succinylcoa', cat: 'Stoffwechsel & Pflanzen', name: 'Succinyl-CoA', alt: 'Succinyl-Coenzym A', formula: 'C₂₅H₄₀N₇O₁₉P₃S', groups: ['Thioester (energiereich)', 'Carboxygruppe', 'Coenzym A (verkürzt dargestellt)'],
       where: 'Zwischenprodukt des Citratzyklus. Die Succinyl-CoA-Synthetase nutzt die Thioesterbindung, um GTP (bzw. ATP) zu bilden. Succinyl-CoA ist auch Ausgangsstoff für die Häm-Synthese.',
       m: mol(function (h) { var c0 = h.add(0, 0); cooStart(h, c0, -30); var z = zig(h, c0, 3, -30), o = h.at(z[2], 270, 'O'), s = h.at(z[2], 30, 'S'), coa = h.at(s, -30, 'CoA'); h.bd(z[2], o, 2); h.bd(z[2], s); h.bd(s, coa); }) },
+    { id: 'fettsaeure', cat: 'Stoffwechsel & Pflanzen', name: 'Fettsäure (allgemein)', alt: 'Carbonsäure mit langer Kohlenwasserstoffkette (R = Rest)', formula: 'R–CH₂–CH₂–COOH', groups: ['Carboxygruppe', 'Alkylrest R (Rest der Fettsäure)'],
+      where: 'Ausgangsstoff der β-Oxidation. Fettsäuren stammen aus Nahrungsfett und aus den Fettspeichern. Gezeigt ist ein Ausschnitt: R steht für den restlichen Teil der Kohlenwasserstoffkette.',
+      m: mol(function (h) { var r = h.add(0, 0, 'R'), c3 = h.at(r, -30), c2 = h.at(c3, 30), c1 = h.at(c2, -30); h.bd(r, c3); h.bd(c3, c2); h.bd(c2, c1); cooh(h, c1, -30); }) },
+    { id: 'acylcoa', cat: 'Stoffwechsel & Pflanzen', name: 'Acyl-CoA', alt: 'Acyl-Coenzym A (R = Alkylrest)', formula: 'R–CH₂–CH₂–CO–S–CoA', groups: ['Thioester (energiereich)', 'Alkylrest R (Rest der Fettsäure)', 'Coenzym A (verkürzt dargestellt)'],
+      where: 'Aktivierte Fettsäure. Die Acyl-CoA-Synthetase bildet den energiereichen Thioester unter ATP-Verbrauch. Jeder Durchlauf der β-Oxidation beginnt mit einem Acyl-CoA und endet mit einem um zwei C-Atome kürzeren Acyl-CoA.',
+      m: mol(function (h) { var r = h.add(0, 0, 'R'), c3 = h.at(r, -30), c2 = h.at(c3, 30), c1 = h.at(c2, -30), o = h.at(c1, 270, 'O'), s = h.at(c1, 30, 'S'), coa = h.at(s, -30, 'CoA'); h.bd(r, c3); h.bd(c3, c2); h.bd(c2, c1); h.bd(c1, o, 2); h.bd(c1, s); h.bd(s, coa); }) },
+    { id: 'enoylcoa', cat: 'Stoffwechsel & Pflanzen', name: 'trans-Δ²-Enoyl-CoA', alt: 'trans-2-Enoyl-Coenzym A (R = Alkylrest)', formula: 'R–CH=CH–CO–S–CoA', groups: ['Thioester (energiereich)', 'trans-C=C-Doppelbindung', 'Coenzym A (verkürzt dargestellt)'],
+      where: 'Zwischenprodukt der β-Oxidation. Die Acyl-CoA-Dehydrogenase erzeugt die Doppelbindung zwischen C2 und C3 und überträgt zwei Elektronen auf FAD. Die Enoyl-CoA-Hydratase lagert danach Wasser an.',
+      m: mol(function (h) { var r = h.add(0, 0, 'R'), c3 = h.at(r, -30), c2 = h.at(c3, 30), c1 = h.at(c2, -30), o = h.at(c1, 270, 'O'), s = h.at(c1, 30, 'S'), coa = h.at(s, -30, 'CoA'); h.bd(r, c3); h.bd(c3, c2, 2); h.bd(c2, c1); h.bd(c1, o, 2); h.bd(c1, s); h.bd(s, coa); }) },
+    { id: 'hydroxyacylcoa', cat: 'Stoffwechsel & Pflanzen', name: 'L-3-Hydroxyacyl-CoA', alt: '(S)-3-Hydroxyacyl-Coenzym A (R = Alkylrest)', formula: 'R–CH(OH)–CH₂–CO–S–CoA', groups: ['Thioester (energiereich)', 'Hydroxygruppe', 'Coenzym A (verkürzt dargestellt)'],
+      ster: '(S)-3-Hydroxyacyl-CoA, die L-Form',
+      where: 'Zwischenprodukt der β-Oxidation. Die Enoyl-CoA-Hydratase lagert Wasser stereospezifisch an die Doppelbindung an. Die 3-Hydroxyacyl-CoA-Dehydrogenase oxidiert die Hydroxygruppe danach mit NAD⁺ zur Ketogruppe.',
+      m: mol(function (h) { var r = h.add(0, 0, 'R'), c3 = h.at(r, -30), c2 = h.at(c3, 30), c1 = h.at(c2, -30), o = h.at(c1, 270, 'O'), s = h.at(c1, 30, 'S'), coa = h.at(s, -30, 'CoA'); h.bd(r, c3); h.bd(c3, c2); h.bd(c2, c1); h.bd(c1, o, 2); h.bd(c1, s); h.bd(s, coa); var o3 = oh(h, c3, 270, 'w'); h.st(c3, [o3, c2, r], 'S'); }) },
+    { id: 'ketoacylcoa', cat: 'Stoffwechsel & Pflanzen', name: '3-Ketoacyl-CoA', alt: 'β-Ketoacyl-Coenzym A (R = Alkylrest)', formula: 'R–CO–CH₂–CO–S–CoA', groups: ['Thioester (energiereich)', 'Carbonylgruppe (Keton)', 'Coenzym A (verkürzt dargestellt)'],
+      where: 'Letztes Zwischenprodukt eines Durchlaufs der β-Oxidation. Die Thiolase spaltet mit einem weiteren Coenzym A ein Acetyl-CoA ab. Übrig bleibt ein Acyl-CoA, das zwei C-Atome kürzer ist.',
+      m: mol(function (h) { var r = h.add(0, 0, 'R'), c3 = h.at(r, -30), c2 = h.at(c3, 30), c1 = h.at(c2, -30), o = h.at(c1, 270, 'O'), s = h.at(c1, 30, 'S'), coa = h.at(s, -30, 'CoA'); h.bd(r, c3); h.bd(c3, c2); h.bd(c2, c1); h.bd(c1, o, 2); h.bd(c1, s); h.bd(s, coa); var o3 = h.at(c3, 270, 'O'); h.bd(c3, o3, 2); }) },
     { id: 'hydroxybutyrat', cat: 'Stoffwechsel & Pflanzen', name: 'β-Hydroxybutyrat', alt: '3-Hydroxybuttersäure', formula: 'C₄H₈O₃', groups: ['Hydroxygruppe', 'Carboxygruppe'],
       ster: '(R)-3-Hydroxybutyrat, die natürliche Form',
       where: 'Ein Ketonkörper. Die Leber bildet ihn beim Fasten, bei Low-Carb-Ernährung und bei Diabetes. Das Gehirn kann ihn dann als Energiequelle nutzen.',

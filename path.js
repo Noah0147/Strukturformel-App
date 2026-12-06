@@ -493,6 +493,8 @@
       '<rect x="186" y="78" width="10" height="12" fill="' + G.or + '"/><circle cx="191" cy="101" r="13" fill="#C0561F"/>' + txt(191, 105, 'ATP', 10.5, '#fff', 'middle', 800) +
       [27, 102, 145].map(function (x) { return '<path d="M' + x + ' 44 L' + x + ' 30" stroke="' + G.rd + '" stroke-width="2.5"/>' + tri(x, 30, -90, G.rd) + txt(x, 22, 'H⁺', 11, G.rd, 'middle', 800); }).join('') +
       tpill(30, 106, 48, G.ps, 'NADH', 11) + tpill(112, 114, 64, GRY, 'O₂ → H₂O', 10.5)),
+    betaox: tsvg('#FBEFE3', '<path d="M12 74 L32 58 L52 74 L72 58 L92 74 L112 58 L132 74" fill="none" stroke="#7B8A94" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>' + [12, 32, 52, 72, 92, 112, 132].map(function (x, i) { return '<circle cx="' + x + '" cy="' + (i % 2 ? 58 : 74) + '" r="6" fill="' + CK + '"/>'; }).join('') +
+      txt(72, 100, 'Fettsäure', 11, G.dk, 'middle', 700) + arrow(146, 66, 168, 66, AR) + tpill(204, 40, 62, G.or, 'Acetyl-CoA', 10.5) + tpill(204, 66, 62, G.pu, 'FADH₂', 11.5) + tpill(204, 92, 62, G.ps, 'NADH', 11.5)),
     calvin: tsvg('#E7F3E1', '<circle cx="100" cy="72" r="40" fill="none" stroke="' + AR + '" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>' + [60, 180, 300].map(function (a) { var r = a * Math.PI / 180; return tri(100 + 40 * Math.sin(r), 72 - 40 * Math.cos(r), a, AR); }).join('') +
       tpill(100, 32, 50, CK, 'RuBP', 11.5) + tpill(134.6, 92, 56, CK, '3-PGA', 11.5) + tpill(65.4, 92, 44, CK, 'G3P', 11.5) +
       tpill(200, 34, 44, GRY, 'CO₂', 11.5) + arrow(176, 34, 130, 34, AR))
@@ -500,6 +502,7 @@
   THUMB.photosynthese = THUMB.photo;
   var GROUPS = [
     { id: 'ps', name: T('Photosynthese'), sub: T('Licht- und Dunkelreaktion'), thumb: 'photo', ids: ['photosynthese', 'calvin'] },
+    { id: 'fa', name: T('Fettsäureabbau'), sub: T('β-Oxidation bis Acetyl-CoA'), thumb: 'betaox', ids: ['betaoxidation'] },
     { id: 'zr', name: T('Zellatmung'), sub: T('Von Glucose bis zur Atmungskette'), thumb: 'atmung', ids: ['ueberblick', 'glykolyse', 'pdh', 'citratzyklus', 'atmungskette'] }
   ];
   var view = 'root', grp = null;

@@ -31,5 +31,10 @@ I18N.add({
 '5-Methylcytosin':'5-Methylcytosine','Procain':'Procaine','Piperin':'Piperine','Sulforaphan':'Sulforaphane','Aciclovir':'Acyclovir','Pyridoxin':'Pyridoxine','Pantothensäure':'Pantothenic acid',
 'Menadion':'Menadione','p-Benzochinon':'p-Benzoquinone','Cadaverin':'Cadaverine','Glutathion':'Glutathione','Zimtsäure':'Cinnamic acid','Agmatin':'Agmatine','Desoxyadenosin':'Deoxyadenosine',
 'Inosin':'Inosine','Glucuronsäure':'Glucuronic acid','Spermin':'Spermine','Octopamin':'Octopamine','Thyroxin':'Thyroxine','Dimethylsulfoxid':'Dimethyl sulfoxide','Distickstoffmonoxid':'Nitrous oxide',
-'Thiamin':'Thiamine','Folsäure':'Folic acid','Phyllochinon':'Phylloquinone','Menachinon-4':'Menaquinone-4','Ribulose-1,5-bisphosphat':'Ribulose 1,5-bisphosphate','Ribulose-5-phosphat':'Ribulose 5-phosphate'
+'Thiamin':'Thiamine','Folsäure':'Folic acid','Phyllochinon':'Phylloquinone','Menachinon-4':'Menaquinone-4','Ribulose-1,5-bisphosphat':'Ribulose 1,5-bisphosphate','Ribulose-5-phosphat':'Ribulose 5-phosphate',
+"Fettsäure (allgemein)": "Fatty acid (general)",
+"Acyl-CoA": "Acyl-CoA",
+"trans-Δ²-Enoyl-CoA": "trans-Δ²-Enoyl-CoA",
+"L-3-Hydroxyacyl-CoA": "L-3-Hydroxyacyl-CoA",
+"3-Ketoacyl-CoA": "3-Ketoacyl-CoA",
 });
