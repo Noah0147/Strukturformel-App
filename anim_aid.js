@@ -1,10 +1,8 @@
-/* Verständnishilfen für alle Animationen: Fokus (Rest abgedunkelt) mit Beschriftung am Objekt, Ein-Satz-Schlagzeile,
-   Überblick/Detail-Modus, Live-Bilanz, Merksatz und "Was ist neu?"-Hervorhebung. Setzt sich von außen auf die fertig aufgebauten Animationen. */
+/* Verständnishilfen für alle Animationen: Fokus (Rest verblasst dezent), Ein-Satz-Schlagzeile,
+   Live-Bilanz, Merksatz und "Was ist neu?"-Hervorhebung. Setzt sich von außen auf die fertig aufgebauten Animationen. */
 (function () {
   'use strict';
   var PA = window.PhotoAnim; if (!PA) return;
-  var KEY = 'strukturformel-animview-v1';
-  var view = 'detail'; try { view = localStorage.getItem(KEY) === 'overview' ? 'overview' : 'detail'; } catch (e) {}
 
   function tca(k) { var a = (45 * k + 22.5) * Math.PI / 180, x = 360 + 190 * Math.sin(a), y = 300 - 190 * Math.cos(a); return [Math.max(10, x - 110), Math.max(30, y - 90), 220, 180]; }
   /* f = Fokus [x, y, Breite, Höhe] im Koordinatensystem der Zeichnung, a = Name am Objekt, h = Schlagzeile, c = Zählerstand nach dem Schritt */
@@ -173,24 +171,14 @@
     var pa = box.querySelector('.pa'); if (!pa || pa.getAttribute('data-aid')) return;
     pa.setAttribute('data-aid', '1'); pa.classList.add('pa-aid');
     var cap = pa.querySelector('.pa-cap'), stage = pa.querySelector('.pa-stage'), svg = pa.querySelector('#pa-svg'), t = pa.querySelector('#pa-t'), d = pa.querySelector('#pa-d');
-    var spd = pa.querySelector('#pa-speed');
     var head = document.createElement('p'); head.className = 'pa-h'; head.setAttribute('aria-live', 'polite'); t.parentNode.insertBefore(head, d);
-    var vw = document.createElement('div'); vw.className = 'pa-vw'; vw.setAttribute('role', 'group'); vw.setAttribute('aria-label', tr('Ansicht'));
-    vw.innerHTML = '<button type="button" data-v="overview">' + tr('Überblick') + '</button><button type="button" data-v="detail">' + tr('Detail') + '</button>';
-    cap.parentNode.insertBefore(vw, pa.querySelector('.pa-modes') ? cap : cap);
     var fx = document.createElement('div'); fx.className = 'pa-fx'; fx.setAttribute('aria-hidden', 'true');
-    fx.innerHTML = '<div class="pa-fx-hole"><i class="pa-fx-ring"></i></div><div class="pa-fx-lab"></div>'; stage.appendChild(fx);
-    var hole = fx.firstChild, lab = hole.nextSibling;
+    fx.innerHTML = '<div class="pa-fx-hole"></div>'; stage.appendChild(fx);
+    var hole = fx.firstChild;
     var cnt = document.createElement('div'); cnt.className = 'pa-cnt'; cnt.hidden = true; stage.parentNode.insertBefore(cnt, stage.nextSibling);
     var key = document.createElement('p'); key.className = 'pa-key'; key.hidden = true; cnt.parentNode.insertBefore(key, cnt.nextSibling);
     var last = { k: null, i: -1 }, cvals = [];
 
-    function setView(v, silent) {
-      view = v; pa.setAttribute('data-view', v);
-      var bs = vw.querySelectorAll('button'), i; for (i = 0; i < bs.length; i++) bs[i].setAttribute('aria-pressed', bs[i].getAttribute('data-v') === v ? 'true' : 'false');
-      if (!silent) { try { localStorage.setItem(KEY, v); } catch (e) {} }
-      if (spd) { spd.value = v === 'overview' ? '0.7' : '0.35'; spd.dispatchEvent(new Event('change', { bubbles: true })); }
-    }
     function curStep() { var bs = pa.querySelectorAll('#pa-steps button'), i; for (i = 0; i < bs.length; i++) if (bs[i].getAttribute('aria-current') === 'step') return i; return 0; }
     function refresh(force) {
       var k = getKey(pa), i = curStep(), D0 = D[k]; if (!D0) return;
@@ -203,11 +191,7 @@
         var f = st.f, x = (f[0] - vb.x) / vb.width * 100, y = (f[1] - vb.y) / vb.height * 100, w = f[2] / vb.width * 100, h = f[3] / vb.height * 100;
         x = Math.max(0, x); y = Math.max(0, y); w = Math.min(w, 100 - x); h = Math.min(h, 100 - y);
         hole.style.cssText = 'left:' + pct(x) + ';top:' + pct(y) + ';width:' + pct(w) + ';height:' + pct(h) + ';opacity:1';
-        lab.textContent = st.a ? tr(st.a) : ''; lab.style.opacity = st.a ? 1 : 0;
-        lab.style.top = y < 9 ? 'calc(' + pct(y + h) + ' + 4px)' : 'calc(' + pct(y) + ' - 27px)';
-        if (x + w / 2 > 55) { lab.style.left = 'auto'; lab.style.right = pct(100 - (x + w)); } else { lab.style.right = 'auto'; lab.style.left = pct(x); }
-      } else { hole.style.opacity = 0; lab.style.opacity = 0; }
-      if (!firstTime) { hole.classList.remove('pulse'); lab.classList.remove('pop'); void hole.offsetWidth; hole.classList.add('pulse'); lab.classList.add('pop'); }
+      } else { hole.style.opacity = 0; }
       /* Live-Bilanz */
       if (D0.cnt && st.c) {
         if (cnt.getAttribute('data-k') !== k) {
@@ -225,12 +209,10 @@
       var isLast = i === D0.s.length - 1;
       key.textContent = tr(D0.key); key.hidden = !isLast;
     }
-    vw.addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('button') : null; if (b) setView(b.getAttribute('data-v')); });
     var mo = new MutationObserver(function () { refresh(false); });
     mo.observe(pa.querySelector('#pa-n'), { childList: true, characterData: true, subtree: true });
     mo.observe(d, { childList: true, characterData: true, subtree: true });
     var modes = pa.querySelector('.pa-modes'); if (modes) mo.observe(modes, { attributes: true, subtree: true, attributeFilter: ['aria-selected'] });
-    setView(view, true); if (view === 'detail' && spd) { /* Standardtempo nicht anfassen */ }
     refresh(true);
   }
 
