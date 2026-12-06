@@ -10,19 +10,25 @@
 
   /* ---------- gemeinsame Hülle: Beschreibung, Schritte, Steuerung, Regler, Legende ---------- */
   function shell(box, cfg) {
+    cfg = Object.assign({}, cfg, {
+      label: T(cfg.label), tip: T(cfg.tip),
+      steps: cfg.steps.map(function (s) { return [T(s[0]), T(s[1])]; }),
+      leg: cfg.leg.map(function (l) { var c = l.slice(); c[5] = T(l[5]); c[6] = T(l[6]); return c; })
+    });
     var S = {}, svg, t = 0, play = true, speed = 0.35, lastTs = null, lastStep = -1, drag = false, TG = cfg.T, gs = cfg.gs, n = cfg.steps.length;
     box.innerHTML =
       '<div class="pa">' +
       '<div class="pa-cap" aria-live="polite"><span class="pa-n" id="pa-n">1</span><div><p class="pa-t" id="pa-t"></p><p class="pa-d" id="pa-d"></p></div></div>' +
       '<div class="pa-stage"><svg id="pa-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + cfg.label + '"></svg></div>' +
-      '<div class="pa-steps" id="pa-steps" role="group" aria-label="Schritte">' + cfg.steps.map(function (s, i) { return '<button type="button" data-s="' + i + '" aria-label="Schritt ' + (i + 1) + ': ' + s[0] + '">' + (i === n - 1 ? '✓' : i + 1) + '</button>'; }).join('') + '</div>' +
+      '<div class="pa-steps" id="pa-steps" role="group" aria-label="Schritte">' + cfg.steps.map(function (s, i) { return '<button type="button" data-s="' + i + '" aria-label="' + T('Schritt {n}', { n: i + 1 }) + ': ' + s[0] + '">' + (i === n - 1 ? '✓' : i + 1) + '</button>'; }).join('') + '</div>' +
       '<div class="pa-ctl"><button type="button" class="tbtn" id="pa-prev" aria-label="Voriger Schritt">‹</button><button type="button" class="tbtn pa-play" id="pa-play">Pause</button><button type="button" class="tbtn" id="pa-next" aria-label="Nächster Schritt">›</button>' +
       '<select class="sel" id="pa-speed" aria-label="Tempo (Geschwindigkeit)"><option value="0.35" selected>1×</option><option value="0.525">1,5×</option><option value="0.7">2×</option><option value="1.05">3×</option></select></div>' +
       '<input type="range" id="pa-r" min="0" max="' + TG.toFixed(2) + '" step="0.01" value="0" aria-label="Zeitleiste">' +
       '<div class="pa-leg" id="pa-leg" role="group" aria-label="Legende">' + cfg.leg.map(function (l, i) { return '<button type="button" class="pa-lb" data-l="' + i + '" aria-pressed="false" aria-label="' + l[5] + '"><span class="pa-sym pa-' + l[1] + '" style="background:' + l[2] + ';color:' + l[3] + '">' + html(l[4]) + '</span></button>'; }).join('') + '</div>' +
-      '<p class="pa-leg-info" id="pa-leg-info" aria-live="polite">' + LEGTXT + '</p>' +
+      '<p class="pa-leg-info" id="pa-leg-info" aria-live="polite">' + T(LEGTXT) + '</p>' +
       '<p class="pa-tip">' + cfg.tip + '</p>' +
       '</div>';
+    if (window.I18N) I18N.dom(box);
     svg = box.querySelector('#pa-svg');
     var $ = function (id) { return box.querySelector('#' + id); };
     function stepOf(x) { var i; for (i = n - 1; i >= 0; i--) if (x >= gs[i]) return i; return 0; }
@@ -39,7 +45,7 @@
       cfg.update(tt, S);
       if (!drag) $('pa-r').value = tt;
     }
-    function setPlay(p) { play = p; $('pa-play').textContent = p ? 'Pause' : 'Weiter'; lastTs = null; }
+    function setPlay(p) { play = p; $('pa-play').textContent = p ? T('Pause') : T('Weiter'); lastTs = null; }
     function jump(i) { i = Math.max(0, Math.min(n - 1, i)); setT(gs[i] + 0.01); }
     box.addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('button') : null; if (!b) return;
@@ -52,7 +58,7 @@
         for (j = 0; j < all.length; j++) all[j].setAttribute('aria-pressed', 'false');
         b.setAttribute('aria-pressed', on ? 'true' : 'false');
         S.legKey = on && l[7] ? l[7] : null; S.legCol = l[2]; if (!play) setT(t);
-        $('pa-leg-info').innerHTML = on ? '<b>' + l[5] + '</b>: ' + l[6] : LEGTXT;
+        $('pa-leg-info').innerHTML = on ? '<b>' + l[5] + '</b>: ' + l[6] : T(LEGTXT);
       }
     });
     $('pa-speed').addEventListener('change', function () { speed = parseFloat(this.value); });
@@ -400,7 +406,7 @@
     ['ATP-Synthase: ≈ 2,5 ATP pro NADH', 'Der H⁺-Gradient (protonenmotorische Kraft) treibt H⁺ durch die <b>ATP-Synthase</b> zurück in die Matrix. Dabei entsteht aus <b>ADP + Pᵢ → ATP</b>. Mit etwa 4 H⁺ pro ATP (inkl. Phosphat-Transport) ergeben 10 H⁺ rund <b>2,5 ATP</b>.'],
     ['Komplex II: Einstieg von FADH₂', 'Die Succinat-Dehydrogenase (<b>Komplex II</b>, auch Enzym des Citratzyklus) oxidiert <b>Succinat → Fumarat</b> (FAD → FADH₂) und gibt die Elektronen direkt an Q. Komplex II pumpt <b>keine</b> H⁺, es folgen nur Komplex III (4 H⁺) und IV (2 H⁺): zusammen <b>6 H⁺</b>.'],
     ['ATP-Synthase: ≈ 1,5 ATP pro FADH₂', '6 H⁺ fließen durch die ATP-Synthase zurück. Das reicht für etwa <b>1,5 ATP</b> pro FADH₂, weniger als bei NADH, weil Komplex I übersprungen wird.'],
-    ['Bilanz', '<b>1 NADH</b> ≈ <b>2,5 ATP</b>, <b>1 FADH₂</b> ≈ <b>1,5 ATP</b>. Pro Glucose (10 NADH + 2 FADH₂) sind das ≈ <b>28 ATP</b> aus der Atmungskette; mit Glykolyse und Citratzyklus insgesamt etwa 30–32 ATP.']
+    ['Bilanz', '<b>1 NADH</b> ≈ <b>2,5 ATP</b>, <b>1 FADH₂</b> ≈ <b>1,5 ATP</b>. Pro Glucose (10 NADH + 2 FADH₂) sind das ≈ <b>28 ATP</b> aus der Atmungskette (nach Transportverlusten ca. 26–28); mit Glykolyse und Citratzyklus insgesamt etwa 30–32 ATP.']
   ];
   var ELEG = [
     ['h', 'c', HC, '#fff', '+', 'Proton (H⁺)', 'Wird von Komplex I, III und IV aus der Matrix in den Intermembranraum gepumpt und fließt über die ATP-Synthase zurück.', null],
@@ -438,7 +444,7 @@
   ES.g1.concat(ES.g2).forEach(function (ev) { EGL.push([ev - 0.5, ev + 0.5, [590, 300]]); });
   var EQK = [[0, EQ, QY, 1], [3.8, EQ, QY, 1], [5.0, EQ3, QY, 1], [6.0, EQ3, QY, 1], [7.1, EQ, QY, 1], [22.8, EQ, QY, 1], [23.6, EQ2, QY, 1], [24.4, EQ2, QY, 1], [25.6, EQ3, QY, 1], [26.5, EQ3, QY, 1], [27.6, EQ, QY, 1]];
   var ECK = [[0, CY0, CYY, 1], [7.6, CY0, CYY, 1], [8.8, CY1, CYY, 1], [10.2, CY1, CYY, 1], [11.4, CY0, CYY, 1], [26.5, CY0, CYY, 1], [27.7, CY1, CYY, 1], [29.0, CY1, CYY, 1], [30.2, CY0, CYY, 1]];
-  function fmtN(x) { return String(x).replace('.', ','); }
+  function fmtN(x) { return String(x).replace('.', window.I18N && I18N.lang === 'en' ? '.' : ','); }
 
   function emount(box) {
     var dur = ES.T;
@@ -453,7 +459,7 @@
         el('rect', { x: 0, y: 200, width: W, height: 62, fill: '#E3D6BE' }, svg);
         text(svg, 12, 76, 'Intermembranraum', 13, C.mute, 700);
         text(svg, 12, 536, 'Matrix', 13, C.mute, 700);
-        text(svg, 714, 233, 'Innenmembran', 12, '#8A7B5E', 700, 'end');
+        text(svg, 509, 235, 'Innenmembran', 12, '#8A7B5E', 700, 'middle');
         function cx(x0, y0, w, h, num, nx, ny, fill, stroke) {
           el('rect', { x: x0, y: y0, width: w, height: h, rx: 12, fill: fill || CXF, stroke: stroke || CXS, 'stroke-width': 2 }, svg);
           ctext(svg, nx, ny, num, 20, '#33414A', 800);
@@ -497,7 +503,7 @@
         var np = 0, nw = (tt >= ES.e2) + (tt >= ES.e6), na = (tt >= ES.g1[0]) + (tt >= ES.g1[1]) + 0.5 * (tt >= ES.g1[2]) + (tt >= ES.g2[0]) + 0.5 * (tt >= ES.g2[1]);
         EDOT.pe.forEach(function (e) { if (tt >= e) np++; });
         var cnt = [np, nw, na], txt = [String(np), String(nw), na ? '≈ ' + fmtN(na) : '0'];
-        S.res.forEach(function (g, j) { setC(g._t, g._n + ' ' + txt[j]); g.setAttribute('opacity', cnt[j] ? 1 : 0.35); });
+        S.res.forEach(function (g, j) { setC(g._t, T(g._n) + ' ' + txt[j]); g.setAttribute('opacity', cnt[j] ? 1 : 0.35); });
       }
     });
   }

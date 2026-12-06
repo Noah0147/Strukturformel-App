@@ -72,7 +72,7 @@
   function width(s, size, weight) { cv.font = weight + ' ' + size + 'px ' + FONT; return cv.measureText(s.replace(/[\^_]/g, '')).width; }
   function text(parent, x, y, s, size, fill, weight, anchor) {
     var t = el('text', { x: x, y: y, 'font-size': size, fill: fill, 'font-weight': weight || 500, 'text-anchor': anchor || 'start', 'font-family': FONT }, parent);
-    rich(t, s, size); return t;
+    rich(t, T(s), size); return t;
   }
   /* Mittig gesetzter Text (Mittelpunkt der sichtbaren Glyphen = cx, cy) */
   function ctext(parent, cx, cy, s, size, fill, weight) {
@@ -80,7 +80,7 @@
     t._p = { cx: cx, cy: cy, size: size, weight: weight || 700 }; setC(t, s); return t;
   }
   function setC(t, s) {
-    if (t._s === s) return; t._s = s;
+    if (t._s === s) return; t._s = s; s = T(s);
     var p = t._p, m = ink(s, p.size, p.weight);
     rich(t, s, p.size); t.setAttribute('x', (p.cx + m.x).toFixed(2)); t.setAttribute('y', (p.cy + m.y).toFixed(2)); t._ink = [m.w, m.h];
   }
@@ -201,6 +201,7 @@
       '<p class="pa-leg-info" id="pa-leg-info" aria-live="polite">Tippe auf ein Symbol, um den Namen zu sehen.</p>' +
       '<p class="pa-tip">Die Zeichnung zeigt einen Querschnitt durch die Thylakoidmembran. Tipp: Handy quer halten, dann sind die Beschriftungen in der Zeichnung größer. Vereinfacht: PS II und PS I liegen nicht nebeneinander (PS II überwiegend in den Grana, PS I und ATP-Synthase in den Stromalamellen), Elektronenpaare laufen gemeinsam durch die Kette, und jedes H⁺ wird in der ATP-Synthase vom c-Ring fast eine ganze Umdrehung mitgenommen.</p>' +
       '</div>';
+    if (window.I18N) I18N.dom(box);
     svg = box.querySelector('#pa-svg');
     var $ = function (id) { return box.querySelector('#' + id); };
 
@@ -529,8 +530,8 @@
       if (s !== lastStep) {
         lastStep = s;
         $('pa-n').textContent = s === M.steps.length - 1 ? '✓' : s + 1;
-        $('pa-t').textContent = M.steps[s][2];
-        $('pa-d').innerHTML = M.steps[s][3];
+        $('pa-t').textContent = T(M.steps[s][2]);
+        $('pa-d').innerHTML = T(M.steps[s][3]);
         var bs = box.querySelectorAll('#pa-steps button');
         for (i = 0; i < bs.length; i++) bs[i].setAttribute('aria-current', i === s ? 'step' : 'false');
       }
@@ -556,7 +557,7 @@
     }
     function buildSteps() {
       var st = MODES[mode].steps;
-      $('pa-steps').innerHTML = st.map(function (x, i) { return '<button type="button" data-s="' + i + '" aria-label="Schritt ' + (i + 1) + ': ' + x[2] + '">' + (i === st.length - 1 ? '✓' : i + 1) + '</button>'; }).join('');
+      $('pa-steps').innerHTML = st.map(function (x, i) { return '<button type="button" data-s="' + i + '" aria-label="' + T('Schritt {n}', { n: i + 1 }) + ': ' + T(x[2]) + '">' + (i === st.length - 1 ? '✓' : i + 1) + '</button>'; }).join('');
     }
     function setMode(m) {
       mode = m; Tm = MODES[m].T; lastStep = -1;
@@ -567,7 +568,7 @@
       if (onMode) onMode(m);
     }
 
-    function setPlay(p) { play = p; $('pa-play').textContent = p ? 'Pause' : 'Weiter'; lastTs = null; }
+    function setPlay(p) { play = p; $('pa-play').textContent = p ? T('Pause') : T('Weiter'); lastTs = null; }
     function jump(i) { var st = MODES[mode].steps; i = Math.max(0, Math.min(st.length - 1, i)); setT(st[i][0] + 0.01); }
     box.addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('button') : null; if (!b) return;
@@ -581,7 +582,7 @@
         for (j = 0; j < all.length; j++) all[j].setAttribute('aria-pressed', 'false');
         b.setAttribute('aria-pressed', on ? 'true' : 'false');
         S.legKey = on && (RING[l[0]] || l[0] === 'pq' || l[0] === 'pc' || l[0] === 'fd') ? l[0] : null; S.legCol = l[2]; if (!play) setT(t);
-        $('pa-leg-info').innerHTML = on ? '<b>' + l[5] + '</b>: ' + l[6] : 'Tippe auf ein Symbol, um den Namen zu sehen.';
+        $('pa-leg-info').innerHTML = on ? '<b>' + T(l[5]) + '</b>: ' + T(l[6]) : T('Tippe auf ein Symbol, um den Namen zu sehen.');
       }
     });
     $('pa-speed').addEventListener('change', function () { speed = parseFloat(this.value); });
@@ -677,7 +678,7 @@
       '<div class="pa">' +
       '<div class="pa-cap" aria-live="polite"><span class="pa-n" id="pa-n">1</span><div><p class="pa-t" id="pa-t"></p><p class="pa-d" id="pa-d"></p></div></div>' +
       '<div class="pa-stage"><svg id="pa-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Animation des Calvin-Zyklus im Stroma"></svg></div>' +
-      '<div class="pa-steps" id="pa-steps" role="group" aria-label="Schritte">' + CSTEPS.map(function (s, i) { return '<button type="button" data-s="' + i + '" aria-label="Schritt ' + (i + 1) + ': ' + s[2] + '">' + (i === CSTEPS.length - 1 ? '✓' : i + 1) + '</button>'; }).join('') + '</div>' +
+      '<div class="pa-steps" id="pa-steps" role="group" aria-label="Schritte">' + CSTEPS.map(function (s, i) { return '<button type="button" data-s="' + i + '" aria-label="' + T('Schritt {n}', { n: i + 1 }) + ': ' + T(s[2]) + '">' + (i === CSTEPS.length - 1 ? '✓' : i + 1) + '</button>'; }).join('') + '</div>' +
       '<div class="pa-ctl"><button type="button" class="tbtn" id="pa-prev" aria-label="Voriger Schritt">‹</button><button type="button" class="tbtn pa-play" id="pa-play">Pause</button><button type="button" class="tbtn" id="pa-next" aria-label="Nächster Schritt">›</button>' +
       '<select class="sel" id="pa-speed" aria-label="Tempo (Geschwindigkeit)"><option value="0.35" selected>1×</option><option value="0.525">1,5×</option><option value="0.7">2×</option><option value="1.05">3×</option></select></div>' +
       '<input type="range" id="pa-r" min="0" max="' + TCV + '" step="0.01" value="0" aria-label="Zeitleiste">' +
@@ -685,6 +686,7 @@
       '<p class="pa-leg-info" id="pa-leg-info" aria-live="polite">Tippe auf ein Symbol, um den Namen zu sehen.</p>' +
       '<p class="pa-tip">Vereinfacht: Die Regenerationsphase ist in einem Schritt zusammengefasst, und alle Moleküle sind pro 3 CO₂ gezählt (×3, ×6). Die Zahlen an den Plaketten geben an, wie oft das Molekül vorkommt.</p>' +
       '</div>';
+    if (window.I18N) I18N.dom(box);
     svg = box.querySelector('#pa-svg');
     var $ = function (id) { return box.querySelector('#' + id); };
 
@@ -795,7 +797,7 @@
       if (s !== lastStep) {
         lastStep = s;
         $('pa-n').textContent = s === CSTEPS.length - 1 ? '✓' : s + 1;
-        $('pa-t').textContent = CSTEPS[s][2]; $('pa-d').innerHTML = CSTEPS[s][3];
+        $('pa-t').textContent = T(CSTEPS[s][2]); $('pa-d').innerHTML = T(CSTEPS[s][3]);
         var bs = box.querySelectorAll('#pa-steps button');
         for (i = 0; i < bs.length; i++) bs[i].setAttribute('aria-current', i === s ? 'step' : 'false');
       }
@@ -879,7 +881,7 @@
     }
 
     function stepOfC(x) { var i; for (i = CSTEPS.length - 1; i >= 0; i--) if (x >= CSTEPS[i][0]) return i; return 0; }
-    function setPlay(p) { play = p; $('pa-play').textContent = p ? 'Pause' : 'Weiter'; lastTs = null; }
+    function setPlay(p) { play = p; $('pa-play').textContent = p ? T('Pause') : T('Weiter'); lastTs = null; }
     function jump(i) { i = Math.max(0, Math.min(CSTEPS.length - 1, i)); setT(CSTEPS[i][0] + 0.01); }
     box.addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('button') : null; if (!b) return;
@@ -892,7 +894,7 @@
         for (j = 0; j < all.length; j++) all[j].setAttribute('aria-pressed', 'false');
         b.setAttribute('aria-pressed', on ? 'true' : 'false');
         S.legKey = on && l[7] ? l[7] : null; S.legCol = l[2]; if (!play) setT(t);
-        $('pa-leg-info').innerHTML = on ? '<b>' + l[5] + '</b>: ' + l[6] : 'Tippe auf ein Symbol, um den Namen zu sehen.';
+        $('pa-leg-info').innerHTML = on ? '<b>' + T(l[5]) + '</b>: ' + T(l[6]) : T('Tippe auf ein Symbol, um den Namen zu sehen.');
       }
     });
     $('pa-speed').addEventListener('change', function () { speed = parseFloat(this.value); });
@@ -989,7 +991,7 @@
       '<div class="pa">' +
       '<div class="pa-cap" aria-live="polite"><span class="pa-n" id="pa-n">1</span><div><p class="pa-t" id="pa-t"></p><p class="pa-d" id="pa-d"></p></div></div>' +
       '<div class="pa-stage"><svg id="pa-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Animation der Glykolyse im Cytosol"></svg></div>' +
-      '<div class="pa-steps" id="pa-steps" role="group" aria-label="Schritte">' + GST.map(function (s, i) { return '<button type="button" data-s="' + i + '" aria-label="Schritt ' + (i + 1) + ': ' + s[0] + '">' + (i === GST.length - 1 ? '✓' : i + 1) + '</button>'; }).join('') + '</div>' +
+      '<div class="pa-steps" id="pa-steps" role="group" aria-label="Schritte">' + GST.map(function (s, i) { return '<button type="button" data-s="' + i + '" aria-label="' + T('Schritt {n}', { n: i + 1 }) + ': ' + T(s[0]) + '">' + (i === GST.length - 1 ? '✓' : i + 1) + '</button>'; }).join('') + '</div>' +
       '<div class="pa-ctl"><button type="button" class="tbtn" id="pa-prev" aria-label="Voriger Schritt">‹</button><button type="button" class="tbtn pa-play" id="pa-play">Pause</button><button type="button" class="tbtn" id="pa-next" aria-label="Nächster Schritt">›</button>' +
       '<select class="sel" id="pa-speed" aria-label="Tempo (Geschwindigkeit)"><option value="0.35" selected>1×</option><option value="0.525">1,5×</option><option value="0.7">2×</option><option value="1.05">3×</option></select></div>' +
       '<input type="range" id="pa-r" min="0" max="' + TG.toFixed(2) + '" step="0.01" value="0" aria-label="Zeitleiste">' +
@@ -997,6 +999,7 @@
       '<p class="pa-leg-info" id="pa-leg-info" aria-live="polite">Tippe auf ein Symbol, um den Namen zu sehen.</p>' +
       '<p class="pa-tip">Vereinfacht: Gezeigt wird ein Molekül pro Weg, nach der Spaltung steht ×2 für beide C₃-Moleküle. G6P/F6P = Glucose-/Fructose-6-phosphat, FBP = Fructose-1,6-bisphosphat, DHAP = Dihydroxyacetonphosphat, GAP = Glycerinaldehyd-3-phosphat, BPG = Bisphosphoglycerat, PG = Phosphoglycerat, PEP = Phosphoenolpyruvat. Die Enzyme stehen in der Beschreibung oben.</p>' +
       '</div>';
+    if (window.I18N) I18N.dom(box);
     svg = box.querySelector('#pa-svg');
     var $ = function (id) { return box.querySelector('#' + id); };
     function chipRow(parent, items, cy, size) {
@@ -1068,7 +1071,7 @@
       if (s !== lastStep) {
         lastStep = s;
         $('pa-n').textContent = s === GST.length - 1 ? '✓' : s + 1;
-        $('pa-t').textContent = GST[s][0]; $('pa-d').innerHTML = GST[s][1];
+        $('pa-t').textContent = T(GST[s][0]); $('pa-d').innerHTML = T(GST[s][1]);
         var bs = box.querySelectorAll('#pa-steps button');
         for (i = 0; i < bs.length; i++) bs[i].setAttribute('aria-current', i === s ? 'step' : 'false');
       }
@@ -1135,7 +1138,7 @@
       if (!drag) $('pa-r').value = tt;
     }
     function stepOfG(x) { var i; for (i = GST.length - 1; i >= 0; i--) if (x >= G.gs[i]) return i; return 0; }
-    function setPlay(p) { play = p; $('pa-play').textContent = p ? 'Pause' : 'Weiter'; lastTs = null; }
+    function setPlay(p) { play = p; $('pa-play').textContent = p ? T('Pause') : T('Weiter'); lastTs = null; }
     function jump(i) { i = Math.max(0, Math.min(GST.length - 1, i)); setT(G.gs[i] + 0.01); }
     box.addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('button') : null; if (!b) return;
@@ -1147,7 +1150,7 @@
         var l = GLEG[parseInt(b.getAttribute('data-l'), 10)], on = b.getAttribute('aria-pressed') !== 'true', all = box.querySelectorAll('.pa-lb'), j;
         for (j = 0; j < all.length; j++) all[j].setAttribute('aria-pressed', 'false');
         b.setAttribute('aria-pressed', on ? 'true' : 'false');
-        $('pa-leg-info').innerHTML = on ? '<b>' + l[5] + '</b>: ' + l[6] : 'Tippe auf ein Symbol, um den Namen zu sehen.';
+        $('pa-leg-info').innerHTML = on ? '<b>' + T(l[5]) + '</b>: ' + T(l[6]) : T('Tippe auf ein Symbol, um den Namen zu sehen.');
       }
     });
     $('pa-speed').addEventListener('change', function () { speed = parseFloat(this.value); });

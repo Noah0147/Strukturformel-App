@@ -6,6 +6,7 @@
   try { var s = localStorage.getItem(KEY); if (s === 'en' || s === 'de') lang = s; } catch (e) {}
   function T(s, v) {
     var o = (lang === 'en' && EN[s] != null) ? EN[s] : s;
+    if (lang === 'en' && EN[s] == null && s) (window.__miss = window.__miss || {})[s] = 1;
     if (v) o = o.replace(/\{(\w+)\}/g, function (m, k) { return v[k] != null ? v[k] : m; });
     return o;
   }
