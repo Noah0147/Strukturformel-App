@@ -64,7 +64,7 @@
 
   $('sub').textContent = T('{n} Moleküle aus Alltag und Biochemie. Erst raten, dann umdrehen.', { n: CARDS.length });
   var ver = (window.DATA_VERSION || '').split('-');
-  $('foot').textContent = T('{n} Karten', { n: CARDS.length }) + (ver.length === 3 ? ' · ' + T('Stand') + ' ' + parseInt(ver[2], 10) + '.' + ver[1] + '.' + ver[0] : '') + ' · ' + T('Version') + ' 95';
+  $('foot').textContent = T('{n} Karten', { n: CARDS.length }) + (ver.length === 3 ? ' · ' + T('Stand') + ' ' + parseInt(ver[2], 10) + '.' + ver[1] + '.' + ver[0] : '') + ' · ' + T('Version') + ' 96';
 
   function buildCatOptions() {
     var html = '<option value="all">' + T('Alle Kategorien') + ' (' + CARDS.length + ')</option>';

@@ -543,17 +543,3 @@ i.good { background: var(--accent); } i.mid { background: var(--warn); } i.low {
 .tr-btns .tbtn:disabled { opacity: .4; }
 .tr-next { background: var(--accent); color: var(--accent-ink); }
 body.touring { padding-bottom: calc(300px + env(safe-area-inset-bottom)); }
-
-/* Verständnisfragen in der Glykolyse-Animation */
-.pa-q { padding: 12px; border-radius: 14px; background: var(--soft); border: 1.5px solid var(--accent); display: grid; gap: 8px; }
-.pa-q-h { margin: 0; font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); }
-.pa-q-q { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.4; }
-.pa-q-o { display: grid; gap: 6px; }
-.pa-q-o button { text-align: left; min-height: 44px; padding: 8px 12px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 15px; line-height: 1.35; cursor: pointer; }
-.pa-q-o button:hover:not(:disabled), .pa-q-o button:focus-visible { border-color: var(--accent); }
-.pa-q-o button:disabled { cursor: default; color: var(--ink); }
-.pa-q-o button.right { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); font-weight: 700; }
-.pa-q-o button.wrong { border-color: #C0561F; background: color-mix(in srgb, #C0561F 10%, var(--surface)); }
-.pa-q-e { margin: 0; font-size: 14.5px; line-height: 1.45; }
-.pa-q-skip { justify-self: start; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; min-height: 36px; padding: 0 4px; }
-.pa-q-go { background: var(--accent); color: var(--accent-ink); min-height: 44px; }
