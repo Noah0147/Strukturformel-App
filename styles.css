@@ -721,3 +721,46 @@ header .hrow { border: 0; background: transparent; padding: 0; cursor: default; 
 .pa-zb svg, .pa-nz { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
 .pa-n .pa-nz { width: 20px; height: 20px; }
 .pa-zb { display: inline-flex; align-items: center; justify-content: center; }
+
+/* Zellatmung im Hochformat (anim_steps.js) */
+.sa svg text { font-family: system-ui, sans-serif; }
+.sa-hd text { font-size: 13px; }
+.sa-pop { transition: opacity .3s; }
+.sa-pop rect { fill: #fff; stroke: #0F6E64; stroke-width: 2.4; }
+.sa-pt { font: 800 17px system-ui, sans-serif; fill: #0F6E64; }
+.sa-ps { font: 700 11px system-ui, sans-serif; fill: #475569; }
+.sa-popa { transform-box: fill-box; transform-origin: center; }
+.sa-popa.pop { animation: sapop .55s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes sapop { 0% { transform: scale(.6); opacity: 0; } 100% { transform: none; opacity: 1; } }
+.sa-n { transition: opacity .4s; transform-box: fill-box; transform-origin: center; }
+.sa-n.f { opacity: .32; }
+.sa-n.h rect { stroke: #0F6E64; stroke-width: 2.8; }
+.sa-n.h { filter: drop-shadow(0 0 5px rgba(15, 110, 100, .45)); }
+.sa-ar { stroke: #94A3B8; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sa-e { transition: opacity .4s; }
+.sa-e rect { fill: #fff; stroke: #0F6E64; stroke-width: 1.4; transition: fill .3s; }
+.sa-e text { font: 800 10.5px system-ui, sans-serif; fill: #0F6E64; transition: fill .3s; }
+.sa-e.on rect { fill: #0F6E64; } .sa-e.on text { fill: #fff; }
+.sa-e.off rect { stroke: #B9D3CF; } .sa-e.off text { fill: #6F9C96; } .sa-e.hid { opacity: 0; }
+.sa-ch { transition: transform .7s cubic-bezier(.3, .7, .3, 1), opacity .45s; }
+svg.nt .sa-ch, svg.nt .sa-n, svg.nt .sa-e, svg.nt .sa-card, svg.nt .sa-pop { transition: none !important; }
+.sa-card { opacity: 0; transition: opacity .5s; pointer-events: none; }
+.sa-card.on { opacity: 1; }
+.sa-card .sa-cbg { fill: #fff; stroke: #0F6E64; stroke-width: 2; }
+.sa-ct { font: 800 16px system-ui, sans-serif; fill: #0F6E64; }
+.sa-tl { transition: opacity .3s; } .sa-tl.z { opacity: .45; }
+.sa-ring { stroke: #CBD5E1; stroke-width: 2.5; stroke-dasharray: 4 5; }
+.sa-arc { fill: none; stroke: transparent; stroke-width: 5; stroke-linecap: round; transition: stroke .3s; }
+.sa-arc.on { stroke: #0F6E64; }
+.sa-arh { fill: none; stroke: #94A3B8; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sa-el { font: 700 10px system-ui, sans-serif; fill: #64748B; letter-spacing: .5px; text-transform: uppercase; }
+.sa-en { font: 800 13px system-ui, sans-serif; fill: #94A3B8; transition: fill .3s; }
+.sa-enon .sa-en { fill: #0F6E64; }
+.sa-leg { margin: 0; font-size: 12.5px; color: var(--muted); text-align: center; line-height: 1.5; }
+.sa-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #1E293B; margin: 0 4px 0 6px; vertical-align: 0; }
+.sa-dot.b { background: #2F6FDE; }
+.pa-steps.sm { gap: 4px; }
+.pa-steps.sm button { width: 28px; height: 28px; font-size: 13px; }
+@media (prefers-reduced-motion: reduce) { .sa-popa.pop { animation: none; } .sa-ch { transition: none; } }
+.ov3gr { transition: opacity .8s; }
+.pa-zoom.zoomed .ov3gr { opacity: 0; }

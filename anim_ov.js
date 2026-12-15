@@ -55,12 +55,12 @@
   function drawWorld(svg) {
     /* ---------- Zelle und Mitochondrium ---------- */
     mk('rect', { x: -60, y: -60, width: 480, height: 520, fill: '#EAF2F7' }, svg);
-    [[30, 40], [300, 60], [250, 150], [40, 170], [330, 130], [110, 180], [200, 30], [80, 70]].forEach(function (p) { mk('circle', { cx: p[0], cy: p[1], r: 2.2, fill: '#C7D7E2' }, svg); });
+    [[30, 40], [300, 60], [250, 150], [40, 170], [330, 130], [110, 180], [200, 30], [80, 70]].forEach(function (p) { mk('circle', { cx: p[0], cy: p[1], r: 2.2, fill: '#C7D7E2', class: 'ov3gr' }, svg); });
     mk('rect', { x: 20, y: 210, width: 320, height: 160, rx: 80, fill: '#F6CF9C', stroke: '#C26E22', 'stroke-width': 3 }, svg);
     mk('path', { d: innerPath(), fill: '#FFF4E4', stroke: '#A95A16', 'stroke-width': 2.4, 'stroke-linejoin': 'round' }, svg);
-    [[58, 262], [92, 330], [152, 252], [196, 336], [235, 255], [282, 330], [306, 262], [118, 296]].forEach(function (p) { mk('circle', { cx: p[0], cy: p[1], r: 2.4, fill: '#E3B47E' }, svg); });
-    [[70, 316], [264, 300], [170, 318]].forEach(function (p) { mk('circle', { cx: p[0], cy: p[1], r: 1.6, fill: '#B9773A' }, svg); mk('circle', { cx: p[0] + 3.5, cy: p[1] + 1, r: 1.2, fill: '#B9773A' }, svg); });
-    mk('path', { d: 'M284 300c4-8 14-8 16 0s-6 12-10 8-12 0-6-8', fill: 'none', stroke: '#8E4B12', 'stroke-width': 1.3 }, svg);
+    [[58, 262], [92, 330], [152, 252], [196, 336], [235, 255], [282, 330], [306, 262], [118, 296]].forEach(function (p) { mk('circle', { cx: p[0], cy: p[1], r: 2.4, fill: '#E3B47E', class: 'ov3gr' }, svg); });
+    [[70, 316], [264, 300], [170, 318]].forEach(function (p) { mk('circle', { cx: p[0], cy: p[1], r: 1.6, fill: '#B9773A', class: 'ov3gr' }, svg); mk('circle', { cx: p[0] + 3.5, cy: p[1] + 1, r: 1.2, fill: '#B9773A', class: 'ov3gr' }, svg); });
+    mk('path', { d: 'M284 300c4-8 14-8 16 0s-6 12-10 8-12 0-6-8', fill: 'none', stroke: '#8E4B12', 'stroke-width': 1.3, class: 'ov3gr' }, svg);
     /* Strukturbeschriftung (Überblick) */
     var world = {};
     world.lab = mk('g', { class: 'ov3w' }, svg);

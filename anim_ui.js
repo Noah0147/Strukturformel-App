@@ -39,9 +39,9 @@
 
   /* ---------- Zoom-Schritt für die Zellatmung ---------- */
   var INTRO = {
-    mountGly: { cx: 290, cy: 122, w: 190, glc: true, d: 'Die Glykolyse läuft im <b>Cytosol</b> ab, außerhalb des Mitochondriums. Die Kamera zoomt dorthin.' },
-    mountPdh: { cx: 64, cy: 290, w: 50, d: 'Die Pyruvat-Dehydrogenase sitzt in der <b>Matrix</b>, dem Innenraum des Mitochondriums. Die Kamera zoomt dorthin.' },
-    mountTca: { cx: 60, cy: 292, w: 44, d: 'Der Citratzyklus läuft in der <b>Matrix</b> des Mitochondriums ab. Die Kamera zoomt dorthin.' },
+    mountGly: { cx: 290, cy: 104, w: 110, glc: true, d: 'Die Glykolyse läuft im <b>Cytosol</b> ab, außerhalb des Mitochondriums. Die Kamera zoomt dorthin.' },
+    mountPdh: { cx: 64, cy: 290, w: 40, d: 'Die Pyruvat-Dehydrogenase sitzt in der <b>Matrix</b>, dem Innenraum des Mitochondriums. Die Kamera zoomt dorthin.' },
+    mountTca: { cx: 60, cy: 292, w: 36, d: 'Der Citratzyklus läuft in der <b>Matrix</b> des Mitochondriums ab. Die Kamera zoomt dorthin.' },
     mountEtc: { cx: 200, cy: 220.3, w: 28, d: 'Die Atmungskette sitzt in der <b>inneren Membran</b>, vor allem in den Cristae. Die Kamera zoomt auf die Membran.' }
   };
   function mk(tag, a, p) { var e = document.createElementNS(NS, tag), k; for (k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
@@ -51,7 +51,7 @@
     var stage = box.querySelector('.pa-stage'), asvg = stage.querySelector('svg'), steps = box.querySelector('#pa-steps');
     var vb = (asvg.getAttribute('viewBox') || '0 0 720 592').split(/\s+/).map(Number), A = vb[2] / vb[3];
     function cam(cx, cy, w) { var h = w / A; return [cx - w / 2, cy - h / 2, w, h]; }
-    var C0 = cam(180, 262, 384), C1 = cam(cfg.cx, cfg.cy, cfg.w);
+    var C0 = A >= 1 ? cam(180, 262, 384) : cam(180, 250, 372), C1 = cam(cfg.cx, cfg.cy, cfg.w);
     /* Überlagerte Welt-Zeichnung */
     var z = mk('svg', { class: 'pa-zoom', viewBox: C0.join(' '), preserveAspectRatio: 'xMidYMid slice', 'aria-hidden': 'true' });
     stage.insertBefore(z, stage.firstChild.nextSibling);
@@ -82,7 +82,7 @@
       cap.t.textContent = T('Wo findet das statt?'); cap.d.innerHTML = T(cfg.d);
       [].forEach.call(steps.querySelectorAll('[data-s]'), function (b) { b.setAttribute('aria-current', 'false'); });
       zb.setAttribute('aria-current', 'step');
-      z.classList.add('nt'); z.style.opacity = 1; setVB(C0); wl.lab.classList.add('on'); void z.getBoundingClientRect(); z.classList.remove('nt');
+      z.classList.add('nt'); z.classList.remove('zoomed'); z.style.opacity = 1; setVB(C0); wl.lab.classList.add('on'); void z.getBoundingClientRect(); z.classList.remove('nt');
       if (box._sync) box._sync();
     }
     function leave(playAfter) {
@@ -100,7 +100,7 @@
     }
     function zoom() {
       if (zooming) return; zooming = true;
-      wl.lab.classList.remove('on');
+      wl.lab.classList.remove('on'); z.classList.add('zoomed');
       var t0 = null, ms = 2200;
       function fr(ts) {
         if (!box.isConnected || !zooming) return; if (t0 == null) t0 = ts;
@@ -118,7 +118,7 @@
       if (b === zb) { e.stopPropagation(); enter(); return; }
       if (b.id === 'pa-prev' && !on) {
         var first = steps.querySelector('[data-s="0"]'), r = box.querySelector('#pa-r');
-        if (first && first.getAttribute('aria-current') === 'step' && r && parseFloat(r.value) < 1.2) { e.stopPropagation(); enter(); }
+        if (first && first.getAttribute('aria-current') === 'step' && (!r || parseFloat(r.value) < 1.2)) { e.stopPropagation(); enter(); }
         return;
       }
       if (on && (b.hasAttribute('data-s') || b.id === 'pa-next')) { var wasZ = zooming; leave(false); if (b.id === 'pa-next') { e.stopPropagation(); if (wasZ) anim.set(true); } }

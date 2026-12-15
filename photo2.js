@@ -410,14 +410,14 @@
     ['cc', 'p', CCC, '#fff', 'cyt c', 'Cytochrom c', 'Beweglicher Elektronenüberträger im Intermembranraum. Er trägt immer nur ein Elektron, gezeigt ist vereinfacht das Elektronenpaar. Beladen ist er blau.', null],
     ['nadh', 'p', NADC, '#fff', 'NADH', 'NADH und NAD⁺', 'NADH liefert zwei Elektronen an Komplex I und wird zu NAD⁺.', null],
     ['cx', 'p', CXF, '#fff', 'I–IV', 'Komplexe I bis IV', 'I: NADH-Dehydrogenase, II: Succinat-Dehydrogenase, III: Cytochrom-bc₁-Komplex, IV: Cytochrom-c-Oxidase. I, III und IV pumpen H⁺, II pumpt nicht.', null],
-    ['v', 'p', VF, '#fff', 'V', 'ATP-Synthase', 'Nutzt den H⁺-Fluss zur Bildung von ATP aus ADP + Pᵢ.', null],
+    ['v', 'p', VF, '#fff', 'V', 'ATP-Synthase', 'Rotationsmotor wie bei der Photosynthese: H⁺ drehen den c-Ring in F₀ (im Mitochondrium 8 Untereinheiten). F₁ hat 3 β-Zentren (offen → lose → fest), pro 120° entsteht 1 ATP. Mit dem Phosphat-Transport braucht man ca. 4 H⁺ pro ATP; die Animation dreht vereinfacht 30° pro H⁺.', null],
     ['atp', 'p', ATPC, '#fff', 'ATP', 'ATP', 'Energiewährung der Zelle. Hier gerundete Lehrbuchwerte: 2,5 pro NADH, 1,5 pro FADH₂.', null],
     ['o2', 'p', OXC, '#fff', 'O_2', 'Sauerstoff', 'Letzter Elektronenakzeptor: Er wird mit Elektronen und H⁺ zu Wasser reduziert.', null]
   ];
   var EDOT = (function () {
-    var xs = [46, 61, 76, 91, 258, 273, 288, 303, 438, 453], ky = [322, 322, 322, 322, 298, 298, 298, 298, 298, 298], i, out = [], pe = [[], []];
+    var xs = [46, 61, 76, 91, 258, 273, 288, 303, 438, 453], ky = [322, 322, 322, 322, 298, 298, 298, 298, 298, 298], i, out = [], pe = [[], []], fl = [];
     function pump(k, p, a) { var x = xs[k]; a.push([p, x, ky[k], 0], [p + 0.12, x, ky[k], 1], [p + 0.95, x, 118, 1]); }
-    function flow(k, f, a) { var x = xs[k]; a.push([f, x, 118, 1], [f + 0.3, x, 96, 1], [f + 1.5, 576, 96, 1], [f + 1.8, 576, 190, 1], [f + 2.3, 576, 268, 1], [f + 2.5, 576, 268, 0]); }
+    function flow(k, f, a) { fl.push(f); var x = xs[k]; a.push([f, x, 118, 1], [f + 0.3, x, 96, 1], [f + 1.5, 576, 96, 1], [f + 1.8, 576, 190, 1], [f + 2.3, 576, 268, 1], [f + 2.5, 576, 268, 0]); }
     var t1p = [ES.e0 + 0.1, ES.e1 + 0.1, ES.e2 + 0.1], t1f = [12.2, 15.2, 18.2], t2p = [ES.e5 + 0.1, ES.e6 + 0.1], t2f = [29.6, 32.6];
     var groups1 = [[0, 1, 2, 3], [4, 5, 6, 7], [8, 9]], groups2 = [[4, 5, 6, 7], [8, 9]];
     for (i = 0; i < 10; i++) out[i] = [[0, xs[i], ky[i], 0]];
@@ -425,7 +425,7 @@
     groups1.forEach(function (g, gi) { g.forEach(function (k, j) { flow(k, t1f[gi] + 0.45 * j, out[k]); }); });
     groups2.forEach(function (g, gi) { g.forEach(function (k, j) { pump(k, t2p[gi] + 0.18 * j, out[k]); pe[1].push(t2p[gi] + 0.18 * j + 0.95); }); });
     groups2.forEach(function (g, gi) { g.forEach(function (k, j) { flow(k, t2f[gi] + 0.45 * j, out[k]); }); });
-    return { kf: out, pe: pe[0].concat(pe[1]) };
+    return { kf: out, pe: pe[0].concat(pe[1]), fl: fl };
   })();
   /* Träger: Flug von 'from' nach 'to', Reaktion bei ev, danach Abgang nach 'out' */
   var ETK = [
@@ -434,10 +434,10 @@
     { from: [190, 470], to: [190, 358], a: 22.5, b: 23.5, ev: ES.eS, o0: 24.5, o1: 25.4, out: [190, 470], s: ['Succinat', 'Fumarat'], w: [84, 84], f: [CC.c, CC.c] },
     { from: [420, 470], to: [420, 352], a: 26.4, b: 27.5, ev: ES.e6, o0: 28.5, o1: 29.4, out: [420, 470], s: ['½ O_2', 'H_2O'], w: [66, 58], f: [OXC, WC] }
   ];
-  ES.g1.forEach(function (ev, i) { ETK.push({ from: [760, 352], to: [640, 352], a: ev - 1.3, b: ev - 0.4, ev: ev, o0: ev + 0.4, o1: ev + 1.4, out: [640, 440], s: ['ADP + P_i', i === 2 ? '½ ATP' : 'ATP'], w: [96, i === 2 ? 66 : 50], f: ['#B89A5A', ATPC] }); });
-  ES.g2.forEach(function (ev, i) { ETK.push({ from: [760, 352], to: [640, 352], a: ev - 1.3, b: ev - 0.4, ev: ev, o0: ev + 0.4, o1: ev + 1.4, out: [640, 440], s: ['ADP + P_i', i === 1 ? '½ ATP' : 'ATP'], w: [96, i === 1 ? 66 : 50], f: ['#B89A5A', ATPC] }); });
+  ES.g1.forEach(function (ev, i) { ETK.push({ from: [760, 410], to: [664, 410], a: ev - 1.3, b: ev - 0.4, ev: ev, o0: ev + 0.4, o1: ev + 1.4, out: [664, 480], s: ['ADP + P_i', i === 2 ? '½ ATP' : 'ATP'], w: [96, i === 2 ? 66 : 50], f: ['#B89A5A', ATPC] }); });
+  ES.g2.forEach(function (ev, i) { ETK.push({ from: [760, 410], to: [664, 410], a: ev - 1.3, b: ev - 0.4, ev: ev, o0: ev + 0.4, o1: ev + 1.4, out: [664, 480], s: ['ADP + P_i', i === 1 ? '½ ATP' : 'ATP'], w: [96, i === 1 ? 66 : 50], f: ['#B89A5A', ATPC] }); });
   var EGL = [[1.5, 2.6, [80, 253]], [4.8, 5.9, [300, 241]], [8.9, 10.0, [420, 241]], [23.7, 24.8, [190, 286]], [25.5, 26.6, [300, 241]], [27.7, 28.8, [420, 241]]];
-  ES.g1.concat(ES.g2).forEach(function (ev) { EGL.push([ev - 0.5, ev + 0.5, [590, 300]]); });
+  ES.g1.concat(ES.g2).forEach(function (ev) { EGL.push([ev - 0.5, ev + 0.5, [593, 322]]); });
   var EQK = [[0, EQ, QY, 1], [3.8, EQ, QY, 1], [5.0, EQ3, QY, 1], [6.0, EQ3, QY, 1], [7.1, EQ, QY, 1], [22.8, EQ, QY, 1], [23.6, EQ2, QY, 1], [24.4, EQ2, QY, 1], [25.6, EQ3, QY, 1], [26.5, EQ3, QY, 1], [27.6, EQ, QY, 1]];
   var ECK = [[0, CY0, CYY, 1], [7.6, CY0, CYY, 1], [8.8, CY1, CYY, 1], [10.2, CY1, CYY, 1], [11.4, CY0, CYY, 1], [26.5, CY0, CYY, 1], [27.7, CY1, CYY, 1], [29.0, CY1, CYY, 1], [30.2, CY0, CYY, 1]];
   function fmtN(x) { return String(x).replace('.', window.I18N && I18N.lang === 'en' ? '.' : ','); }
@@ -465,9 +465,24 @@
         cx(160, 250, 60, 72, 'II', 190, 288, '#7C4DFF');
         cx(250, 190, 100, 102, 'III', 330, 246, '#D97706');
         cx(380, 190, 80, 102, 'IV', 405, 246, '#1F9D55');
-        cx(558, 190, 64, 80, 'V', 609, 230, '#C2410C');
-        el('rect', { x: 584, y: 268, width: 12, height: 10, fill: '#C2410C' }, svg);
-        el('ellipse', { cx: 590, cy: 298, rx: 40, ry: 30, fill: '#EA580C' }, svg);
+        /* ATP-Synthase wie bei der Photosynthese: F0 = c-Ring (8 Untereinheiten) + a-Untereinheit, F1 = Kopf mit 3 β-Zentren */
+        var AT = '#B5651D';
+        el('rect', { x: 628, y: 194, width: 30, height: 72, rx: 9, fill: AT }, svg);
+        ctext(svg, 643, 230, 'a', 16, '#fff', 800);
+        el('polyline', { points: '643,266 643,300 626,314', fill: 'none', stroke: AT, 'stroke-width': 6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, svg);
+        el('rect', { x: 562, y: 194, width: 62, height: 72, rx: 12, fill: '#C2410C' }, svg);
+        ctext(svg, 593, 214, 'F_0', 17, '#fff', 800);
+        S.cs = []; for (i = 0; i < 8; i++) S.cs.push(el('circle', { cy: 248, r: 5, fill: '#7A3E08' }, svg));
+        el('rect', { x: 589, y: 266, width: 8, height: 16, fill: '#7A3E08' }, svg);
+        el('circle', { cx: 593, cy: 322, r: 42, fill: '#FDE7CF', stroke: '#C2410C', 'stroke-width': 2 }, svg);
+        el('circle', { cx: 593, cy: 322, r: 6, fill: '#7A3E08' }, svg);
+        S.site = [[611, 332.5, 30], [593, 301, -90], [575, 332.5, 150]].map(function (p) {
+          var g = { c: p, body: el('path', { fill: K.BETA[0], stroke: 'rgba(0,0,0,.28)', 'stroke-width': 1.5, 'stroke-linejoin': 'round' }, svg) };
+          g.adp = el('g', { opacity: 0 }, svg); el('circle', { cx: 0, cy: 0, r: 4.5, fill: '#7F8E95', stroke: '#fff', 'stroke-width': 1 }, g.adp); el('circle', { cx: 7, cy: 0, r: 3.3, fill: '#C9D2D6', stroke: '#fff', 'stroke-width': 1 }, g.adp);
+          g.atp = el('circle', { r: 6.2, fill: '#B7791F', stroke: '#fff', 'stroke-width': 1.2, opacity: 0 }, svg);
+          return g;
+        });
+        ctext(svg, 593, 378, 'F_1', 15, '#7A400A', 800);
         el('rect', { x: 0, y: 548, width: W, height: 64, fill: '#FFFFFF' }, svg);
         el('line', { x1: 0, y1: 548, x2: W, y2: 548, stroke: '#DDE3E0' }, svg);
         S.res = [['H^+ gepumpt', HC, 120], ['H_2O', WC, 360], ['ATP', ATPC, 600]].map(function (r) {
@@ -498,6 +513,24 @@
         var gw = null, gp = null;
         EGL.forEach(function (e) { if (!gw && tt >= e[0] && tt < e[1]) { gw = [e[0], e[1]]; gp = e[2]; } });
         setGlow(S, tt, gw, gp, AC);
+        /* c-Ring: vereinfacht 30° pro H⁺ (≈ 4 H⁺ pro ATP inkl. Phosphat-Transport), F1: pro 120° ein ATP */
+        var phi = 0; EDOT.fl.forEach(function (f) { phi += 30 * ez(seg(tt, f + 1.8, f + 2.3)); });
+        S.cs.forEach(function (c, k) {
+          var th = (k * 45 + phi) * Math.PI / 180, cs = Math.cos(th);
+          c.setAttribute('cx', (593 + 22 * Math.sin(th)).toFixed(1)); c.setAttribute('r', (5 * (0.7 + 0.3 * cs)).toFixed(2)); c.setAttribute('opacity', cs > 0 ? (0.4 + 0.6 * cs).toFixed(2) : 0);
+        });
+        S.site.forEach(function (g, k) {
+          var u = (((K.SBASE[k] + phi / 120) % 3) + 3) % 3, h, col, w, a = g.c[2] * Math.PI / 180, ix = g.c[0] - 5 * Math.cos(a), iy = g.c[1] - 5 * Math.sin(a), B = K.BETA;
+          if (u < 1) { h = 40 - 18 * ez(u); col = K.mix(B[0], B[1], ez(u)); }
+          else if (u < 2) { h = 22 - 18 * ez(u - 1); col = K.mix(B[1], B[2], ez(u - 1)); }
+          else if (u < 2.7) { h = 4; col = B[2]; }
+          else { w = ez((u - 2.7) / 0.3); h = 4 + 36 * w; col = K.mix(B[2], B[0], w); }
+          g.body.setAttribute('d', K.pac(g.c[0], g.c[1], 14, g.c[2], h)); g.body.setAttribute('fill', col);
+          g.adp.setAttribute('transform', 'translate(' + (ix - 3.5).toFixed(1) + ' ' + iy.toFixed(1) + ')');
+          g.adp.setAttribute('opacity', (seg(u, 0.3, 0.45) * (1 - seg(u, 1.55, 1.75))).toFixed(2));
+          g.atp.setAttribute('cx', ix.toFixed(1)); g.atp.setAttribute('cy', iy.toFixed(1));
+          g.atp.setAttribute('opacity', (seg(u, 1.6, 1.8) * (1 - seg(u, 2.8, 3.0))).toFixed(2));
+        });
         var np = 0, nw = (tt >= ES.e2) + (tt >= ES.e6), na = (tt >= ES.g1[0]) + (tt >= ES.g1[1]) + 0.5 * (tt >= ES.g1[2]) + (tt >= ES.g2[0]) + 0.5 * (tt >= ES.g2[1]);
         EDOT.pe.forEach(function (e) { if (tt >= e) np++; });
         var cnt = [np, nw, na], txt = [String(np), String(nw), na ? '≈ ' + fmtN(na) : '0'];
