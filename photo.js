@@ -4,7 +4,7 @@
   'use strict';
   var NS = 'http://www.w3.org/2000/svg', TL = 44, TC = 36.5, W = 720, Y0 = 20, H = 556;
   var C = { lumen: '#E6F0FB', lumenH: '#F3B7AE', stroma: '#E7F3E1', mem: '#E9D6A4', memLine: '#C9AE6A', ps: '#3F8A4E', b6f: '#8A5FB5', atp: '#E08A2C',
-    e: '#1B3A8A', h: '#D0402F', ph: '#F2B600', water: '#4E9AD6', ink: '#1E2B33', mute: '#4D5B63', pq: '#B97B2E', pc: '#3D7BD6', fd: '#C75B7A', fnr: '#7A6A3A', nadp: '#8E989E', nadph: '#2E9E5B' };
+    e: '#1B3A8A', h: '#D0402F', ph: '#F2B600', water: '#4E9AD6', ink: '#1E2B33', mute: '#4D5B63', pq: '#B97B2E', pc: '#3D7BD6', fd: '#C75B7A', fnr: '#7A6A3A', nadp: '#8E989E', nadph: '#1F9D55' };
   var FONT = 'system-ui, -apple-system, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif';
 
   /* Die App hat globale CSS-Regeln für svg text/line (Schrift, Strich). Diese Eigenschaften setzen wir inline, damit sie gewinnen. */
@@ -78,6 +78,14 @@
   function ctext(parent, cx, cy, s, size, fill, weight) {
     var t = el('text', { 'font-size': size, fill: fill, 'font-weight': weight || 700, 'font-family': FONT }, parent);
     t._p = { cx: cx, cy: cy, size: size, weight: weight || 700 }; setC(t, s); return t;
+  }
+  /* Kopfzeile wie in der Übersichts-Animation: Überschrift als Kapsel, Bezugsgröße rechts */
+  function headPill(svg, title, right, bg) {
+    el('rect', { x: 0, y: Y0, width: W, height: 36, fill: bg }, svg);
+    var tw = width(T(title), 16, 800) + 34;
+    el('rect', { x: 14, y: 23, width: tw, height: 30, rx: 15, fill: '#FFFFFF', stroke: '#0F6E64', 'stroke-width': 2.5 }, svg);
+    ctext(svg, 14 + tw / 2, 38, title, 16, '#0F6E64', 800);
+    text(svg, W - 14, 43, right, 14, '#4D5B63', 700, 'end');
   }
   function setC(t, s) {
     if (t._s === s) return; t._s = s; s = T(s);
@@ -607,7 +615,7 @@
   /* ================= Dunkelreaktion: Calvin-Zyklus (pro 3 CO₂) ================= */
   var TCV = 38.5;
   var CP = { ru: [360, 160], pga: [536, 246], bpg: [469, 386], g3p: [251, 386], ru5: [184, 246], m1: [469, 184], m2: [536, 324], m3: [360, 410], m4: [184, 324], m5: [251, 184], src: [360, 285] };
-  var OLIVE = '#2A8A47', PH = ['#D93025', '#D93025', '#D93025'], GRAY = '#8A959C', CC = { c: '#4A5A66', r: '#D65A4A', p: '#E08A2C', atp: '#C0561F', gr: '#8E989E' };
+  var OLIVE = '#2A8A47', PH = ['#D93025', '#D93025', '#D93025'], GRAY = '#8A959C', CC = { c: '#334155', r: '#E8590C', p: '#E08A2C', atp: '#B7791F', gr: '#8E989E' };
   var CENZ = { rubisco: [360, 72, 104, 28, 'RubisCO'], pgk: [652, 322, 100, 30, 'PGK'], gapdh: [360, 462, 100, 30, 'GAPDH'], regen: [88, 322, 112, 30, 'Regeneration'], prk: [190, 150, 90, 30, 'PRK'], src: [360, 285, 150, 56, ''] };
   var CFLASH = [[1.6, 2.9, 'RubisCO', OLIVE, 'rubisco']];
   var CSTEPS = [
@@ -1014,12 +1022,8 @@
     function build() {
       var k, y1 = GY(1), y5 = GY(5), y10 = GY(10);
       svg.setAttribute('viewBox', '0 ' + Y0 + ' ' + W + ' ' + (H + 36));
-      el('rect', { y: Y0, width: W, height: H + 36, fill: '#FBFCFB' }, svg);
-      el('rect', { x: 0, y: 56, width: W, height: 492, fill: '#EDF3F8' }, svg);
-      el('rect', { x: 0, y: 20, width: W, height: 36, fill: '#FFFFFF' }, svg);
-      el('line', { x1: 0, y1: 56, x2: W, y2: 56, stroke: '#DDE3E0' }, svg);
-      text(svg, 12, 43, 'Glykolyse im Cytosol', 14, C.mute, 700);
-      text(svg, W - 12, 43, 'pro Glucose', 14, C.mute, 700, 'end');
+      el('rect', { y: Y0, width: W, height: H + 36, fill: '#EAF2F7' }, svg);
+      headPill(svg, 'Glykolyse im Cytosol', 'pro Glucose', '#EAF2F7');
       el('line', { x1: GX, y1: y1, x2: GX, y2: y10, stroke: GRAY, 'stroke-width': 3, 'stroke-dasharray': '3 8', 'stroke-linecap': 'round' }, svg);
       S.arcs = [[y1, y5], [y5, y10]].map(function (a) { return el('line', { x1: GX, y1: a[0], x2: GX, y2: a[1], stroke: PH[0], 'stroke-width': 6, 'stroke-linecap': 'round', opacity: 0 }, svg); });
       [1, 2, 3, 4, 5, 6, 7, 8, 9].forEach(function (s) { el('path', { d: 'M-8 -6 L8 -6 L0 7 Z', fill: GRAY, transform: 'translate(' + GX + ' ' + GR(s).toFixed(1) + ')' }, svg); });
@@ -1079,8 +1083,8 @@
       S.bil.setAttribute('opacity', bo.toFixed(2));
       dyn.setAttribute('opacity', ((1 - 0.9 * bo) * (1 - seg(tt, TG - 0.7, TG))).toFixed(2));
       /* Beschriftungen erscheinen, sobald das Molekül den Zustand erreicht */
-      for (i = 0; i < 10; i++) S.lab[i].setAttribute('opacity', (0.3 + 0.7 * seg(tt, G.lab[i] - 0.3, G.lab[i])).toFixed(2));
-      S.lab[4].setAttribute('opacity', (tt < ev[5] ? 0.3 + 0.7 * seg(tt, G.lab[4] - 0.3, G.lab[4]) : 0).toFixed(2));
+      for (i = 0; i < 10; i++) S.lab[i].setAttribute('opacity', (0.45 + 0.55 * seg(tt, G.lab[i] - 0.3, G.lab[i])).toFixed(2));
+      S.lab[4].setAttribute('opacity', (tt < ev[5] ? 0.45 + 0.55 * seg(tt, G.lab[4] - 0.3, G.lab[4]) : 0).toFixed(2));
       S.lab5.setAttribute('opacity', seg(tt, ev[5], ev[5] + 0.3).toFixed(2));
       /* Hauptkette: Form nach Ereigniszeit */
       var fm = tt < ev[1] ? [6, 0, 0, 0, 0, ''] : tt < ev[3] ? [6, 0, 1, 0, 0, ''] : tt < ev[4] ? [6, 1, 1, 0, 0, ''] : [3, 0, 1, 0, 0, ''];
@@ -1213,5 +1217,5 @@
   window.PATHWAYS = (window.PATHWAYS || []).concat([ps]);
   window.PhotoAnim = { mount: function (box, cb) { new Anim(box, cb); }, mountCalvin: function (box) { new CalvinAnim(box); }, mountGly: function (box) { new GlyAnim(box); },
     /* Hilfsfunktionen für photo2.js (weitere Animationen im gleichen Stil) */
-    K: { el: el, seg: seg, ez: ez, lin: lin, put: put, pop: pop, text: text, ctext: ctext, setC: setC, width: width, pill: pill, setTok: setTok, html: html, mix: mix, C: C, CC: CC, PH: PH, GRAY: GRAY, OLIVE: OLIVE, W: W, Y0: Y0, H: H } };
+    K: { el: el, seg: seg, ez: ez, lin: lin, put: put, pop: pop, text: text, ctext: ctext, setC: setC, width: width, pill: pill, setTok: setTok, html: html, mix: mix, head: headPill, C: C, CC: CC, PH: PH, GRAY: GRAY, OLIVE: OLIVE, W: W, Y0: Y0, H: H } };
 })();

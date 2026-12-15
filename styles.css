@@ -711,7 +711,13 @@ header .hrow { border: 0; background: transparent; padding: 0; cursor: default; 
 
 /* Großer Play-Button auf Animationen */
 .pa-stage { position: relative; cursor: pointer; }
-.pa-big { position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; margin: -38px 0 0 -38px; border-radius: 50%; border: 0; padding: 0; display: grid; place-items: center; background: rgba(15, 110, 100, .92); box-shadow: 0 6px 18px rgba(0, 0, 0, .25), 0 0 0 6px rgba(255, 255, 255, .7); cursor: pointer; animation: pabig .25s ease-out; }
-.pa-big svg { width: 38px; height: 38px; fill: #fff; margin-left: 5px; }
+.pa-big { position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; margin: -38px 0 0 -38px; border-radius: 50%; border: 0; padding: 0; display: flex; align-items: center; justify-content: center; background: rgba(15, 110, 100, .92); box-shadow: 0 6px 18px rgba(0, 0, 0, .25), 0 0 0 6px rgba(255, 255, 255, .7); cursor: pointer; animation: pabig .25s ease-out; z-index: 2; }
+.pa-big svg { display: block; width: 40px; height: 40px; fill: #fff; }
 .pa-big:active { transform: scale(.94); }
 @keyframes pabig { from { transform: scale(.6); opacity: 0; } }
+/* Zoom-Schritt (Ort des Prozesses) */
+.pa-zoom { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity .9s ease; pointer-events: none; z-index: 1; }
+.pa-zoom.nt { transition: none; }
+.pa-zb svg, .pa-nz { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.pa-n .pa-nz { width: 20px; height: 20px; }
+.pa-zb { display: inline-flex; align-items: center; justify-content: center; }

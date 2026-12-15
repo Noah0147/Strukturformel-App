@@ -81,12 +81,8 @@
 
   /* Gemeinsame Zeichenteile */
   function frameBg(svg, title, right, bodyFill, bodyH) {
-    el('rect', { y: Y0, width: W, height: H + 36, fill: '#FBFCFB' }, svg);
-    el('rect', { x: 0, y: 56, width: W, height: bodyH, fill: bodyFill }, svg);
-    el('rect', { x: 0, y: 20, width: W, height: 36, fill: '#FFFFFF' }, svg);
-    el('line', { x1: 0, y1: 56, x2: W, y2: 56, stroke: '#DDE3E0' }, svg);
-    text(svg, 12, 43, title, 14, C.mute, 700);
-    text(svg, W - 12, 43, right, 14, C.mute, 700, 'end');
+    el('rect', { y: Y0, width: W, height: H + 36, fill: bodyFill }, svg);
+    K.head(svg, title, right, bodyFill);
   }
   function bottomBar(svg, y0, items) {
     el('rect', { x: 0, y: y0, width: W, height: 612 - y0, fill: '#FFFFFF' }, svg);
@@ -190,7 +186,7 @@
       build: function (svg, S) {
         var k;
         svg.setAttribute('viewBox', '0 ' + Y0 + ' ' + W + ' ' + (H + 36));
-        frameBg(svg, 'Pyruvat-Dehydrogenase-Komplex in der Matrix', 'pro Pyruvat', '#EDF3EA', 492);
+        frameBg(svg, 'Pyruvat-Dehydrogenase-Komplex in der Matrix', 'pro Pyruvat', '#FFF4E4', 492);
         el('line', { x1: PX, y1: PYk(1), x2: PX, y2: PYk(4), stroke: GRAY, 'stroke-width': 3, 'stroke-dasharray': '3 8', 'stroke-linecap': 'round' }, svg);
         [1, 2, 3].forEach(function (s) { el('path', { d: 'M-8 -6 L8 -6 L0 7 Z', fill: GRAY, transform: 'translate(' + PX + ' ' + PRk(s).toFixed(1) + ')' }, svg); });
         S.lab = PLAB.map(function (s, i) { var w = width(s, 16, 800), tx = ctext(svg, 300 - w / 2, PYk(i + 1), s, 16, C.ink, 800); return tx; });
@@ -208,7 +204,7 @@
         var bo = seg(tt, P.gs[4], P.gs[4] + 0.6) * (1 - seg(tt, dur - 0.9, dur - 0.3));
         S.bil.setAttribute('opacity', bo.toFixed(2));
         S.dyn.setAttribute('opacity', ((1 - bo) * (1 - seg(tt, dur - 0.7, dur))).toFixed(2));
-        for (i = 0; i < 4; i++) S.lab[i].setAttribute('opacity', (0.3 + 0.7 * seg(tt, P.lab[i] - 0.3, P.lab[i])).toFixed(2));
+        for (i = 0; i < 4; i++) S.lab[i].setAttribute('opacity', (0.45 + 0.55 * seg(tt, P.lab[i] - 0.3, P.lab[i])).toFixed(2));
         /* Kette: drei Perlen (erste rot = Carboxy-C), nach der Decarboxylierung zwei */
         var after1 = tt >= E1;
         beads(S.m, after1 ? [CC.c, CC.c] : [CC.r, CC.c, CC.c], '');
@@ -332,7 +328,7 @@
       build: function (svg, S) {
         var i;
         svg.setAttribute('viewBox', '0 ' + Y0 + ' ' + W + ' ' + (H + 36));
-        frameBg(svg, 'Citratzyklus in der Matrix', 'pro Acetyl-CoA', '#EDF3EA', 492);
+        frameBg(svg, 'Citratzyklus in der Matrix', 'pro Acetyl-CoA', '#FFF4E4', 492);
         el('circle', { cx: TX, cy: TY, r: TR, fill: 'none', stroke: GRAY, 'stroke-width': 3, 'stroke-dasharray': '3 8', 'stroke-linecap': 'round' }, svg);
         for (i = 0; i < 8; i++) { var q = rp(45 * i + 22.5, 0); el('path', { d: 'M-9 -8 L9 0 L-9 8 Z', fill: GRAY, transform: 'translate(' + q[0].toFixed(1) + ' ' + q[1].toFixed(1) + ') rotate(' + (45 * i + 22.5 + 0) + ')' }, svg); }
         var LP = [[345, 168], [440, 205], [462, 300], [430, 352], [350, 418], [278, 378], [245, 300], [290, 205]];
@@ -355,7 +351,7 @@
         var bo = seg(tt, TM.gs[8], TM.gs[8] + 0.6) * (1 - seg(tt, dur - 0.9, dur - 0.3));
         S.bil.setAttribute('opacity', bo.toFixed(2));
         S.dyn.setAttribute('opacity', ((1 - bo) * (1 - seg(tt, dur - 0.7, dur))).toFixed(2));
-        for (i = 0; i < 8; i++) S.lab[i].setAttribute('opacity', (0.3 + 0.7 * seg(tt, TM.lab[i] - 0.3, TM.lab[i])).toFixed(2));
+        for (i = 0; i < 8; i++) S.lab[i].setAttribute('opacity', (0.45 + 0.55 * seg(tt, TM.lab[i] - 0.3, TM.lab[i])).toFixed(2));
         /* Zustand */
         var st = tt < ev[0] ? 'oaa' : tt < ev[2] ? 'cit' : tt < ev[3] ? 'akg' : tt < ev[4] ? 'scoa' : tt < ev[5] ? 'suc' : tt < ev[6] ? 'fum' : tt < ev[7] ? 'suc' : 'oaa2';
         if (st === 'suc' && tt >= ev[6]) st = 'suc'; if (tt >= ev[6] && tt < ev[7]) st = 'suc';
@@ -392,7 +388,7 @@
   }
 
   /* ================= Atmungskette (pro Elektronenpaar: erst NADH, dann FADH2) ================= */
-  var BLUEE = '#2F6FDE', FADE = '#7C4DFF', HC = '#DC2626', CXF = '#4B7BE5', CXS = '#4B7BE5', VF = '#C2410C', VS = '#C2410C', NADC = '#1F9D55', OXC = '#2F6FDE', WC = '#14A5C8', ATPC = '#E6A100', QC = '#E6A100', CCC = '#E8590C';
+  var BLUEE = '#2F6FDE', FADE = '#7C4DFF', HC = '#DC2626', CXF = '#4B7BE5', CXS = '#4B7BE5', VF = '#C2410C', VS = '#C2410C', NADC = '#1F9D55', OXC = '#2F6FDE', WC = '#14A5C8', ATPC = '#B7791F', QC = '#D9A100', CCC = '#E8590C';
   var EQ = 154, EQ2 = 190, EQ3 = 222, QY = 226, CY0 = 336, CY1 = 396, CYY = 168;
   var ES = {
     gs: [0, 3.6, 7.4, 12.0, 22.2, 29.5, 36.6],
@@ -455,7 +451,7 @@
         var i;
         svg.setAttribute('viewBox', '0 ' + Y0 + ' ' + W + ' ' + (H + 36));
         frameBg(svg, 'Atmungskette an der inneren Membran', 'pro Elektronenpaar', '#FFF4E4', 492);
-        el('rect', { x: 0, y: 56, width: W, height: 144, fill: '#F6CF9C' }, svg);
+        el('rect', { x: 0, y: 20, width: W, height: 180, fill: '#F6CF9C' }, svg); K.head(svg, 'Atmungskette an der inneren Membran', 'pro Elektronenpaar', '#F6CF9C');
         el('rect', { x: 0, y: 200, width: W, height: 62, fill: '#EFC58F' }, svg);
         el('line', { x1: 0, y1: 201.5, x2: W, y2: 201.5, stroke: '#A95A16', 'stroke-width': 3 }, svg);
         el('line', { x1: 0, y1: 260.5, x2: W, y2: 260.5, stroke: '#A95A16', 'stroke-width': 3 }, svg);
