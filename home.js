@@ -24,7 +24,7 @@
     { tab: 'stats', ico: 'stats', t: 'Statistik', d: 'Dein Lernfortschritt und deine Erfolge.' }
   ];
   var STEPS = [
-    { tab: 'home', hl: 'tab-home', t: 'Willkommen!', d: 'Diese Kurzführung zeigt dir in fünf Schritten, was die App kann. Über die Leiste unten wechselst du jederzeit zwischen den Bereichen.' },
+    { tab: 'home', hl: 'tab-home', t: 'Willkommen!', d: 'Diese Kurzführung zeigt dir in fünf Schritten, was die App kann. Hier auf Start wartet dein Lernpfad mit kurzen Lektionen. Über die Leiste unten wechselst du jederzeit zwischen den Bereichen.' },
     { tab: 'learn', hl: 'tab-learn', t: 'Quiz', d: 'Du siehst eine Strukturformel und rätst erst, welches Molekül es ist. Dann drehst du die Karte um und bewertest, wie gut du es wusstest. Schwierige Karten kommen öfter wieder.' },
     { tab: 'db', hl: 'tab-db', t: 'Datenbank', d: 'Hier schlägst du jedes Molekül nach: Suchfeld und Kategorien helfen beim Finden, ein Tipp auf einen Eintrag zeigt Struktur und Details.' },
     { tab: 'path', hl: 'tab-path', t: 'Stoffwechsel', d: 'Glykolyse, Citratzyklus, Atmungskette, Photosynthese und mehr: als Schema, als Schritt-für-Schritt-Animation und mit Übungsfragen.' },
@@ -44,11 +44,10 @@
     }).join('') + '</div>';
   }
   function render() {
-    root.innerHTML = '<h2 class="hm-h">' + T('Willkommen') + '</h2>' + (seen ? tiles() + tourCard() : tourCard() + tiles());
+    root.innerHTML = (seen ? '' : tourCard()) + '<div id="hm-path"></div>' + (seen ? tourCard() : '');
+    if (window.Lessons) window.Lessons.render($('hm-path'));
     I18N.dom(root);
     root.onclick = function (e) {
-      var g = e.target.closest ? e.target.closest('[data-go]') : null;
-      if (g) { window.AppTab(g.getAttribute('data-go')); window.scrollTo(0, 0); return; }
       if (e.target.closest && e.target.closest('#hm-tour')) startTour();
     };
   }
