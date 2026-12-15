@@ -682,16 +682,15 @@ header .hrow { border: 0; background: transparent; padding: 0; cursor: default; 
 
 /* Übersichts-Animation (Weg der Glucose) */
 .ovz { fill: none; stroke: none; transition: fill .5s, stroke .5s; }
-.ovz.on { fill: #E3F1EE; stroke: #0F6E64; stroke-width: 2; stroke-dasharray: 6 5; }
-.ovl { font: 600 11px system-ui, sans-serif; fill: #5B6B76; }
-.ovm { transition: transform 1.1s ease, opacity .6s ease; }
-.ovm.o2, .ovm.h2o { transition: transform 1.1s ease, opacity .5s ease .8s; }
-.ovc { font: 800 12px system-ui, sans-serif; fill: #fff; }
-.ovc.dk { fill: #2F6FDE; }
+.ovz.on { fill: rgba(31, 157, 85, .16); stroke: #0F6E64; stroke-width: 2.5; stroke-dasharray: 7 5; }
+.ovl { font: 600 10px system-ui, sans-serif; fill: #4B5B66; }
+.ovm { transition: transform 1.2s ease, opacity .6s ease; }
+.ovm.slow { transition: transform 1.2s ease, opacity .6s ease .9s; }
+.ovc { font: 800 11.5px system-ui, sans-serif; }
+.ovb { font: 800 13px system-ui, sans-serif; fill: #0F6E64; }
 .ovr { transition: opacity .5s; }
 .ovr.spin { animation: ovs 2.4s linear infinite; }
 @keyframes ovs { to { stroke-dashoffset: -72; } }
-.ov-leg { gap: 4px 12px; font-size: 12.5px; color: var(--muted); }
-.ov-lg { display: inline-flex; align-items: center; gap: 5px; }
-.ov-lg i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
-@media (prefers-reduced-motion: reduce) { .ovr.spin { animation: none; } .ovm { transition: none; } }
+.imem .ims { stroke: #B5651D; stroke-width: 3.5; transition: stroke .5s, stroke-width .5s; }
+.imem.on .ims { stroke: #0F8A5F; stroke-width: 6; }
+@media (prefers-reduced-motion: reduce) { .ovr.spin { animation: none; } .ovm, .ovm.slow { transition: none; } }

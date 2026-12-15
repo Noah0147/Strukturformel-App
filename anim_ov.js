@@ -1,5 +1,5 @@
-/* Übersichts-Animation: der Weg der Glucose durch Cytosol, Matrix und innere Membran, ohne Einzelheiten.
-   Jeder Schritt legt Position und Sichtbarkeit aller Teile fest; CSS-Übergänge machen die Bewegung. */
+/* Übersichts-Animation: der Weg der Glucose durch Cytosol und Mitochondrium (Matrix, Cristae, innere Membran).
+   Jeder Schritt legt Position und Sichtbarkeit aller Teile fest, CSS-Übergänge erzeugen die Bewegung. */
 (function () {
   'use strict';
   var PA = window.PhotoAnim; if (!PA) return;
@@ -8,100 +8,104 @@
   function _(de, en) { tr[de] = en; return de; }
 
   var STEPS = [
-    [_('Glucose', 'Glucose'), _('Die Zelle nimmt <b>Glucose</b> auf. Die sechs Kohlenstoff-Atome sind der Brennstoff.', 'The cell takes up <b>glucose</b>. Its six carbon atoms are the fuel.')],
-    [_('Glykolyse', 'Glycolysis'), _('Im Cytosol wird Glucose in zwei <b>Pyruvat</b> (je 3 C) gespalten. Es entstehen etwas ATP und NADH.', 'In the cytosol glucose is split into two <b>pyruvate</b> (3 C each). A little ATP and NADH are formed.')],
-    [_('Pyruvat-Dehydrogenase', 'Pyruvate dehydrogenase'), _('In der Matrix verliert jedes Pyruvat ein <b>CO₂</b> und wird zu Acetyl-CoA (2 C).', 'In the matrix each pyruvate loses a <b>CO₂</b> and becomes acetyl-CoA (2 C).')],
-    [_('Citratzyklus', 'Citric acid cycle'), _('Die letzten Kohlenstoff-Atome verlassen die Zelle als <b>CO₂</b>. Die Energie steckt nun in NADH und FADH₂.', 'The last carbon atoms leave the cell as <b>CO₂</b>. The energy is now held in NADH and FADH₂.')],
-    [_('Atmungskette', 'Respiratory chain'), _('NADH und FADH₂ geben Elektronen an <b>O₂</b> ab. Es entsteht Wasser und der größte Teil des <b>ATP</b>.', 'NADH and FADH₂ pass electrons to <b>O₂</b>. Water and most of the <b>ATP</b> are formed.')],
-    [_('Bilanz', 'Balance'), _('Aus 1 Glucose und 6 O₂ werden 6 CO₂ und 6 H₂O. Dazu kommen ca. <b>30–32 ATP</b>.', 'One glucose and 6 O₂ become 6 CO₂ and 6 H₂O, plus approx. <b>30–32 ATP</b>.')]
+    [_('Glucose', 'Glucose'), _('Die Zelle nimmt <b>Glucose</b> auf. Sie liegt im Cytosol.', 'The cell takes up <b>glucose</b>. It sits in the cytosol.')],
+    [_('Glykolyse', 'Glycolysis'), _('<b>Im Cytosol</b> wird Glucose in zwei Pyruvat gespalten. Es entstehen etwas ATP und NADH.', '<b>In the cytosol</b> glucose is split into two pyruvate. A little ATP and NADH are formed.')],
+    [_('Pyruvat-Dehydrogenase', 'Pyruvate dehydrogenase'), _('Pyruvat gelangt <b>in die Matrix</b> und wird zu Acetyl-CoA. Dabei entsteht je ein CO₂.', 'Pyruvate enters <b>the matrix</b> and becomes acetyl-CoA. One CO₂ is released each.')],
+    [_('Citratzyklus', 'Citric acid cycle'), _('<b>In der Matrix</b> wird der Acetylrest zu CO₂ abgebaut. NADH und FADH₂ sammeln die Energie.', '<b>In the matrix</b> the acetyl group is broken down to CO₂. NADH and FADH₂ collect the energy.')],
+    [_('Atmungskette', 'Respiratory chain'), _('<b>An der inneren Membran</b> (Cristae) geben NADH und FADH₂ Elektronen an O₂ ab. Es entstehen Wasser und viel ATP.', '<b>At the inner membrane</b> (cristae) NADH and FADH₂ pass electrons to O₂. Water and a lot of ATP are formed.')],
+    [_('Bilanz', 'Balance'), _('1 Glucose + 6 O₂ → 6 CO₂ + 6 H₂O und ca. <b>30–32 ATP</b>.', '1 glucose + 6 O₂ → 6 CO₂ + 6 H₂O and approx. <b>30–32 ATP</b>.')]
   ];
-  var LEG = [['#475569', 'C-Atom', 'C-atom'], ['#E8590C', 'CO₂', 'CO₂'], ['#1F9D55', 'NADH', 'NADH'], ['#7C4DFF', 'FADH₂', 'FADH₂'], ['#2F6FDE', 'O₂', 'O₂'], ['#E6A100', 'ATP', 'ATP']];
-  LEG.forEach(function (l) { tr[l[1]] = l[2]; });
-  tr['Cytosol'] = 'Cytosol'; tr['Matrix'] = 'Matrix'; tr['Mitochondrium'] = 'Mitochondrion'; tr['Innere Membran'] = 'Inner membrane';
-  tr['Schritt {n}'] = tr['Schritt {n}'] || 'Step {n}';
-  tr['Weg der Glucose durch Zelle und Mitochondrium'] = 'Route of glucose through cell and mitochondrion';
-  tr['Nochmal'] = 'Replay'; tr['Abspielen'] = 'Play';
+  var LAB = { cy: 'Cytosol', ma: 'Matrix', om: 'Äußere Membran', ims: 'Intermembranraum', im: 'Innere Membran', cr: 'mit Cristae' };
+  tr['Cytosol'] = 'Cytosol'; tr['Matrix'] = 'Matrix'; tr['Äußere Membran'] = 'Outer membrane'; tr['Intermembranraum'] = 'Intermembrane space'; tr['Innere Membran'] = 'Inner membrane'; tr['mit Cristae'] = 'with cristae';
+  tr['Pyruvat'] = 'Pyruvate'; tr['Acetyl-CoA'] = 'Acetyl-CoA'; tr['Weg der Glucose durch Zelle und Mitochondrium'] = 'Route of glucose through cell and mitochondrion';
+  tr['Nochmal'] = 'Replay'; tr['Abspielen'] = 'Play'; tr['Schritt {n}'] = 'Step {n}';
+  tr['Glykolyse'] = 'Glycolysis'; tr['Pyruvat-Dehydrogenase'] = 'Pyruvate dehydrogenase'; tr['Citratzyklus'] = 'Citric acid cycle'; tr['Atmungskette'] = 'Respiratory chain';
   if (window.I18N && I18N.add) I18N.add(tr);
 
   function mk(tag, attrs, parent) { var e = document.createElementNS(NS, tag), k; for (k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
-  function set(e, x, y, o) { e.style.transform = 'translate(' + x + 'px,' + y + 'px)'; e.style.opacity = o; }
+  function set(e, v) { e.style.transform = 'translate(' + v[0] + 'px,' + v[1] + 'px)'; e.style.opacity = v[2]; }
 
-  /* Positionen: Kohlenstoff c0..c5 */
-  function zig(cx, cy, n) { var r = [], i; for (i = 0; i < n; i++) r.push([cx + (i - (n - 1) / 2) * 12, cy + (i % 2 ? -4 : 4)]); return r; }
-  var GLC = zig(180, 92, 6), PA_ = zig(100, 112, 3), PB_ = zig(260, 112, 3);
-  var MA = zig(100, 266, 3), MB = zig(260, 266, 3);
-  var RING = [[146, 266], [180, 232], [214, 266], [180, 300]];
-  var OUT = [[40, 24], [130, 24], [210, 24], [320, 24]];
-  var NBAND = [], i; for (i = 0; i < 12; i++) NBAND.push([66 + i * 22.5, 390]);
-  var NAPP = [[56, 150], [304, 150], [62, 300], [298, 300], [128, 238], [232, 238], [124, 274], [236, 274], [140, 304], [220, 304], [180, 206], [180, 326]];
+  var CX = 180, CY = 308, OX = 164, OY = 128, IX = 150, IY = 112;
+  var CRIST = [70, 110, 150, 210, 250, 290];
+  function yb(x) { return CY + IY * Math.sqrt(1 - Math.pow((x - CX) / IX, 2)); }
+  var TOP = [44, 100, 156, 212, 268, 324];
 
-  function carbons(s, sub) { /* -> [[x,y,o,co2]] für c0..c5 */
-    var r = [], k;
-    if (s === 0) for (k = 0; k < 6; k++) r.push([GLC[k][0], GLC[k][1], 1, 0]);
-    else if (s === 1) { for (k = 0; k < 3; k++) r.push([PA_[k][0], PA_[k][1], 1, 0]); for (k = 0; k < 3; k++) r.push([PB_[k][0], PB_[k][1], 1, 0]); }
-    else if (s === 2) {
-      r = [[MA[0][0], MA[0][1], 1, 0], [MA[1][0], MA[1][1], 1, 0], [MA[2][0], MA[2][1], 1, 0], [MB[0][0], MB[0][1], 1, 0], [MB[1][0], MB[1][1], 1, 0], [MB[2][0], MB[2][1], 1, 0]];
-      if (sub) { r[0] = [OUT[0][0], OUT[0][1], 0, 1]; r[3] = [OUT[3][0], OUT[3][1], 0, 1]; }
-    } else {
-      r = [[OUT[0][0], OUT[0][1], 0, 1], [RING[0][0], RING[0][1], 1, 0], [RING[1][0], RING[1][1], 1, 0], [OUT[3][0], OUT[3][1], 0, 1], [RING[2][0], RING[2][1], 1, 0], [RING[3][0], RING[3][1], 1, 0]];
-      if (s > 3 || sub) { r[1] = [OUT[1][0], OUT[1][1], 0, 1]; r[2] = [OUT[2][0], OUT[2][1], 0, 1]; r[4] = [OUT[2][0] + 30, OUT[2][1], 0, 1]; r[5] = [OUT[1][0] - 30, OUT[1][1], 0, 1]; }
-    }
-    return r;
-  }
-  function carrier(k, s, sub) { /* k 0..11 -> [x,y,o,ox] */
-    var born = k < 2 ? 1 : k < 4 ? 2 : 3;
-    if (s < born) return [NAPP[k][0], NAPP[k][1], 0, 0];
-    if (s < 4) return [NAPP[k][0], NAPP[k][1], 1, 0];
-    if (s === 4) return [NBAND[k][0], NBAND[k][1], sub ? 0.28 : 1, sub ? 1 : 0];
-    return [NBAND[k][0], NBAND[k][1], 0, 1];
+  /* Zustand aller beweglichen Teile in Schritt s (sub = zweite Hälfte des Schritts) */
+  function state(s, sub) {
+    var v = {}, a = s === 4 && sub, ended = s > 4 || a;
+    v.glc = [180, 100, s === 0 ? 1 : 0];
+    v.pyA = s < 1 ? [180, 100, 0] : s === 1 ? [120, 126, 1] : s === 2 ? [118, 270, sub ? 0 : 1] : [118, 270, 0];
+    v.pyB = s < 1 ? [180, 100, 0] : s === 1 ? [240, 126, 1] : s === 2 ? [242, 270, sub ? 0 : 1] : [242, 270, 0];
+    v.acA = s < 2 ? [118, 270, 0] : s === 2 ? [118, 270, sub ? 1 : 0] : s === 3 ? (sub ? [180, 306, 0] : [130, 262, 1]) : [180, 306, 0];
+    v.acB = s < 2 ? [242, 270, 0] : s === 2 ? [242, 270, sub ? 1 : 0] : s === 3 ? (sub ? [180, 306, 0] : [230, 262, 1]) : [180, 306, 0];
+    v.c0 = s < 2 || (s === 2 && !sub) ? [118, 270, 0] : [TOP[0], 22, 1];
+    v.c1 = s < 2 || (s === 2 && !sub) ? [242, 270, 0] : [TOP[1], 22, 1];
+    for (var k = 2; k < 6; k++) v['c' + k] = s < 3 || (s === 3 && !sub) ? [180, 306, 0] : [TOP[k], 22, 1];
+    v.nG = s < 1 ? [52, 104, 0] : s < 4 ? [52, 104, 1] : [84, 392, s === 4 ? (sub ? 0.3 : 1) : 0];
+    v.nP = s < 2 ? [66, 300, 0] : s < 4 ? [66, 300, 1] : [146, 392, s === 4 ? (sub ? 0.3 : 1) : 0];
+    v.nT = s < 3 ? [108, 334, 0] : s < 4 ? [108, 334, 1] : [210, 392, s === 4 ? (sub ? 0.3 : 1) : 0];
+    v.fd = s < 3 ? [250, 334, 0] : s < 4 ? [250, 334, 1] : [276, 392, s === 4 ? (sub ? 0.3 : 1) : 0];
+    v.a1 = [180, 158, s >= 1 ? 1 : 0]; v.a2 = [284, 300, s >= 3 ? 1 : 0];
+    v.a3 = [262, 356, ended ? 1 : 0]; v.h2o = [180, 356, ended ? 1 : 0];
+    v.o2 = s < 4 ? [34, 150, 0] : s === 4 ? (sub ? [118, 356, 0] : [34, 150, 1]) : [118, 356, 0];
+    v.bGly = [180, 54, s === 1 ? 1 : 0]; v.bPdh = [180, 236, s === 2 ? 1 : 0]; v.bTca = [180, 236, s === 3 ? 1 : 0]; v.bEtc = [180, 466, s === 4 ? 1 : 0];
+    return v;
   }
 
   PA.mountOv = function (box) {
-    var n = STEPS.length, cur = -1, play = true, timers = [], svg, nodes = {};
+    var n = STEPS.length, cur = -1, play = true, timers = [], svg, N = {}, i;
     box.innerHTML = '<div class="pa ov2"><div class="pa-cap" aria-live="polite"><span class="pa-n" id="ov-n">1</span><div><p class="pa-t" id="ov-t"></p><p class="pa-d" id="ov-d"></p></div></div>' +
-      '<div class="pa-stage"><svg id="ov-svg" viewBox="0 0 360 470" xmlns="' + NS + '" role="img" aria-label="' + T('Weg der Glucose durch Zelle und Mitochondrium') + '"></svg></div>' +
+      '<div class="pa-stage"><svg id="ov-svg" viewBox="0 0 360 490" xmlns="' + NS + '" role="img" aria-label="' + T('Weg der Glucose durch Zelle und Mitochondrium') + '"></svg></div>' +
       '<div class="pa-steps" id="ov-steps" role="group">' + STEPS.map(function (s, i) { return '<button type="button" data-s="' + i + '" aria-label="' + T('Schritt {n}', { n: i + 1 }) + ': ' + T(s[0]) + '">' + (i === n - 1 ? '✓' : i + 1) + '</button>'; }).join('') + '</div>' +
-      '<div class="pa-ctl"><button type="button" class="tbtn" id="ov-prev" aria-label="‹">‹</button><button type="button" class="tbtn pa-play" id="ov-play">' + T('Pause') + '</button><button type="button" class="tbtn" id="ov-next" aria-label="›">›</button></div>' +
-      '<div class="pa-leg ov-leg">' + LEG.map(function (l) { return '<span class="ov-lg"><i style="background:' + l[0] + '"></i>' + T(l[1]) + '</span>'; }).join('') + '</div></div>';
+      '<div class="pa-ctl"><button type="button" class="tbtn" id="ov-prev" aria-label="‹">‹</button><button type="button" class="tbtn pa-play" id="ov-play">' + T('Pause') + '</button><button type="button" class="tbtn" id="ov-next" aria-label="›">›</button></div></div>';
     svg = box.querySelector('#ov-svg');
-    var g;
-    mk('rect', { x: 4, y: 4, width: 352, height: 462, rx: 26, fill: '#FBFCFB', stroke: '#C9D3DA', 'stroke-width': 2 }, svg);
-    nodes.z0 = mk('rect', { x: 12, y: 34, width: 336, height: 132, rx: 16, class: 'ovz' }, svg);
-    mk('rect', { x: 20, y: 176, width: 320, height: 280, rx: 64, fill: '#FDEFDD', stroke: '#E0933A', 'stroke-width': 3 }, svg);
-    nodes.z1 = mk('rect', { x: 44, y: 202, width: 272, height: 150, rx: 20, class: 'ovz' }, svg);
-    nodes.z2 = mk('rect', { x: 44, y: 364, width: 272, height: 52, rx: 14, class: 'ovz' }, svg);
-    [['Cytosol', 24, 52], ['Mitochondrium', 40, 192], ['Matrix', 56, 220], ['Innere Membran', 56, 378]].forEach(function (l) {
-      var t = mk('text', { x: l[1], y: l[2], class: 'ovl' }, svg); t.textContent = T(l[0]);
+    /* Zelle und Cytosol */
+    mk('rect', { x: 4, y: 4, width: 352, height: 482, rx: 26, fill: '#FBFCFB', stroke: '#C9D3DA', 'stroke-width': 2 }, svg);
+    N.z0 = mk('rect', { x: 12, y: 8, width: 336, height: 166, rx: 16, class: 'ovz' }, svg);
+    /* Mitochondrium: äußere Membran, Intermembranraum, innere Membran, Matrix */
+    mk('ellipse', { cx: CX, cy: CY, rx: OX, ry: OY, fill: '#F7CF9B', stroke: '#D9822B', 'stroke-width': 5 }, svg);
+    mk('ellipse', { cx: CX, cy: CY, rx: IX, ry: IY, fill: '#FFF3E0', stroke: 'none' }, svg);
+    N.z1 = mk('ellipse', { cx: CX, cy: CY, rx: IX - 3, ry: IY - 3, class: 'ovz' }, svg);
+    N.im = mk('g', { class: 'imem' }, svg);
+    mk('ellipse', { cx: CX, cy: CY, rx: IX, ry: IY, fill: 'none', class: 'ims' }, N.im);
+    CRIST.forEach(function (x) {
+      var b = yb(x) + 3, t = yb(x) - 46, d = 'M' + (x - 9) + ' ' + b + ' L' + (x - 9) + ' ' + (t + 9) + ' A9 9 0 0 1 ' + (x + 9) + ' ' + (t + 9) + ' L' + (x + 9) + ' ' + b;
+      mk('path', { d: d + ' Z', fill: '#F7CF9B', stroke: 'none' }, N.im);
+      mk('path', { d: d, fill: 'none', class: 'ims' }, N.im);
     });
-    mk('path', { d: 'M52 424c12-14 24 14 36 0s24 14 36 0 24 14 36 0 24 14 36 0 24 14 36 0 24 14 36 0 24 14 36 0', fill: 'none', stroke: '#E0933A', 'stroke-width': 2.5, opacity: .55 }, svg);
-    nodes.ring = mk('circle', { cx: 180, cy: 266, r: 38, fill: 'none', stroke: '#1F9D55', 'stroke-width': 3, 'stroke-dasharray': '10 8', class: 'ovr' }, svg);
-    nodes.ringA = mk('circle', { cx: 180, cy: 266, r: 38, fill: 'none', stroke: 'none' }, svg);
-    var lab = mk('text', { x: 180, y: 270, class: 'ovl mid', 'text-anchor': 'middle' }, svg); nodes.ringT = lab; lab.textContent = '';
-    nodes.c = []; nodes.n = [];
-    function chip(txt, col, w) { var gg = mk('g', { class: 'ovm' }, svg); mk('rect', { x: -w / 2, y: -11, width: w, height: 22, rx: 11, fill: col }, gg); var t = mk('text', { x: 0, y: 4.5, 'text-anchor': 'middle', class: 'ovc' }, gg); t.textContent = txt; return gg; }
-    nodes.co2 = chip('', '#E8590C', 70); nodes.atp1 = chip('+2 ATP', '#E6A100', 64); nodes.atp2 = chip('+2 ATP', '#E6A100', 64); nodes.atp3 = chip('+26–28 ATP', '#E6A100', 104);
-    for (i = 0; i < 12; i++) { g = mk('circle', { r: 5.5, fill: i >= 10 ? '#7C4DFF' : '#1F9D55', class: 'ovm ovd' }, svg); nodes.n.push(g); }
-    for (i = 0; i < 6; i++) { g = mk('circle', { r: 7, fill: '#475569', class: 'ovm ovd c' }, svg); nodes.c.push(g); }
-    nodes.o2 = mk('g', { class: 'ovm o2' }, svg); mk('circle', { cx: -7, cy: 0, r: 7, fill: '#2F6FDE' }, nodes.o2); mk('circle', { cx: 7, cy: 0, r: 7, fill: '#2F6FDE' }, nodes.o2);
-    var t2 = mk('text', { x: 0, y: -12, 'text-anchor': 'middle', class: 'ovc dk' }, nodes.o2); t2.textContent = 'O₂';
-    nodes.h2o = mk('g', { class: 'ovm h2o' }, svg); mk('rect', { x: -26, y: -11, width: 52, height: 22, rx: 11, fill: '#14A5C8' }, nodes.h2o); var t3 = mk('text', { x: 0, y: 4.5, 'text-anchor': 'middle', class: 'ovc' }, nodes.h2o); t3.textContent = 'H₂O';
+    /* Citratzyklus-Ring */
+    N.ring = mk('circle', { cx: 180, cy: 306, r: 28, fill: 'none', stroke: '#1F9D55', 'stroke-width': 3, 'stroke-dasharray': '10 8', class: 'ovr' }, svg);
+    /* Beschriftung der Strukturen */
+    function lab(t, x, y, anchor) { var e = mk('text', { x: x, y: y, class: 'ovl', 'text-anchor': anchor || 'start' }, svg); e.textContent = T(t); return e; }
+    function lead(x1, y1, x2, y2) { mk('line', { x1: x1, y1: y1, x2: x2, y2: y2, stroke: '#7A8A95', 'stroke-width': 1 }, svg); }
+    lab(LAB.cy, 16, 164); lab(LAB.ma, 40, 328);
+    lab(LAB.ims, 12, 204); lead(54, 208, 67, 222);
+    lab(LAB.im, 348, 202, 'end'); lab(LAB.cr, 348, 214, 'end'); lead(300, 217, 287, 228);
+    lab(LAB.om, 12, 452); lead(60, 446, 98, 420);
+    /* bewegliche Teile */
+    function chip(txt, w, fill, col) { var g = mk('g', { class: 'ovm' }, svg); mk('rect', { x: -w / 2, y: -11, width: w, height: 22, rx: 11, fill: fill }, g); var t = mk('text', { x: 0, y: 4, 'text-anchor': 'middle', class: 'ovc', fill: col || '#fff' }, g); t.textContent = txt; return g; }
+    function banner(txt, w) { var g = mk('g', { class: 'ovm' }, svg); mk('rect', { x: -w / 2, y: -13, width: w, height: 26, rx: 13, fill: '#fff', stroke: '#0F6E64', 'stroke-width': 2.5 }, g); var t = mk('text', { x: 0, y: 5, 'text-anchor': 'middle', class: 'ovb' }, g); t.textContent = txt; return g; }
+    N.glc = mk('g', { class: 'ovm' }, svg); mk('ellipse', { rx: 32, ry: 23, fill: '#CDE8F6', stroke: '#2B7BB0', 'stroke-width': 2.5 }, N.glc); var tg = mk('text', { x: 0, y: 4, 'text-anchor': 'middle', class: 'ovc', fill: '#17506F' }, N.glc); tg.textContent = T('Glucose');
+    N.pyA = chip(T('Pyruvat'), 60, '#F2B544', '#4A3300'); N.pyB = chip(T('Pyruvat'), 60, '#F2B544', '#4A3300');
+    N.acA = chip(T('Acetyl-CoA'), 82, '#8E6BE8'); N.acB = chip(T('Acetyl-CoA'), 82, '#8E6BE8');
+    N.nG = chip('2 NADH', 54, '#1F9D55'); N.nP = chip('2 NADH', 54, '#1F9D55'); N.nT = chip('6 NADH', 54, '#1F9D55'); N.fd = chip('2 FADH₂', 62, '#7C4DFF');
+    N.a1 = chip('+2 ATP', 62, '#E6A100', '#3A2900'); N.a2 = chip('+2 ATP', 62, '#E6A100', '#3A2900'); N.a3 = chip('+26–28 ATP', 100, '#E6A100', '#3A2900');
+    N.o2 = chip('6 O₂', 50, '#2F6FDE'); N.h2o = chip('6 H₂O', 56, '#14A5C8');
+    for (i = 0; i < 6; i++) N['c' + i] = chip('CO₂', 46, '#E8590C');
+    N.bGly = banner(T('Glykolyse'), 110); N.bPdh = banner(T('Pyruvat-Dehydrogenase'), 168); N.bTca = banner(T('Citratzyklus'), 120); N.bEtc = banner(T('Atmungskette'), 132);
+    mk('path', { d: 'M180 454 L172 462 H188 Z', fill: '#0F6E64', class: 'ovm', id: 'ov-arrow' }, svg);
+    N.arrow = svg.querySelector('#ov-arrow'); N.arrow.removeAttribute('id');
+    N.o2.classList.add('slow'); N.h2o.classList.add('slow'); N.a3.classList.add('slow');
 
     function clear() { timers.forEach(clearTimeout); timers = []; }
     function apply(s, sub) {
-      var cs = carbons(s, sub), k, v;
-      for (k = 0; k < 6; k++) { set(nodes.c[k], cs[k][0], cs[k][1], cs[k][2]); nodes.c[k].setAttribute('fill', cs[k][3] ? '#E8590C' : '#475569'); }
-      for (k = 0; k < 12; k++) { v = carrier(k, s, sub); set(nodes.n[k], v[0], v[1], v[2]); nodes.n[k].style.filter = v[3] ? 'saturate(.2)' : 'none'; }
-      set(nodes.atp1, 180, 142, s >= 1 ? 1 : 0); set(nodes.atp2, 272, 226, s >= 3 ? 1 : 0); set(nodes.atp3, 180, 440, s >= 4 && (s > 4 || sub) ? 1 : 0);
-      var cn = s < 2 ? 0 : s === 2 ? (sub ? 2 : 0) : s === 3 ? (sub ? 6 : 2) : 6;
-      nodes.co2.lastChild.textContent = cn + ' CO₂'; set(nodes.co2, 180, 20, cn ? 1 : 0);
-      set(nodes.o2, s === 4 && sub ? 96 : 34, s === 4 && sub ? 388 : 330, s === 4 && !sub ? 1 : 0);
-      set(nodes.h2o, 262, 338, s >= 4 && (s > 4 || sub) ? 1 : 0);
-      nodes.z0.classList.toggle('on', s <= 1); nodes.z1.classList.toggle('on', s === 2 || s === 3); nodes.z2.classList.toggle('on', s === 4);
-      nodes.ring.classList.toggle('spin', s === 3);
-      nodes.ring.style.opacity = s >= 2 && s <= 3 ? 1 : 0;
-      nodes.ringT.textContent = '';
+      var v = state(s, sub), k;
+      for (k in v) if (N[k]) set(N[k], v[k]);
+      N.arrow.style.opacity = s === 4 ? 1 : 0; N.arrow.style.transform = 'none';
+      N.z0.classList.toggle('on', s <= 1); N.z1.classList.toggle('on', s === 2 || s === 3); N.im.classList.toggle('on', s === 4);
+      N.ring.style.opacity = s === 3 ? 1 : 0.3; N.ring.classList.toggle('spin', s === 3);
     }
-    function show(s, auto) {
+    function show(s) {
       clear(); cur = s;
       box.querySelector('#ov-n').textContent = s + 1;
       box.querySelector('#ov-t').textContent = T(STEPS[s][0]);
@@ -109,20 +113,19 @@
       var bs = box.querySelectorAll('#ov-steps button'), k;
       for (k = 0; k < bs.length; k++) { if (k === s) bs[k].setAttribute('aria-current', 'step'); else bs[k].removeAttribute('aria-current'); }
       apply(s, 0);
-      if (s === 2 || s === 3 || s === 4) timers.push(setTimeout(function () { apply(s, 1); }, 1700));
-      if (play && s < n - 1) timers.push(setTimeout(function () { if (!box.isConnected) return; show(s + 1, true); }, 5200));
+      if (s === 2 || s === 3 || s === 4) timers.push(setTimeout(function () { apply(s, 1); }, 2000));
+      if (play && s < n - 1) timers.push(setTimeout(function () { if (!box.isConnected) return; show(s + 1); }, 5600));
+      label();
     }
-    function setPlay(p) { play = p; box.querySelector('#ov-play').textContent = T(p ? 'Pause' : (cur >= n - 1 ? 'Nochmal' : 'Abspielen')); }
+    function label() { box.querySelector('#ov-play').textContent = T(play ? 'Pause' : (cur >= n - 1 ? 'Nochmal' : 'Abspielen')); }
     box.addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('button') : null; if (!b) return;
-      if (b.hasAttribute('data-s')) { setPlay(false); show(+b.getAttribute('data-s')); return; }
-      if (b.id === 'ov-prev') { setPlay(false); show(Math.max(0, cur - 1)); }
-      else if (b.id === 'ov-next') { setPlay(false); show(Math.min(n - 1, cur + 1)); }
-      else if (b.id === 'ov-play') { if (play) setPlay(false); else { setPlay(true); show(cur >= n - 1 ? 0 : cur); } }
-      setPlayLabel();
+      if (b.hasAttribute('data-s')) { play = false; show(+b.getAttribute('data-s')); return; }
+      if (b.id === 'ov-prev') { play = false; show(Math.max(0, cur - 1)); }
+      else if (b.id === 'ov-next') { play = false; show(Math.min(n - 1, cur + 1)); }
+      else if (b.id === 'ov-play') { if (play) { play = false; clear(); label(); } else { play = true; show(cur >= n - 1 ? 0 : cur); } }
     });
-    function setPlayLabel() { box.querySelector('#ov-play').textContent = T(play ? 'Pause' : (cur >= n - 1 ? 'Nochmal' : 'Abspielen')); }
     apply(0, 0);
-    setTimeout(function () { show(0); }, 350);
+    timers.push(setTimeout(function () { show(0); }, 350));
   };
 })();
