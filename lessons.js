@@ -314,7 +314,7 @@
   function render(root) {
     if (!root) return;
     var n = nDone(), tot = LESSONS.length, streak = window.Progress && window.Progress.streak ? window.Progress.streak() : 0;
-    root.innerHTML = '<div class="lp-head"><div><h2 class="hm-h">' + T('Lernpfad') + '</h2><p class="sub">' + T('Zellatmung') + ' · ' + T('{a} von {b} Lektionen', { a: n, b: tot }) + '</p></div>' +
+    root.innerHTML = '<div class="lp-head"><div><h2 class="hm-h">' + T('Zellatmung') + '</h2><p class="sub">' + T('{a} von {b} Lektionen', { a: n, b: tot }) + '</p></div>' +
       '<div class="lp-chips"><span class="lp-chip fire' + (streak ? ' on' : '') + '" title="' + esc(T('Tage in Folge')) + '">' + ico('flame') + '<b>' + streak + '</b></span><span class="lp-chip xp" title="XP">' + ico('bolt') + '<b>' + D.xp + '</b></span></div></div>' +
       '<div class="lp-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + tot + '" aria-valuenow="' + n + '"><i style="width:' + Math.round(n / tot * 100) + '%"></i></div>' + pathHtml() + '<p class="pt-msg" id="pt-msg" hidden></p>';
     I18N.dom(root);

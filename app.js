@@ -64,7 +64,7 @@
 
   $('sub').textContent = T('{n} Moleküle aus Alltag und Biochemie. Erst raten, dann umdrehen.', { n: CARDS.length });
   var ver = (window.DATA_VERSION || '').split('-');
-  $('foot').textContent = T('{n} Karten', { n: CARDS.length }) + (ver.length === 3 ? ' · ' + T('Stand') + ' ' + parseInt(ver[2], 10) + '.' + ver[1] + '.' + ver[0] : '') + ' · ' + T('Version') + ' 98';
+  $('foot').textContent = T('{n} Karten', { n: CARDS.length }) + (ver.length === 3 ? ' · ' + T('Stand') + ' ' + parseInt(ver[2], 10) + '.' + ver[1] + '.' + ver[0] : '') + ' · ' + T('Version') + ' 99';
 
   function buildCatOptions() {
     var html = '<option value="all">' + T('Alle Kategorien') + ' (' + CARDS.length + ')</option>';
@@ -419,7 +419,7 @@
     var ho = which === 'home', db = which === 'db', pa = which === 'path', sa = which === 'stats', le = !ho && !db && !pa && !sa;
     $('view-home').hidden = !ho; $('view-db').hidden = !db; $('view-path').hidden = !pa; $('view-stats').hidden = !sa; $('view-learn').hidden = !le;
     $('tab-home').setAttribute('aria-selected', ho); $('tab-db').setAttribute('aria-selected', db); $('tab-path').setAttribute('aria-selected', pa); $('tab-stats').setAttribute('aria-selected', sa); $('tab-learn').setAttribute('aria-selected', le);
-    $('h-toggle').hidden = pa || sa || ho;
+    $('h-toggle').hidden = pa || sa || ho; $('sub').hidden = ho;
     $('sub').textContent = ho ? T('Lerne Schritt für Schritt oder starte die Kurzführung.') : sa ? T('Dein Lernfortschritt und deine Erfolge.') : pa ? T('Stoffwechselwege verstehen und üben.') : db ? T('{n} Strukturen zum Nachschlagen.', { n: CARDS.length }) : T('{n} Moleküle aus Alltag und Biochemie. Erst raten, dann umdrehen.', { n: CARDS.length });
     if (pa && window.PathUI) window.PathUI.open();
     if (sa && window.StatsUI) window.StatsUI.open();

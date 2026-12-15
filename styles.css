@@ -675,3 +675,7 @@ body.ls-open { overflow: hidden; }
 .ov-sum.rev { opacity: 1; }
 .ov-re { justify-self: start; }
 @media (prefers-reduced-motion: reduce) { .pt-n.cur .pt-b, .stars.big .st.on { animation: none; } .ov-st, .ov-d, .ov-c, .ov-sum { transition: none; } }
+
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.hrow .seg.lang { margin-left: auto; }
+header .hrow { border: 0; background: transparent; padding: 0; cursor: default; }
