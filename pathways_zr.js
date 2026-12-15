@@ -145,7 +145,7 @@
 
   /* ---------- Überblick ---------- */
   var ov = {
-    id: 'ueberblick', type: 'overview', name: 'Zellatmung im Überblick', sub: 'Vier Stufen vom Glucose-Molekül bis zum ATP',
+    id: 'ueberblick', type: 'overview', anim: 'ov', name: 'Zellatmung im Überblick', sub: 'Vier Stufen vom Glucose-Molekül bis zum ATP',
     intro: 'Die Zellatmung baut Glucose mit Sauerstoff zu CO₂ und Wasser ab und gewinnt dabei ATP. Sie läuft in vier Stufen an unterschiedlichen Orten der Zelle ab. Die Zahlen gelten pro Glucose.',
     stages: [
       { n: 'Glykolyse', ort: 'Cytosol', ein: 'Glucose (C₆)', aus: '2 Pyruvat, 2 NADH, netto 2 ATP', o2: 'kein O₂ nötig' },

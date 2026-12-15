@@ -117,41 +117,10 @@
   function star(on) { return '<svg viewBox="0 0 24 24" class="st' + (on ? ' on' : '') + '" aria-hidden="true"><path d="M12 2.8l2.7 5.7 6.2.8-4.6 4.3 1.2 6.2L12 16.7 6.5 19.8l1.2-6.2L3.1 9.3l6.2-.8z"/></svg>'; }
   function stars(n, cls) { return '<span class="stars ' + (cls || '') + '">' + star(n >= 1) + star(n >= 2) + star(n >= 3) + '</span>'; }
 
-  /* ---------- Überblicks-Animation ---------- */
-  var OV = [
-    { n: _('Glykolyse', 'Glycolysis'), o: _('Cytosol', 'Cytosol'), d: _('Glucose (C₆) → 2 Pyruvat (C₃)', 'Glucose (C₆) → 2 pyruvate (C₃)'), c: [_('netto 2 ATP', 'net 2 ATP'), _('2 NADH', '2 NADH')] },
-    { n: _('Pyruvat-Dehydrogenase', 'Pyruvate dehydrogenase'), o: _('Mitochondrienmatrix', 'Mitochondrial matrix'), d: _('2 Pyruvat → 2 Acetyl-CoA (C₂)', '2 pyruvate → 2 acetyl-CoA (C₂)'), c: [_('2 CO₂', '2 CO₂'), _('2 NADH', '2 NADH')] },
-    { n: _('Citratzyklus', 'Citric acid cycle'), o: _('Mitochondrienmatrix', 'Mitochondrial matrix'), d: _('2 Acetyl-CoA → 4 CO₂', '2 acetyl-CoA → 4 CO₂'), c: [_('6 NADH', '6 NADH'), _('2 FADH₂', '2 FADH₂'), _('2 GTP', '2 GTP')] },
-    { n: _('Atmungskette', 'Respiratory chain'), o: _('Innere Mitochondrienmembran', 'Inner mitochondrial membrane'), d: _('NADH und FADH₂ geben Elektronen an O₂ ab → H₂O', 'NADH and FADH₂ pass electrons to O₂ → H₂O'), c: [_('ca. 26–28 ATP', 'approx. 26–28 ATP'), _('6 O₂ verbraucht', '6 O₂ consumed')] }
-  ];
-  function mountOv(box) {
-    var h = '<div class="ov">';
-    OV.forEach(function (s, i) {
-      h += '<button type="button" class="ov-st" data-i="' + i + '"><span class="ov-n">' + (i + 1) + '</span><span class="ov-b"><b>' + T(s.n) + '</b><small>' + T(s.o) + '</small>' +
-        '<span class="ov-d">' + T(s.d) + '</span><span class="ov-c">' + s.c.map(function (c) { return '<i>' + T(c) + '</i>'; }).join('') + '</span></span></button>';
-    });
-    h += '<p class="ov-sum">' + T('Insgesamt: C₆H₁₂O₆ + 6 O₂ → 6 CO₂ + 6 H₂O, dazu ca. 30–32 ATP.') + '</p><button type="button" class="tbtn ov-re">' + T('Nochmal abspielen') + '</button></div>';
-    box.innerHTML = h;
-    var sts = box.querySelectorAll('.ov-st'), sum = box.querySelector('.ov-sum'), timer = null, idx = -1;
-    function show(n) {
-      idx = n;
-      for (var i = 0; i < sts.length; i++) { sts[i].classList.toggle('on', i === n); sts[i].classList.toggle('rev', i <= n); sts[i].classList.toggle('done', i < n); }
-      sum.classList.toggle('rev', n >= 4);
-    }
-    function tick() { if (!box.isConnected) return; if (idx < 4) { show(idx + 1); timer = setTimeout(tick, 2300); } }
-    function play() { clearTimeout(timer); show(-1); timer = setTimeout(tick, 500); }
-    box.addEventListener('click', function (e) {
-      var b = e.target.closest ? e.target.closest('.ov-st') : null;
-      if (b) { clearTimeout(timer); show(+b.getAttribute('data-i')); return; }
-      if (e.target.closest && e.target.closest('.ov-re')) play();
-    });
-    play();
-  }
   function mountAnim(kind, box) {
     var PA = window.PhotoAnim;
-    if (kind === 'ov') return mountOv(box);
     if (!PA) return;
-    var f = { gly: 'mountGly', pdh: 'mountPdh', tca: 'mountTca', etc: 'mountEtc' }[kind];
+    var f = { ov: 'mountOv', gly: 'mountGly', pdh: 'mountPdh', tca: 'mountTca', etc: 'mountEtc' }[kind];
     if (f && PA[f]) PA[f](box);
   }
 
@@ -298,16 +267,16 @@
     var line = '';
     for (var i = 0; i < pts.length - 1; i++) {
       var a = pts[i], b = pts[i + 1], my = (a[1] + b[1]) / 2, done = !!D.done[LESSONS[i].id];
-      line += '<path d="M' + a[0] + ' ' + a[1] + ' C' + a[0] + ' ' + my + ' ' + b[0] + ' ' + my + ' ' + b[0] + ' ' + b[1] + '" class="pt-ln' + (done ? ' on' : '') + '"/>';
+      line += '<path d="M' + a[0] + ' ' + a[1] + ' C' + a[0] + ' ' + my + ' ' + b[0] + ' ' + my + ' ' + b[0] + ' ' + b[1] + '" class="lq-ln' + (done ? ' on' : '') + '"/>';
     }
-    h += '<div class="pt" style="height:' + H + 'px"><svg class="pt-svg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">' + line + '</svg>';
+    h += '<div class="lq" style="height:' + H + 'px"><svg class="lq-svg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">' + line + '</svg>';
     LESSONS.forEach(function (L, i) {
       var st = D.done[L.id] || 0, lock = !unlocked(i), isCur = i === cur, p = pts[i];
-      var cls = 'pt-n' + (lock ? ' lock' : '') + (st ? ' done' : '') + (isCur ? ' cur' : '');
+      var cls = 'lq-n' + (lock ? ' lock' : '') + (st ? ' done' : '') + (isCur ? ' cur' : '');
       h += '<div class="' + cls + '" style="left:calc(50% + ' + (p[0] - W / 2) + 'px);top:' + p[1] + 'px;--nc:' + L.col + '">' +
-        (isCur ? '<span class="pt-go">' + T(nDone() ? 'Hier weiter' : 'Hier starten') + '</span>' : '') +
-        '<button type="button" class="pt-b" data-l="' + i + '" aria-label="' + esc(T(L.n)) + (lock ? ' (' + esc(T('gesperrt')) + ')' : '') + '">' + ico(lock ? 'lock' : L.ico) + '</button>' +
-        (st ? stars(st, 'sm') : '') + '<span class="pt-t"><b>' + T(L.n) + '</b><small>' + T(L.s) + '</small></span></div>';
+        (isCur ? '<span class="lq-go">' + T(nDone() ? 'Hier weiter' : 'Hier starten') + '</span>' : '') +
+        '<button type="button" class="lq-b" data-l="' + i + '" aria-label="' + esc(T(L.n)) + (lock ? ' (' + esc(T('gesperrt')) + ')' : '') + '">' + ico(lock ? 'lock' : L.ico) + '</button>' +
+        (st ? stars(st, 'sm') : '') + '<span class="lq-t"><b>' + T(L.n) + '</b><small>' + T(L.s) + '</small></span></div>';
     });
     return h + '</div>';
   }
@@ -316,12 +285,12 @@
     var n = nDone(), tot = LESSONS.length, streak = window.Progress && window.Progress.streak ? window.Progress.streak() : 0;
     root.innerHTML = '<div class="lp-head"><div><h2 class="hm-h">' + T('Zellatmung') + '</h2><p class="sub">' + T('{a} von {b} Lektionen', { a: n, b: tot }) + '</p></div>' +
       '<div class="lp-chips"><span class="lp-chip fire' + (streak ? ' on' : '') + '" title="' + esc(T('Tage in Folge')) + '">' + ico('flame') + '<b>' + streak + '</b></span><span class="lp-chip xp" title="XP">' + ico('bolt') + '<b>' + D.xp + '</b></span></div></div>' +
-      '<div class="lp-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + tot + '" aria-valuenow="' + n + '"><i style="width:' + Math.round(n / tot * 100) + '%"></i></div>' + pathHtml() + '<p class="pt-msg" id="pt-msg" hidden></p>';
+      '<div class="lp-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + tot + '" aria-valuenow="' + n + '"><i style="width:' + Math.round(n / tot * 100) + '%"></i></div>' + pathHtml() + '<p class="lq-msg" id="lq-msg" hidden></p>';
     I18N.dom(root);
     root.onclick = function (e) {
-      var b = e.target.closest ? e.target.closest('.pt-b') : null; if (!b) return;
+      var b = e.target.closest ? e.target.closest('.lq-b') : null; if (!b) return;
       var i = +b.getAttribute('data-l');
-      if (!unlocked(i)) { var m = $('pt-msg'); m.textContent = T('Schließe zuerst die vorherige Lektion ab.'); m.hidden = false; clearTimeout(render.t); render.t = setTimeout(function () { m.hidden = true; }, 2200); return; }
+      if (!unlocked(i)) { var m = $('lq-msg'); m.textContent = T('Schließe zuerst die vorherige Lektion ab.'); m.hidden = false; clearTimeout(render.t); render.t = setTimeout(function () { m.hidden = true; }, 2200); return; }
       open(i);
     };
     onClose = function () { render(root); window.scrollTo(0, 0); };

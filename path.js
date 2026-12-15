@@ -220,7 +220,7 @@
     });
     if (cur.anim) h = '<div class="pcard"><div id="panim"></div></div>' + h;
     body.innerHTML = h + factsCard();
-    if (cur.anim && window.PhotoAnim) window.PhotoAnim[{ gly: 'mountGly', pdh: 'mountPdh', tca: 'mountTca', etc: 'mountEtc' }[cur.anim] || 'mountCalvin'](document.getElementById('panim'));
+    if (cur.anim && window.PhotoAnim) window.PhotoAnim[{ ov: 'mountOv', gly: 'mountGly', pdh: 'mountPdh', tca: 'mountTca', etc: 'mountEtc' }[cur.anim] || 'mountCalvin'](document.getElementById('panim'));
     gpreview();
   }
   function learnAnim() {
