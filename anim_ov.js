@@ -52,15 +52,7 @@
   var CAM = [[0, 0, W, H], bx(160, 110, 200), bx(118, 240, 150), bx(72, 290, 150), bx(190, 290, 170), bx(180, 262, 46), [0, 0, W, H]];
   var DUR = [5200, 8600, 6800, 8600, 9200, 10000, 0];
 
-  PA.mountOv = function (box) {
-    var n = STEPS.length, cur = -1, play = true, timers = [], svg, vb = CAM[0].slice(), raf = null, F = [], world = {};
-    box.innerHTML = '<div class="pa ov3"><div class="pa-cap" aria-live="polite"><span class="pa-n" id="ov-n">1</span><div><p class="pa-t" id="ov-t"></p><p class="pa-d" id="ov-d"></p></div></div>' +
-      '<div class="pa-stage"><svg id="ov-svg" viewBox="0 0 360 400" xmlns="' + NS + '" role="img" aria-label="' + T('Weg der Glucose durch Zelle und Mitochondrium') + '"></svg></div>' +
-      '<p class="ov3-leg">' + T('Punkte = C-Atome aus der Glucose · weiße Kapseln = oxidierte Form') + '</p>' +
-      '<div class="pa-steps" id="ov-steps" role="group">' + STEPS.map(function (s, i) { return '<button type="button" data-s="' + i + '" aria-label="' + T('Schritt {n}', { n: i + 1 }) + ': ' + T(s[0]) + '">' + (i === n - 1 ? '✓' : i + 1) + '</button>'; }).join('') + '</div>' +
-      '<div class="pa-ctl"><button type="button" class="tbtn" id="ov-prev" aria-label="‹">‹</button><button type="button" class="tbtn pa-play" id="ov-play">' + T('Pause') + '</button><button type="button" class="tbtn" id="ov-next" aria-label="›">›</button></div></div>';
-    svg = box.querySelector('#ov-svg');
-
+  function drawWorld(svg) {
     /* ---------- Zelle und Mitochondrium ---------- */
     mk('rect', { x: -60, y: -60, width: 480, height: 520, fill: '#EAF2F7' }, svg);
     [[30, 40], [300, 60], [250, 150], [40, 170], [330, 130], [110, 180], [200, 30], [80, 70]].forEach(function (p) { mk('circle', { cx: p[0], cy: p[1], r: 2.2, fill: '#C7D7E2' }, svg); });
@@ -70,6 +62,7 @@
     [[70, 316], [264, 300], [170, 318]].forEach(function (p) { mk('circle', { cx: p[0], cy: p[1], r: 1.6, fill: '#B9773A' }, svg); mk('circle', { cx: p[0] + 3.5, cy: p[1] + 1, r: 1.2, fill: '#B9773A' }, svg); });
     mk('path', { d: 'M284 300c4-8 14-8 16 0s-6 12-10 8-12 0-6-8', fill: 'none', stroke: '#8E4B12', 'stroke-width': 1.3 }, svg);
     /* Strukturbeschriftung (Überblick) */
+    var world = {};
     world.lab = mk('g', { class: 'ov3w' }, svg);
     function lab(t, x, y, a, l) { if (l) mk('line', { x1: l[0], y1: l[1], x2: l[2], y2: l[3], stroke: '#5B6B76', 'stroke-width': 0.8 }, world.lab); tx(world.lab, x, y, T(t), 'ov3l', a); }
     lab('Cytosol', 14, 196, 'start');
@@ -87,6 +80,21 @@
     tag('2 PDH', 66, 292);
     tag('3 Citratzyklus', 192, 312);
     tag('4 Atmungskette', 250, 390, [240, 380, 240, 366]);
+
+    return world;
+  }
+  PA.ovWorld = drawWorld; PA.ovCam = CAM;
+
+  PA.mountOv = function (box) {
+    var n = STEPS.length, cur = -1, play = true, timers = [], svg, vb = CAM[0].slice(), raf = null, F = [], world = {};
+    box.innerHTML = '<div class="pa ov3"><div class="pa-cap" aria-live="polite"><span class="pa-n" id="ov-n">1</span><div><p class="pa-t" id="ov-t"></p><p class="pa-d" id="ov-d"></p></div></div>' +
+      '<div class="pa-stage"><svg id="ov-svg" viewBox="0 0 360 400" xmlns="' + NS + '" role="img" aria-label="' + T('Weg der Glucose durch Zelle und Mitochondrium') + '"></svg></div>' +
+      '<p class="ov3-leg">' + T('Punkte = C-Atome aus der Glucose · weiße Kapseln = oxidierte Form') + '</p>' +
+      '<div class="pa-steps" id="ov-steps" role="group">' + STEPS.map(function (s, i) { return '<button type="button" data-s="' + i + '" aria-label="' + T('Schritt {n}', { n: i + 1 }) + ': ' + T(s[0]) + '">' + (i === n - 1 ? '✓' : i + 1) + '</button>'; }).join('') + '</div>' +
+      '<div class="pa-ctl"><button type="button" class="tbtn" id="ov-prev" aria-label="‹">‹</button><button type="button" class="tbtn pa-play" id="ov-play">' + T('Pause') + '</button><button type="button" class="tbtn" id="ov-next" aria-label="›">›</button></div></div>';
+    svg = box.querySelector('#ov-svg');
+
+    world = drawWorld(svg);
 
     /* ---------- Rahmen je Schritt (lokal 360 × 400, auf den Kameraausschnitt skaliert) ---------- */
     function frame(s) {
@@ -154,7 +162,7 @@
     mk('rect', { x: 0, y: 142, width: 360, height: 34, fill: '#EFC58F' }, e);
     mk('line', { x1: 0, y1: 143, x2: 360, y2: 143, stroke: '#A95A16', 'stroke-width': 3 }, e);
     mk('line', { x1: 0, y1: 175, x2: 360, y2: 175, stroke: '#A95A16', 'stroke-width': 3 }, e);
-    tx(e, 10, 96, T('Crista-Innenraum'), 'ov3o', 'start'); tx(e, 10, 110, T('(= Intermembranraum)'), 'ov3o', 'start'); tx(e, 10, 204, T('Matrix'), 'ov3o', 'start');
+    tx(e, 8, 84, T('Intermembranraum'), 'ov3o', 'start'); tx(e, 8, 395, T('Matrix'), 'ov3o', 'start');
     function cx_(x, y, w, h, col, t) { mk('rect', { x: x, y: y, width: w, height: h, rx: 8, fill: col }, e); tx(e, x + w / 2, y + h / 2 + 4, t, 'ov3x'); }
     cx_(24, 120, 44, 76, '#4B7BE5', 'I'); cx_(88, 150, 26, 40, '#7C4DFF', 'II'); cx_(140, 124, 40, 70, '#D97706', 'III'); cx_(206, 124, 38, 70, '#1F9D55', 'IV');
     mk('path', { d: 'M46 168 L128 160 L160 164 L198 128 L225 164', fill: 'none', stroke: '#EAB308', 'stroke-width': 2.6, class: 'ov3e' }, e);
@@ -216,6 +224,6 @@
       else if (b.id === 'ov-play') { if (play) { play = false; timers.forEach(clearTimeout); timers = []; label(); } else { play = true; show(cur >= n - 1 ? 0 : cur); } }
     });
     F.forEach(reset);
-    later(200, function () { show(0); });
+    play = false; show(0);
   };
 })();

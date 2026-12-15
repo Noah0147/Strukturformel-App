@@ -169,7 +169,7 @@
     ['c', 'c', CC.c, '#fff', 'C', 'Kohlenstoff-Atom', 'Jede Perle ist ein C-Atom: Pyruvat hat 3, die Acetylgruppe nur 2.', null],
     ['r', 'c', CC.r, '#fff', 'C', 'C-Atom, das als CO₂ verloren geht', 'Rot markiert: die Carboxygruppe (C1) des Pyruvats. Sie verlässt das Molekül als CO₂.', null],
     ['cof', 'p', SL, '#fff', 'TPP', 'Cofaktoren (Träger)', 'TPP (im E1-Enzym), Liponamid und Coenzym A (beide im E2-Enzym) nehmen die C₂-Einheit nacheinander auf.', null],
-    ['nadh', 'p', C.nadph, '#fff', 'NADH', 'NAD⁺ und NADH', 'NAD⁺ nimmt die Elektronen auf und wird zu NADH.', null],
+    ['nadh', 'p', NADC, '#fff', 'NADH', 'NAD⁺ und NADH', 'NAD⁺ nimmt die Elektronen auf und wird zu NADH.', null],
     ['co2', 'p', CC.gr, '#fff', 'CO_2', 'Kohlenstoffdioxid', 'Das abgespaltene CO₂ verlässt den Komplex.', null]
   ];
   /* Bahnen der Träger: Einflug von rechts, dann an der Kette, dann wieder weg */
@@ -282,7 +282,7 @@
     ['r', 'c', CC.r, '#fff', 'C', 'C-Atom, das als CO₂ geht', 'Rot markiert: die zwei C-Atome des Oxalacetats (die Carboxygruppen an den Enden), die in diesem Umlauf als CO₂ abgegeben werden.', null],
     ['b', 'c', BLUE, '#fff', 'C', 'C-Atom aus der Acetylgruppe', 'Die zwei C-Atome des Acetyl-CoA. Sie bleiben im ersten Umlauf im Zyklus und werden erst in späteren Umläufen zu CO₂.', null],
     ['coa', 'p', SL, '#fff', 'CoA', 'Coenzym A', 'Überträger der Acetylgruppe. Wird bei der Citrat-Synthase frei, in Schritt 4 wieder gebunden und in Schritt 5 wieder abgegeben.', null],
-    ['nadh', 'p', C.nadph, '#fff', 'NADH', 'NAD⁺ und NADH', 'NAD⁺ nimmt Elektronen auf und wird zu NADH. Das passiert 3-mal pro Umlauf.', null],
+    ['nadh', 'p', NADC, '#fff', 'NADH', 'NAD⁺ und NADH', 'NAD⁺ nimmt Elektronen auf und wird zu NADH. Das passiert 3-mal pro Umlauf.', null],
     ['fadh', 'p', FADC, '#fff', 'FADH_2', 'FAD und FADH₂', 'FAD wird bei der Succinat-Dehydrogenase zu FADH₂ reduziert.', null],
     ['gtp', 'p', CC.atp, '#fff', 'GTP', 'GTP', 'Energiereiches Nucleotid, das bei der Succinyl-CoA-Synthetase entsteht (in manchen Geweben ATP).', null],
     ['co2', 'p', CC.gr, '#fff', 'CO_2', 'Kohlenstoffdioxid', 'Zwei CO₂ pro Umlauf: bei der Isocitrat-DH und der α-Ketoglutarat-DH.', null]
@@ -392,7 +392,7 @@
   }
 
   /* ================= Atmungskette (pro Elektronenpaar: erst NADH, dann FADH2) ================= */
-  var BLUEE = '#2F7FB0', FADE = '#6B5CA5', HC = CC.r, CXF = '#CBD8E3', CXS = '#9FB3C4', VF = '#E6DCC4', VS = '#C9B98F';
+  var BLUEE = '#2F6FDE', FADE = '#7C4DFF', HC = '#DC2626', CXF = '#4B7BE5', CXS = '#4B7BE5', VF = '#C2410C', VS = '#C2410C', NADC = '#1F9D55', OXC = '#2F6FDE', WC = '#14A5C8', ATPC = '#E6A100', QC = '#E6A100', CCC = '#E8590C';
   var EQ = 154, EQ2 = 190, EQ3 = 222, QY = 226, CY0 = 336, CY1 = 396, CYY = 168;
   var ES = {
     gs: [0, 3.6, 7.4, 12.0, 22.2, 29.5, 36.6],
@@ -410,13 +410,13 @@
   ];
   var ELEG = [
     ['h', 'c', HC, '#fff', '+', 'Proton (H⁺)', 'Wird von Komplex I, III und IV aus der Matrix in den Intermembranraum gepumpt und fließt über die ATP-Synthase zurück.', null],
-    ['q', 'p', SL, '#fff', 'Q', 'Ubichinon (Q)', 'Beweglicher Elektronenüberträger in der Membran. Mit Elektronen beladen (QH₂) ist er blau.', null],
-    ['cc', 'p', SL, '#fff', 'cyt c', 'Cytochrom c', 'Beweglicher Elektronenüberträger im Intermembranraum. Er trägt immer nur ein Elektron, gezeigt ist vereinfacht das Elektronenpaar. Beladen ist er blau.', null],
-    ['nadh', 'p', C.nadph, '#fff', 'NADH', 'NADH und NAD⁺', 'NADH liefert zwei Elektronen an Komplex I und wird zu NAD⁺.', null],
-    ['cx', 'p', CXF, '#33414A', 'I–IV', 'Komplexe I bis IV', 'I: NADH-Dehydrogenase, II: Succinat-Dehydrogenase, III: Cytochrom-bc₁-Komplex, IV: Cytochrom-c-Oxidase. I, III und IV pumpen H⁺, II pumpt nicht.', null],
-    ['v', 'p', VF, '#33414A', 'V', 'ATP-Synthase', 'Nutzt den H⁺-Fluss zur Bildung von ATP aus ADP + Pᵢ.', null],
-    ['atp', 'p', CC.atp, '#fff', 'ATP', 'ATP', 'Energiewährung der Zelle. Hier gerundete Lehrbuchwerte: 2,5 pro NADH, 1,5 pro FADH₂.', null],
-    ['o2', 'p', CC.gr, '#fff', 'O_2', 'Sauerstoff', 'Letzter Elektronenakzeptor: Er wird mit Elektronen und H⁺ zu Wasser reduziert.', null]
+    ['q', 'p', QC, '#fff', 'Q', 'Ubichinon (Q)', 'Beweglicher Elektronenüberträger in der Membran. Mit Elektronen beladen (QH₂) ist er blau.', null],
+    ['cc', 'p', CCC, '#fff', 'cyt c', 'Cytochrom c', 'Beweglicher Elektronenüberträger im Intermembranraum. Er trägt immer nur ein Elektron, gezeigt ist vereinfacht das Elektronenpaar. Beladen ist er blau.', null],
+    ['nadh', 'p', NADC, '#fff', 'NADH', 'NADH und NAD⁺', 'NADH liefert zwei Elektronen an Komplex I und wird zu NAD⁺.', null],
+    ['cx', 'p', CXF, '#fff', 'I–IV', 'Komplexe I bis IV', 'I: NADH-Dehydrogenase, II: Succinat-Dehydrogenase, III: Cytochrom-bc₁-Komplex, IV: Cytochrom-c-Oxidase. I, III und IV pumpen H⁺, II pumpt nicht.', null],
+    ['v', 'p', VF, '#fff', 'V', 'ATP-Synthase', 'Nutzt den H⁺-Fluss zur Bildung von ATP aus ADP + Pᵢ.', null],
+    ['atp', 'p', ATPC, '#fff', 'ATP', 'ATP', 'Energiewährung der Zelle. Hier gerundete Lehrbuchwerte: 2,5 pro NADH, 1,5 pro FADH₂.', null],
+    ['o2', 'p', OXC, '#fff', 'O_2', 'Sauerstoff', 'Letzter Elektronenakzeptor: Er wird mit Elektronen und H⁺ zu Wasser reduziert.', null]
   ];
   var EDOT = (function () {
     var xs = [46, 61, 76, 91, 258, 273, 288, 303, 438, 453], ky = [322, 322, 322, 322, 298, 298, 298, 298, 298, 298], i, out = [], pe = [[], []];
@@ -433,13 +433,13 @@
   })();
   /* Träger: Flug von 'from' nach 'to', Reaktion bei ev, danach Abgang nach 'out' */
   var ETK = [
-    { from: [80, 470], to: [80, 356], a: 0.4, b: 1.3, ev: ES.e0, o0: 2.3, o1: 3.2, out: [80, 470], s: ['NADH', 'NAD^+'], w: [62, 70], f: [C.nadph, CC.gr] },
-    { from: [420, 470], to: [420, 352], a: 7.4, b: 8.5, ev: ES.e2, o0: 9.7, o1: 10.6, out: [420, 470], s: ['½ O_2', 'H_2O'], w: [66, 58], f: [CC.gr, CC.gr] },
+    { from: [80, 470], to: [80, 356], a: 0.4, b: 1.3, ev: ES.e0, o0: 2.3, o1: 3.2, out: [80, 470], s: ['NADH', 'NAD^+'], w: [62, 70], f: [NADC, '#7CB894'] },
+    { from: [420, 470], to: [420, 352], a: 7.4, b: 8.5, ev: ES.e2, o0: 9.7, o1: 10.6, out: [420, 470], s: ['½ O_2', 'H_2O'], w: [66, 58], f: [OXC, WC] },
     { from: [190, 470], to: [190, 358], a: 22.5, b: 23.5, ev: ES.eS, o0: 24.5, o1: 25.4, out: [190, 470], s: ['Succinat', 'Fumarat'], w: [84, 84], f: [CC.c, CC.c] },
-    { from: [420, 470], to: [420, 352], a: 26.4, b: 27.5, ev: ES.e6, o0: 28.5, o1: 29.4, out: [420, 470], s: ['½ O_2', 'H_2O'], w: [66, 58], f: [CC.gr, CC.gr] }
+    { from: [420, 470], to: [420, 352], a: 26.4, b: 27.5, ev: ES.e6, o0: 28.5, o1: 29.4, out: [420, 470], s: ['½ O_2', 'H_2O'], w: [66, 58], f: [OXC, WC] }
   ];
-  ES.g1.forEach(function (ev, i) { ETK.push({ from: [760, 352], to: [640, 352], a: ev - 1.3, b: ev - 0.4, ev: ev, o0: ev + 0.4, o1: ev + 1.4, out: [640, 440], s: ['ADP + P_i', i === 2 ? '½ ATP' : 'ATP'], w: [96, i === 2 ? 66 : 50], f: [CC.gr, CC.atp] }); });
-  ES.g2.forEach(function (ev, i) { ETK.push({ from: [760, 352], to: [640, 352], a: ev - 1.3, b: ev - 0.4, ev: ev, o0: ev + 0.4, o1: ev + 1.4, out: [640, 440], s: ['ADP + P_i', i === 1 ? '½ ATP' : 'ATP'], w: [96, i === 1 ? 66 : 50], f: [CC.gr, CC.atp] }); });
+  ES.g1.forEach(function (ev, i) { ETK.push({ from: [760, 352], to: [640, 352], a: ev - 1.3, b: ev - 0.4, ev: ev, o0: ev + 0.4, o1: ev + 1.4, out: [640, 440], s: ['ADP + P_i', i === 2 ? '½ ATP' : 'ATP'], w: [96, i === 2 ? 66 : 50], f: ['#B89A5A', ATPC] }); });
+  ES.g2.forEach(function (ev, i) { ETK.push({ from: [760, 352], to: [640, 352], a: ev - 1.3, b: ev - 0.4, ev: ev, o0: ev + 0.4, o1: ev + 1.4, out: [640, 440], s: ['ADP + P_i', i === 1 ? '½ ATP' : 'ATP'], w: [96, i === 1 ? 66 : 50], f: ['#B89A5A', ATPC] }); });
   var EGL = [[1.5, 2.6, [80, 253]], [4.8, 5.9, [300, 241]], [8.9, 10.0, [420, 241]], [23.7, 24.8, [190, 286]], [25.5, 26.6, [300, 241]], [27.7, 28.8, [420, 241]]];
   ES.g1.concat(ES.g2).forEach(function (ev) { EGL.push([ev - 0.5, ev + 0.5, [590, 300]]); });
   var EQK = [[0, EQ, QY, 1], [3.8, EQ, QY, 1], [5.0, EQ3, QY, 1], [6.0, EQ3, QY, 1], [7.1, EQ, QY, 1], [22.8, EQ, QY, 1], [23.6, EQ2, QY, 1], [24.4, EQ2, QY, 1], [25.6, EQ3, QY, 1], [26.5, EQ3, QY, 1], [27.6, EQ, QY, 1]];
@@ -454,33 +454,35 @@
       build: function (svg, S) {
         var i;
         svg.setAttribute('viewBox', '0 ' + Y0 + ' ' + W + ' ' + (H + 36));
-        frameBg(svg, 'Atmungskette an der inneren Membran', 'pro Elektronenpaar', '#EDF3EA', 492);
-        el('rect', { x: 0, y: 56, width: W, height: 144, fill: '#F4EFE6' }, svg);
-        el('rect', { x: 0, y: 200, width: W, height: 62, fill: '#E3D6BE' }, svg);
-        text(svg, 12, 76, 'Intermembranraum', 13, C.mute, 700);
-        text(svg, 12, 536, 'Matrix', 13, C.mute, 700);
-        text(svg, 509, 235, 'Innenmembran', 12, '#8A7B5E', 700, 'middle');
-        function cx(x0, y0, w, h, num, nx, ny, fill, stroke) {
-          el('rect', { x: x0, y: y0, width: w, height: h, rx: 12, fill: fill || CXF, stroke: stroke || CXS, 'stroke-width': 2 }, svg);
-          ctext(svg, nx, ny, num, 20, '#33414A', 800);
+        frameBg(svg, 'Atmungskette an der inneren Membran', 'pro Elektronenpaar', '#FFF4E4', 492);
+        el('rect', { x: 0, y: 56, width: W, height: 144, fill: '#F6CF9C' }, svg);
+        el('rect', { x: 0, y: 200, width: W, height: 62, fill: '#EFC58F' }, svg);
+        el('line', { x1: 0, y1: 201.5, x2: W, y2: 201.5, stroke: '#A95A16', 'stroke-width': 3 }, svg);
+        el('line', { x1: 0, y1: 260.5, x2: W, y2: 260.5, stroke: '#A95A16', 'stroke-width': 3 }, svg);
+        text(svg, 10, 74, 'Intermembranraum', 13, '#7A4310', 800);
+        text(svg, 10, 540, 'Matrix', 13, '#7A4310', 800);
+        function cx(x0, y0, w, h, num, nx, ny, fill) {
+          el('rect', { x: x0, y: y0, width: w, height: h, rx: 12, fill: fill }, svg);
+          ctext(svg, nx, ny, num, 20, '#FFFFFF', 800);
         }
-        cx(38, 190, 84, 126, 'I', 106, 250);
-        cx(160, 250, 60, 72, 'II', 190, 288);
-        cx(250, 190, 100, 102, 'III', 330, 246);
-        cx(380, 190, 80, 102, 'IV', 405, 246);
-        cx(558, 190, 64, 80, 'V', 609, 230, VF, VS);
-        el('ellipse', { cx: 590, cy: 298, rx: 40, ry: 30, fill: VF, stroke: VS, 'stroke-width': 2 }, svg);
+        cx(38, 190, 84, 126, 'I', 106, 250, '#4B7BE5');
+        cx(160, 250, 60, 72, 'II', 190, 288, '#7C4DFF');
+        cx(250, 190, 100, 102, 'III', 330, 246, '#D97706');
+        cx(380, 190, 80, 102, 'IV', 405, 246, '#1F9D55');
+        cx(558, 190, 64, 80, 'V', 609, 230, '#C2410C');
+        el('rect', { x: 584, y: 268, width: 12, height: 10, fill: '#C2410C' }, svg);
+        el('ellipse', { cx: 590, cy: 298, rx: 40, ry: 30, fill: '#EA580C' }, svg);
         el('rect', { x: 0, y: 548, width: W, height: 64, fill: '#FFFFFF' }, svg);
         el('line', { x1: 0, y1: 548, x2: W, y2: 548, stroke: '#DDE3E0' }, svg);
-        S.res = [['H^+ gepumpt', HC, 120], ['H_2O', CC.gr, 360], ['ATP', CC.atp, 600]].map(function (r) {
+        S.res = [['H^+ gepumpt', HC, 120], ['H_2O', WC, 360], ['ATP', ATPC, 600]].map(function (r) {
           var g = el('g', { opacity: 0.35, transform: 'translate(' + r[2] + ' 580)' }, svg);
           el('rect', { x: -85, y: -17, width: 170, height: 34, rx: 17, fill: r[1] }, g); g._t = ctext(g, 0, 0, r[0] + ' 0', 16, '#fff', 800); g._n = r[0]; return g;
         });
         var dyn = el('g', {}, svg); S.dyn = dyn; glow(S, dyn);
         S.dots = []; for (i = 0; i < 10; i++) { var d = el('g', { opacity: 0 }, dyn); el('circle', { r: 7, fill: HC }, d); ctext(d, 0, 0, '+', 12, '#fff', 800); S.dots.push(d); }
-        S.q = pill(dyn, 34, 22, SL, 'Q', 13); S.cc = pill(dyn, 44, 24, SL, 'cyt c', 13);
+        S.q = pill(dyn, 34, 22, QC, 'Q', 13); S.cc = pill(dyn, 44, 24, CCC, 'cyt c', 13);
         S.tk = ETK.map(function (q) { return pill(dyn, q.w[0], 24, q.f[0], q.s[0], 13); });
-        S.bil = bilanzCard(svg, 120, 268, 'Bilanz: 1 NADH + 1 FADH_2', [[['1 NADH', C.nadph], ['1 FADH_2', FADE], ['1 O_2', CC.gr]], [['≈ 4 ATP', CC.atp], ['2 H_2O', CC.gr]]], 'NADH ≈ 2,5 ATP · FADH₂ ≈ 1,5 ATP · pro Glucose ≈ 28 ATP');
+        S.bil = bilanzCard(svg, 120, 268, 'Bilanz: 1 NADH + 1 FADH_2', [[['1 NADH', NADC], ['1 FADH_2', FADE], ['1 O_2', OXC]], [['≈ 4 ATP', ATPC], ['2 H_2O', WC]]], 'NADH ≈ 2,5 ATP · FADH₂ ≈ 1,5 ATP · pro Glucose ≈ 28 ATP');
       },
       update: function (tt, S) {
         var i, v, bo = seg(tt, ES.gs[6], ES.gs[6] + 0.6) * (1 - seg(tt, dur - 0.9, dur - 0.3));
@@ -488,8 +490,8 @@
         S.dyn.setAttribute('opacity', ((1 - bo) * (1 - seg(tt, dur - 0.7, dur))).toFixed(2));
         for (i = 0; i < 10; i++) put(S.dots[i], lin(tt, EDOT.kf[i]));
         var ql = (tt >= ES.e0 && tt < ES.e1) || (tt >= ES.eS && tt < ES.e5), cl = (tt >= ES.e1 + 0.1 && tt < ES.e2) || (tt >= ES.e5 + 0.1 && tt < ES.e6);
-        setTok(S.q, ql ? 'QH_2' : 'Q', ql ? 46 : 34, ql ? BLUEE : SL); put(S.q, lin(tt, EQK));
-        setTok(S.cc, 'cyt c', 44, cl ? BLUEE : SL); put(S.cc, lin(tt, ECK));
+        setTok(S.q, ql ? 'QH_2' : 'Q', ql ? 46 : 34, ql ? BLUEE : QC); put(S.q, lin(tt, EQK));
+        setTok(S.cc, 'cyt c', 44, cl ? BLUEE : CCC); put(S.cc, lin(tt, ECK));
         ETK.forEach(function (q, k) {
           var g = S.tk[k], af = tt >= q.ev, u = ez(seg(tt, q.a, q.b)), w = ez(seg(tt, q.o0, q.o1)), x, y, o;
           if (!af) { x = q.from[0] + (q.to[0] - q.from[0]) * u; y = q.from[1] + (q.to[1] - q.from[1]) * u; }
