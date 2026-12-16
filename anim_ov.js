@@ -54,7 +54,7 @@
 
   function drawWorld(svg) {
     /* ---------- Zelle und Mitochondrium ---------- */
-    mk('rect', { x: -60, y: -60, width: 480, height: 520, fill: '#EAF2F7' }, svg);
+    mk('rect', { x: -400, y: -400, width: 1160, height: 1300, fill: '#EAF2F7' }, svg);
     [[30, 40], [300, 60], [250, 150], [40, 170], [330, 130], [110, 180], [200, 30], [80, 70]].forEach(function (p) { mk('circle', { cx: p[0], cy: p[1], r: 2.2, fill: '#C7D7E2', class: 'ov3gr' }, svg); });
     mk('rect', { x: 20, y: 210, width: 320, height: 160, rx: 80, fill: '#F6CF9C', stroke: '#C26E22', 'stroke-width': 3 }, svg);
     mk('path', { d: innerPath(), fill: '#FFF4E4', stroke: '#A95A16', 'stroke-width': 2.4, 'stroke-linejoin': 'round' }, svg);

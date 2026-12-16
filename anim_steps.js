@@ -76,12 +76,12 @@
     var n = cfg.steps.length, cur = 0, play = true, timers = [];
     box.innerHTML = '<div class="pa sa">' +
       '<div class="pa-cap" aria-live="polite"><span class="pa-n" id="pa-n">1</span><div><p class="pa-t" id="pa-t"></p><p class="pa-d" id="pa-d"></p></div></div>' +
-      '<div class="pa-stage"><svg id="pa-svg" viewBox="0 0 360 ' + cfg.H + '" xmlns="' + NS + '" role="img" aria-label="' + T(cfg.label) + '"></svg></div>' +
+      '<div class="pa-stage"><svg id="pa-svg" viewBox="0 0 360 ' + (typeof cfg.H === 'function' ? cfg.H(false) : cfg.H) + '" xmlns="' + NS + '" role="img" aria-label="' + T(cfg.label) + '"></svg></div>' +
       (cfg.leg ? '<p class="sa-leg">' + cfg.leg() + '</p>' : '') +
       '<div class="pa-steps sm" id="pa-steps" role="group">' + cfg.steps.map(function (s, i) { return '<button type="button" data-s="' + i + '" aria-label="' + T('Schritt {n}', { n: i + 1 }) + ': ' + T(s[0]) + '">' + (i === n - 1 ? '✓' : i + 1) + '</button>'; }).join('') + '</div>' +
       '<div class="pa-ctl"><button type="button" class="tbtn" id="pa-prev" aria-label="‹">‹</button><button type="button" class="tbtn pa-play" id="pa-play">' + T('Pause') + '</button><button type="button" class="tbtn" id="pa-next" aria-label="›">›</button></div></div>';
     var svg = box.querySelector('#pa-svg'), $ = function (id) { return box.querySelector('#' + id); };
-    cfg.build(svg);
+    cfg.build(svg, false);
     function later(ms, fn) { timers.push(setTimeout(function () { if (box.isConnected) fn(); }, ms)); }
     function clear() { timers.forEach(clearTimeout); timers = []; }
     function show(i, fin) {
@@ -104,6 +104,10 @@
     });
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) play = false;
     show(0, !play);
+    if (typeof cfg.H === 'function') box._onFull = function (full) {
+      clear(); while (svg.firstChild) svg.removeChild(svg.firstChild);
+      svg.setAttribute('viewBox', '0 0 360 ' + cfg.H(full)); cfg.build(svg, full); show(cur, !play);
+    };
   }
 
   /* ================= Glykolyse ================= */
@@ -169,19 +173,23 @@
   }
   /* Cofaktor-Bogen wie im Lehrbuch: Edukt → gebogener Pfeil, der den Reaktionspfeil berührt → Produkt.
      side 'L': links vom Pfeil, Fluss abwärts; 'R': rechts, Fluss aufwärts; 'B': unter einem waagerechten Pfeil, Fluss nach rechts */
-  function cof(p, side, ax, my, inp, out) {
+  function cof(p, side, ax, my, inp, out, dy) {
+    dy = dy || 13;
     var g = mk('g', { class: 'sa-cf f' }, p), o = { g: g, i: null, o: null }, d, pi, po, tip;
-    if (side === 'L') { pi = [34, my - 13]; po = [34, my + 13]; }
-    else if (side === 'R') { pi = [338, my + 13]; po = [338, my - 13]; }
+    if (side === 'L') { pi = [34, my - dy]; po = [34, my + dy]; }
+    else if (side === 'R') { pi = [338, my + dy]; po = [338, my - dy]; }
     else { pi = [ax - 72, my + 30]; po = [ax + 72, my + 30]; }
     var wi = inp ? Math.round(inp[0].length * 6 + 14) : 0, wo = out ? Math.round(out[0].length * 6 + 14) : 0;
     if (side === 'L') { var x0 = inp ? pi[0] + wi / 2 + 2 : ax - 4, y0 = inp ? pi[1] : my, x1 = po[0] + wo / 2 + 4, y1 = po[1]; d = 'M' + x0 + ' ' + y0 + ' Q' + (ax - 2) + ' ' + my + ' ' + x1 + ' ' + y1; if (!inp) d = 'M' + (ax - 4) + ' ' + my + ' Q' + (ax - 14) + ' ' + (my + 12) + ' ' + x1 + ' ' + y1; tip = [x1, y1, -1]; }
     else if (side === 'R') { var a0 = inp ? pi[0] - wi / 2 - 2 : ax + 4, b0 = inp ? pi[1] : my, a1 = po[0] - wo / 2 - 4, b1 = po[1]; d = 'M' + a0 + ' ' + b0 + ' Q' + (ax + 2) + ' ' + my + ' ' + a1 + ' ' + b1; if (!inp) d = 'M' + (ax + 4) + ' ' + my + ' Q' + (ax + 14) + ' ' + (my - 12) + ' ' + a1 + ' ' + b1; tip = [a1, b1, 1]; }
     else { var c0 = pi[0] + wi / 2 + 3, c1 = po[0] - wo / 2 - 4; d = 'M' + c0 + ' ' + pi[1] + ' Q' + ax + ' ' + (my + 2) + ' ' + c1 + ' ' + po[1]; tip = [c1, po[1], 0]; }
     o.path = mk('path', { d: d, class: 'sa-cfp', pathLength: 1 }, g);
-    var hd = tip[2] === 0 ? 'M' + (tip[0] - 7) + ' ' + (tip[1] - 6) + ' L' + tip[0] + ' ' + tip[1] + ' L' + (tip[0] - 8) + ' ' + (tip[1] + 3)
-      : tip[2] < 0 ? 'M' + (tip[0] + 7) + ' ' + (tip[1] - 3) + ' L' + tip[0] + ' ' + tip[1] + ' L' + (tip[0] + 3) + ' ' + (tip[1] - 8)
-      : 'M' + (tip[0] - 7) + ' ' + (tip[1] + 3) + ' L' + tip[0] + ' ' + tip[1] + ' L' + (tip[0] - 3) + ' ' + (tip[1] + 8);
+    /* einseitige Pfeilspitze (ein Strich) entlang der Tangente am Kurvenende, nach außen gerichtet */
+    var m = /Q([\d.\-]+) ([\d.\-]+) ([\d.\-]+) ([\d.\-]+)$/.exec(d), cxq = +m[1], cyq = +m[2], ex = +m[3], ey = +m[4];
+    var vx = ex - cxq, vy = ey - cyq, vl = Math.sqrt(vx * vx + vy * vy) || 1; vx /= vl; vy /= vl;
+    function barb(sg) { var an = sg * 2.62, c = Math.cos(an), sn = Math.sin(an); return [ex + 8 * (vx * c - vy * sn), ey + 8 * (vx * sn + vy * c)]; }
+    var b1 = barb(1), b2 = barb(-1), bb = side === 'L' ? (b1[0] < b2[0] ? b1 : b2) : side === 'R' ? (b1[0] > b2[0] ? b1 : b2) : (b1[1] > b2[1] ? b1 : b2);
+    var hd = 'M' + bb[0].toFixed(1) + ' ' + bb[1].toFixed(1) + ' L' + ex + ' ' + ey;
     o.head = mk('path', { d: hd, class: 'sa-cfh' }, g);
     if (inp) { var gi = mk('g', { transform: 'translate(' + pi[0] + ' ' + pi[1] + ')' }, g); o.i = mk('g', { class: 'sa-ci' }, gi); mini(o.i, T(inp[0]), inp[1]); }
     if (out) { var go = mk('g', { transform: 'translate(' + po[0] + ' ' + po[1] + ')' }, g); o.o = mk('g', { class: 'sa-co' }, go); mini(o.o, T(out[0]), out[1]); }
@@ -196,34 +204,42 @@
   }
 
   PA.mountGly = function (box) {
-    var H = 500, AXL = 96, AXR = 276, pop, cd, rows = [], tags = [], cofs = [];
-    /* Investitionsphase links (abwärts), Ertragsphase rechts (aufwärts), unten über GAP verbunden */
-    var POS = [[AXL, 130], [AXL, 192], [AXL, 254], [AXL, 316], [AXL, 378], [AXR, 410], [AXR, 348], [AXR, 286], [AXR, 224], [AXR, 162]], LY = 442;
+    var AXL = 96, AXR = 276, pop, cd, rows, tags, cofs, POS, LY, S, TOP;
+    function geo(full) {
+      S = full ? 86 : 62; TOP = full ? 160 : 130;
+      POS = []; var r;
+      for (r = 0; r < 5; r++) POS.push([AXL, TOP + r * S]);
+      for (r = 0; r < 5; r++) POS.push([AXR, Math.round(TOP + S / 2 + (4 - r) * S)]);
+      LY = Math.round(TOP + 4.5 * S + 32);
+    }
     var CO = [[['ATP', 'atp'], ['ADP', 'adp']], null, [['ATP', 'atp'], ['ADP', 'adp']], null, [['2 NAD⁺ + 2 Pᵢ', 'nad'], ['2 NADH', 'nadh']],
       [['2 ADP', 'adp'], ['2 ATP', 'atp']], null, [null, ['2 H₂O', 'h2o']], [['2 ADP', 'adp'], ['2 ATP', 'atp']]];
     var EN2 = [['Hexokinase'], ['Phosphoglucose-', 'Isomerase'], ['Phosphofructo-', 'kinase-1'], ['Aldolase + TPI'], ['GAP-Dehydrogenase'],
       ['Phosphoglycerat-', 'Kinase'], ['Phosphoglycerat-', 'Mutase'], ['Enolase'], ['Pyruvatkinase']];
     engine(box, {
-      H: H, label: 'Animation der Glykolyse im Cytosol', steps: GST,
+      H: function (full) { return full ? 640 : 500; }, label: 'Animation der Glykolyse im Cytosol', steps: GST,
       leg: function () { return T('Punkte = C-Atome pro Molekül · ab der Spaltung läuft alles doppelt (2 ×)'); },
       dur: function (i) { return CO[i] ? 5800 : 4600; },
-      build: function (svg) {
+      build: function (svg, full) {
+        geo(full); rows = []; tags = []; cofs = [];
+        var HH = full ? 640 : 500, half = S / 2, dy = full ? 17 : 13;
         head(svg, 'Glykolyse im Cytosol', 'pro Glucose', '#EAF2F7');
-        pop = popup(svg, 62);
-        tx(svg, AXL, 104, T('Investitionsphase'), 'sa-ph'); tx(svg, AXR, 104, T('Ertragsphase'), 'sa-ph');
-        tx(svg, AXR, 119, '↑', 'sa-ph2');
+        pop = popup(svg, full ? 72 : 62);
+        var phy = full ? 124 : 104;
+        tx(svg, AXL, phy, T('Investitionsphase'), 'sa-ph'); tx(svg, AXR, phy, T('Ertragsphase'), 'sa-ph');
+        tx(svg, AXR, phy + 15, '↑', 'sa-ph2');
         var k;
         for (k = 0; k < 4; k++) mk('path', { d: 'M' + AXL + ' ' + (POS[k][1] + 14) + 'V' + (POS[k + 1][1] - 15) + 'm-5 -7 5 7 5 -7', fill: 'none', class: 'sa-ar' }, svg);
         for (k = 5; k < 9; k++) mk('path', { d: 'M' + AXR + ' ' + (POS[k][1] - 14) + 'V' + (POS[k + 1][1] + 15) + 'm-5 7 5 -7 5 7', fill: 'none', class: 'sa-ar' }, svg);
         /* Verbindung: 2 GAP (Ende der Investitionsphase) läuft in die Ertragsphase weiter */
-        mk('path', { d: 'M' + AXL + ' 392 V' + (LY - 10) + ' Q' + AXL + ' ' + LY + ' ' + (AXL + 10) + ' ' + LY + ' H' + (AXR - 10) + ' Q' + AXR + ' ' + LY + ' ' + AXR + ' ' + (LY - 10) + ' V425 m-5 7 5 -7 5 7', fill: 'none', class: 'sa-ar sa-link' }, svg);
+        mk('path', { d: 'M' + AXL + ' ' + (POS[4][1] + 14) + ' V' + (LY - 10) + ' Q' + AXL + ' ' + LY + ' ' + (AXL + 10) + ' ' + LY + ' H' + (AXR - 10) + ' Q' + AXR + ' ' + LY + ' ' + AXR + ' ' + (LY - 10) + ' V' + (POS[5][1] + 15) + ' m-5 7 5 -7 5 7', fill: 'none', class: 'sa-ar sa-link' }, svg);
         GROW.forEach(function (r, m) { var o = mk('g', { transform: 'translate(' + POS[m][0] + ' ' + POS[m][1] + ')' }, svg), a = mk('g', { class: 'sa-n' }, o); chip(a, T(r[0]), r[1], r[2]); rows.push(a); });
         /* Enzyme (lila) jeweils neben dem Pfeil, mit Abstand zu den Zwischenprodukten */
         EN2.forEach(function (lines, k) {
           var g, w, x, y, anchor;
-          if (k < 4) { x = AXL + 9; y = POS[k][1] + 31; anchor = 'start'; }
+          if (k < 4) { x = AXL + 9; y = POS[k][1] + half; anchor = 'start'; }
           else if (k === 4) { x = 186; y = LY; anchor = 'middle'; }
-          else { x = AXR - 9; y = POS[k][1] - 31; anchor = 'end'; }
+          else { x = AXR - 9; y = POS[k][1] - half; anchor = 'end'; }
           lines = lines.map(function (l) { return T(l); });
           w = Math.round(Math.max.apply(null, lines.map(function (l) { return l.length; })) * 5.6 + 14);
           var hh = lines.length > 1 ? 26 : 19, rx = anchor === 'start' ? x : anchor === 'end' ? x - w : x - w / 2;
@@ -234,11 +250,11 @@
         });
         CO.forEach(function (c, k) {
           if (!c) { cofs.push(null); return; }
-          if (k < 4) cofs.push(cof(svg, 'L', AXL, POS[k][1] + 31, c[0], c[1]));
+          if (k < 4) cofs.push(cof(svg, 'L', AXL, POS[k][1] + half, c[0], c[1], dy));
           else if (k === 4) cofs.push(cof(svg, 'B', 186, LY, c[0], c[1]));
-          else cofs.push(cof(svg, 'R', AXR, POS[k][1] - 31, c[0], c[1]));
+          else cofs.push(cof(svg, 'R', AXR, POS[k][1] - half, c[0], c[1], dy));
         });
-        cd = card(svg, 90, 486, 'Bilanz pro Glucose', [['Glucose', 'glc', 6], ['2 NAD⁺', 'nad'], ['2 ADP + 2 Pᵢ', 'adp']], [['2 Pyruvat', 'pyr', 3], ['2 NADH', 'nadh'], ['2 ATP (netto)', 'atp'], ['2 H₂O', 'h2o']], 'investiert: 2 ATP · gewonnen: 4 ATP');
+        cd = card(svg, full ? 110 : 90, HH - 14, 'Bilanz pro Glucose', [['Glucose', 'glc', 6], ['2 NAD⁺', 'nad'], ['2 ADP + 2 Pᵢ', 'adp']], [['2 Pyruvat', 'pyr', 3], ['2 NADH', 'nadh'], ['2 ATP (netto)', 'atp'], ['2 H₂O', 'h2o']], 'investiert: 2 ATP · gewonnen: 4 ATP');
       },
       apply: function (i, ph) {
         var bil = i >= 9;

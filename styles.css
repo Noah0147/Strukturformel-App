@@ -780,3 +780,16 @@ svg.nt .sa-ch, svg.nt .sa-n, svg.nt .sa-e, svg.nt .sa-card, svg.nt .sa-pop { tra
 .sa-cf.h .sa-cfh { stroke: #0F6E64; stroke-width: 2.4; }
 .sa-ci, .sa-co { transition: opacity .4s; }
 svg.nt .sa-cf, svg.nt .sa-cfp, svg.nt .sa-cfh, svg.nt .sa-ci, svg.nt .sa-co { transition: none !important; }
+
+/* Vollbild-Knopf und Vollbild-Modus der Animationen */
+.pa-fsb { margin-left: auto; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; }
+.pa-fsb svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.pa-stage > .pa-zoom { height: 100% !important; }
+body.pa-fs-open { overflow: hidden; }
+.pa.pa-full { position: fixed; inset: 0; z-index: 95; margin: 0; background: var(--bg); display: flex; flex-direction: column; gap: 8px;
+  padding: calc(8px + env(safe-area-inset-top, 0px)) max(10px, env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px)); overflow: hidden; }
+.pa.pa-full .pa-stage { flex: 1 1 auto; min-height: 0; align-self: center; width: 100%; max-width: 100%; }
+.pa.pa-full .pa-stage > svg:not(.pa-zoom) { width: 100%; height: 100%; }
+.pa.pa-full .pa-leg, .pa.pa-full .pa-leg-info, .pa.pa-full .pa-tip, .pa.pa-full .sa-leg, .pa.pa-full .ov3-leg { display: none; }
+.pa.pa-full .pa-cap { flex: none; }
+.pa.pa-full .pa-steps, .pa.pa-full .pa-ctl, .pa.pa-full #pa-r { flex: none; }

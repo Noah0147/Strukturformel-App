@@ -5,7 +5,7 @@
   'use strict';
   var PA = window.PhotoAnim; if (!PA) return;
   var NS = 'http://www.w3.org/2000/svg';
-  var tr = { 'Animation abspielen': 'Play animation', 'Ort des Prozesses': 'Location of the process', 'Wo findet das statt?': 'Where does this happen?',
+  var tr = { 'Vollbild': 'Full screen', 'Vollbild beenden': 'Exit full screen', 'Animation abspielen': 'Play animation', 'Ort des Prozesses': 'Location of the process', 'Wo findet das statt?': 'Where does this happen?',
     'Die Glykolyse läuft im <b>Cytosol</b> ab, außerhalb des Mitochondriums. Die Kamera zoomt dorthin.': 'Glycolysis takes place in the <b>cytosol</b>, outside the mitochondrion. The camera zooms there.',
     'Die Pyruvat-Dehydrogenase sitzt in der <b>Matrix</b>, dem Innenraum des Mitochondriums. Die Kamera zoomt dorthin.': 'Pyruvate dehydrogenase sits in the <b>matrix</b>, the interior of the mitochondrion. The camera zooms there.',
     'Der Citratzyklus läuft in der <b>Matrix</b> des Mitochondriums ab. Die Kamera zoomt dorthin.': 'The citric acid cycle takes place in the <b>matrix</b> of the mitochondrion. The camera zooms there.',
@@ -19,11 +19,41 @@
     big.type = 'button'; big.className = 'pa-big'; big.setAttribute('aria-label', T('Animation abspielen'));
     big.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 5.6v12.8L19 12z"/></svg>';
     stage.appendChild(big);
+    fullscreen(box, stage);
     function sync() { var p = api.playing(); big.hidden = p; }
     stage.addEventListener('click', function (e) { e.stopPropagation(); api.set(!api.playing()); sync(); });
     box.addEventListener('click', function () { setTimeout(sync, 0); });
     box.addEventListener('input', function () { setTimeout(sync, 0); });
     sync(); box._sync = sync;
+  }
+  /* Vollbild: die Animation füllt den Bildschirm, Hochformat-Animationen bekommen dort ein entzerrtes 9:16-Layout */
+  var IC_FS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
+  var IC_EX = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>';
+  function fullscreen(box, stage) {
+    var old = box.querySelector('.pa-fsb'); if (old) old.remove();
+    var b = document.createElement('button'), pa = box.querySelector('.pa'), on = false, poll = null;
+    b.type = 'button'; b.className = 'tbtn pa-fsb'; b.innerHTML = IC_FS; b.setAttribute('aria-label', T('Vollbild')); b.title = T('Vollbild');
+    var ctl = box.querySelector('.pa-ctl'); (ctl || stage).appendChild(b);
+    function asvg() { return stage.querySelector('svg:not(.pa-zoom):not([aria-hidden])') || stage.querySelector('svg'); }
+    function fit() {
+      stage.style.width = ''; stage.style.height = ''; stage.style.flex = '';
+      if (!on) return;
+      var sv = asvg(), vb = (sv.getAttribute('viewBox') || '0 0 360 640').split(/\s+/).map(Number), A = vb[2] / vb[3];
+      var r = stage.getBoundingClientRect(), w = Math.min(r.width, r.height * A);
+      stage.style.flex = '0 0 auto'; stage.style.width = Math.floor(w) + 'px'; stage.style.height = Math.floor(w / A) + 'px';
+    }
+    function set(v) {
+      on = v; pa.classList.toggle('pa-full', on); document.body.classList.toggle('pa-fs-open', on);
+      b.innerHTML = on ? IC_EX : IC_FS; b.setAttribute('aria-label', T(on ? 'Vollbild beenden' : 'Vollbild'));
+      if (box._onFull) box._onFull(on);
+      fit();
+      if (box._zoomRefit) box._zoomRefit();
+      clearInterval(poll);
+      if (on) poll = setInterval(function () { if (!box.isConnected) { document.body.classList.remove('pa-fs-open'); clearInterval(poll); } }, 800);
+    }
+    b.addEventListener('click', function (e) { e.stopPropagation(); set(!on); });
+    window.addEventListener('resize', function () { if (on && box.isConnected) fit(); });
+    document.addEventListener('keydown', function (e) { if (on && e.key === 'Escape' && box.isConnected) set(false); });
   }
   function btnApi(box, id) {
     var b = function () { return box.querySelector('#' + id); };
@@ -49,9 +79,13 @@
 
   function withZoom(box, cfg, anim) {
     var stage = box.querySelector('.pa-stage'), asvg = stage.querySelector('svg'), steps = box.querySelector('#pa-steps');
-    var vb = (asvg.getAttribute('viewBox') || '0 0 720 592').split(/\s+/).map(Number), A = vb[2] / vb[3];
+    var A, C0, C1;
     function cam(cx, cy, w) { var h = w / A; return [cx - w / 2, cy - h / 2, w, h]; }
-    var C0 = A >= 1 ? cam(180, 262, 384) : cam(180, 250, 372), C1 = cam(cfg.cx, cfg.cy, cfg.w);
+    function cams() {
+      var vb = (asvg.getAttribute('viewBox') || '0 0 720 592').split(/\s+/).map(Number); A = vb[2] / vb[3];
+      C0 = A >= 1 ? cam(180, 262, 384) : cam(180, 250, 372); C1 = cam(cfg.cx, cfg.cy, cfg.w * (A < 0.7 ? 0.86 : 1));
+    }
+    cams();
     /* Überlagerte Welt-Zeichnung */
     var z = mk('svg', { class: 'pa-zoom', viewBox: C0.join(' '), preserveAspectRatio: 'xMidYMid slice', 'aria-hidden': 'true' });
     stage.insertBefore(z, stage.firstChild.nextSibling);
@@ -82,7 +116,7 @@
       cap.t.textContent = T('Wo findet das statt?'); cap.d.innerHTML = T(cfg.d);
       [].forEach.call(steps.querySelectorAll('[data-s]'), function (b) { b.setAttribute('aria-current', 'false'); });
       zb.setAttribute('aria-current', 'step');
-      z.classList.add('nt'); z.classList.remove('zoomed'); z.style.opacity = 1; setVB(C0); wl.lab.classList.add('on'); void z.getBoundingClientRect(); z.classList.remove('nt');
+      cams(); z.classList.add('nt'); z.classList.remove('zoomed'); z.style.opacity = 1; setVB(C0); wl.lab.classList.add('on'); void z.getBoundingClientRect(); z.classList.remove('nt');
       if (box._sync) box._sync();
     }
     function leave(playAfter) {
@@ -99,7 +133,7 @@
       if (box._sync) box._sync();
     }
     function zoom() {
-      if (zooming) return; zooming = true;
+      if (zooming) return; zooming = true; cams();
       wl.lab.classList.remove('on'); z.classList.add('zoomed');
       var t0 = null, ms = 2200;
       function fr(ts) {
@@ -126,6 +160,7 @@
     }, true);
     box.addEventListener('input', function () { if (on) leave(false); }, true);
     enter();
+    box._zoomRefit = function () { if (on && !zooming) enter(); else { cams(); if (on) setVB(C1); } };
     return {
       playing: function () { return on ? zooming : anim.playing(); },
       set: function (p) {
