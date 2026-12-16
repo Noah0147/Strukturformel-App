@@ -237,7 +237,7 @@
       S = full ? 86 : 62; TOP = full ? 160 : 130;
       POS = []; var r;
       for (r = 0; r < 5; r++) POS.push([AXL, TOP + r * S]);
-      for (r = 0; r < 5; r++) POS.push([AXR, Math.round(TOP + S / 2 + (4 - r) * S)]);
+      for (r = 0; r < 5; r++) POS.push([AXR, TOP + (4 - r) * S]); /* gleiche Höhe wie links */
       LY = Math.round(TOP + 4.5 * S + 32);
     }
     var CO = [[['ATP', 'atp'], ['ADP', 'adp']], null, [['ATP', 'atp'], ['ADP', 'adp']], null, [['2 × NAD⁺', 'nad'], ['2 × NADH', 'nadh']],
