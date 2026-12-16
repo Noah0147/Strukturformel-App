@@ -417,24 +417,39 @@
     ['o2', 'p', OXC, '#fff', 'O_2', 'Sauerstoff', 'Letzter Elektronenakzeptor: Er wird mit Elektronen und H⁺ zu Wasser reduziert.', null]
   ];
   var EDOT = (function () {
+    /* H⁺ werden aus der Matrix gepumpt und fließen über die ATP-Synthase zurück in die Matrix: sie werden nicht verbraucht.
+       Nach dem Rückfluss bleiben sie in der Matrix (REST) und werden beim nächsten Durchlauf von dort erneut gepumpt. */
     var xs = [44, 68, 92, 116, 264, 288, 312, 336, 408, 432], ky = [322, 322, 322, 322, 298, 298, 298, 298, 298, 298], i, out = [], pe = [[], []], fl = [];
-    function pump(k, p, a) { var x = xs[k]; a.push([p, x, ky[k], 0], [p + 0.12, x, ky[k], 1], [p + 0.95, x, 118, 1]); }
-    function flow(k, f, a) { fl.push(f); var x = xs[k]; a.push([f, x, 118, 1], [f + 0.3, x, 96, 1], [f + 1.5, 576, 96, 1], [f + 1.8, 576, 190, 1], [f + 2.3, 576, 268, 1], [f + 2.5, 576, 268, 0]); }
+    var REST = [[456, 310], [480, 310], [504, 310], [528, 310], [456, 334], [480, 334], [504, 334], [528, 334], [480, 358], [504, 358]];
+    var at = [];
+    function pump(k, p, a) {
+      var x = xs[k];
+      if (at[k]) a.push([p - 0.8, at[k][0], at[k][1], 1], [p, x, ky[k], 1]);
+      else a.push([p, x, ky[k], 0], [p + 0.12, x, ky[k], 1]);
+      a.push([p + 0.95, x, 118, 1]);
+    }
+    function flow(k, f, a) {
+      fl.push(f); var x = xs[k], r = REST[k];
+      a.push([f, x, 118, 1], [f + 0.3, x, 96, 1], [f + 1.5, 576, 96, 1], [f + 1.8, 576, 190, 1], [f + 2.3, 576, 268, 1], [f + 2.7, 548, 286, 1], [f + 3.2, r[0], r[1], 1]);
+      at[k] = r;
+    }
     var t1p = [ES.e0 + 0.1, ES.e1 + 0.1, ES.e2 + 0.1], t1f = [12.2, 15.2, 18.2], t2p = [ES.e5 + 0.1, ES.e6 + 0.1], t2f = [29.6, 32.6];
     var groups1 = [[0, 1, 2, 3], [4, 5, 6, 7], [8, 9]], groups2 = [[4, 5, 6, 7], [8, 9]];
     for (i = 0; i < 10; i++) out[i] = [[0, xs[i], ky[i], 0]];
-    groups1.forEach(function (g, gi) { g.forEach(function (k, j) { pump(k, t1p[gi] + 0.18 * j, out[k]); pe[0].push(t1p[gi] + 0.18 * j + 0.95); }); });
-    groups1.forEach(function (g, gi) { g.forEach(function (k, j) { flow(k, t1f[gi] + 0.45 * j, out[k]); }); });
-    groups2.forEach(function (g, gi) { g.forEach(function (k, j) { pump(k, t2p[gi] + 0.18 * j, out[k]); pe[1].push(t2p[gi] + 0.18 * j + 0.95); }); });
-    groups2.forEach(function (g, gi) { g.forEach(function (k, j) { flow(k, t2f[gi] + 0.45 * j, out[k]); }); });
+    var ev = [];
+    groups1.forEach(function (g, gi) { g.forEach(function (k, j) { ev.push([t1p[gi] + 0.18 * j, 'p', k]); pe[0].push(t1p[gi] + 0.18 * j + 0.95); }); });
+    groups1.forEach(function (g, gi) { g.forEach(function (k, j) { ev.push([t1f[gi] + 0.45 * j, 'f', k]); }); });
+    groups2.forEach(function (g, gi) { g.forEach(function (k, j) { ev.push([t2p[gi] + 0.18 * j, 'p', k]); pe[1].push(t2p[gi] + 0.18 * j + 0.95); }); });
+    groups2.forEach(function (g, gi) { g.forEach(function (k, j) { ev.push([t2f[gi] + 0.45 * j, 'f', k]); }); });
+    ev.sort(function (a, b) { return a[0] - b[0]; }).forEach(function (e) { (e[1] === 'p' ? pump : flow)(e[2], e[0], out[e[2]]); });
     return { kf: out, pe: pe[0].concat(pe[1]), fl: fl };
   })();
   /* Träger: Flug von 'from' nach 'to', Reaktion bei ev, danach Abgang nach 'out' */
   var ETK = [
     { from: [80, 470], to: [80, 356], a: 0.4, b: 1.3, ev: ES.e0, o0: 2.3, o1: 3.2, out: [80, 470], s: ['NADH', 'NAD^+'], w: [62, 70], f: [NADC, '#7CB894'] },
-    { from: [420, 470], to: [420, 352], a: 7.4, b: 8.5, ev: ES.w1, o0: 9.9, o1: 10.8, out: [420, 470], s: ['½ O_2', 'H_2O'], w: [66, 58], f: [OXC, WC] },
+    { from: [420, 470], to: [420, 352], a: 7.4, b: 8.5, ev: ES.w1, o0: 9.9, o1: 10.8, out: [372, 505], keep: true, s: ['½ O_2', 'H_2O'], w: [66, 58], f: [OXC, WC] },
     { from: [190, 470], to: [190, 358], a: 22.5, b: 23.5, ev: ES.eS, o0: 24.5, o1: 25.4, out: [190, 470], s: ['Succinat', 'Fumarat'], w: [84, 84], f: [CC.c, CC.c] },
-    { from: [420, 470], to: [420, 352], a: 26.4, b: 27.5, ev: ES.w2, o0: 29.0, o1: 29.9, out: [420, 470], s: ['½ O_2', 'H_2O'], w: [66, 58], f: [OXC, WC] }
+    { from: [420, 470], to: [420, 352], a: 26.4, b: 27.5, ev: ES.w2, o0: 29.0, o1: 29.9, out: [440, 505], keep: true, s: ['½ O_2', 'H_2O'], w: [66, 58], f: [OXC, WC] }
   ];
   ES.g1.forEach(function (ev, i) { ETK.push({ from: [505, 470], to: [566, 344], a: ev - 1.6, b: ev - 0.45, ev: ev, to2: [611, 332.5], o0: ev + 0.1, o1: ev + 1.3, out: [676, 425], absorb: true, s: ['ADP + P_i', i === 2 ? '½ ATP' : 'ATP'], w: [96, i === 2 ? 66 : 50], f: ['#7F8E95', ATPC] }); });
   ES.g2.forEach(function (ev, i) { ETK.push({ from: [505, 470], to: [566, 344], a: ev - 1.6, b: ev - 0.45, ev: ev, to2: [611, 332.5], o0: ev + 0.1, o1: ev + 1.3, out: [676, 425], absorb: true, s: ['ADP + P_i', i === 1 ? '½ ATP' : 'ATP'], w: [96, i === 1 ? 66 : 50], f: ['#7F8E95', ATPC] }); });
@@ -519,7 +534,8 @@
           var st = q.to2 || q.to;
           if (!af) { x = q.from[0] + (q.to[0] - q.from[0]) * u; y = q.from[1] + (q.to[1] - q.from[1]) * u; }
           else { x = st[0] + (q.out[0] - st[0]) * w; y = st[1] + (q.out[1] - st[1]) * w; }
-          o = q.absorb ? (af ? seg(tt, q.ev, q.ev + 0.15) * (1 - seg(tt, q.o1 - 0.4, q.o1)) : seg(tt, q.a, q.a + 0.25) * (1 - seg(tt, q.b - 0.25, q.b)))
+          o = q.keep ? seg(tt, q.a, q.a + 0.25) :
+              q.absorb ? (af ? seg(tt, q.ev, q.ev + 0.15) * (1 - seg(tt, q.o1 - 0.4, q.o1)) : seg(tt, q.a, q.a + 0.25) * (1 - seg(tt, q.b - 0.25, q.b)))
                        : seg(tt, q.a, q.a + 0.25) * (1 - seg(tt, q.o1 - 0.4, q.o1));
           setTok(g, af ? q.s[1] : q.s[0], af ? q.w[1] : q.w[0], af ? q.f[1] : q.f[0]); put(g, [x, y, o]);
         });

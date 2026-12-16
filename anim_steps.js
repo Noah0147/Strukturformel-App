@@ -160,28 +160,98 @@
     return R;
   }
 
+  /* Kleine Kapsel für Cofaktoren (ATP, ADP, NAD⁺ …) */
+  function mini(p, label, k) {
+    var g = mk('g', {}, p), s = MS[k], w = Math.round(label.length * 6 + 14);
+    mk('rect', { x: -w / 2, y: -8.5, width: w, height: 17, rx: 8.5, fill: s[0], stroke: s[1], 'stroke-width': 1.4 }, g);
+    tx(g, 0, 3.8, label, 'sa-mc').setAttribute('fill', s[2]);
+    g.w = w; return g;
+  }
+  /* Cofaktor-Bogen wie im Lehrbuch: Edukt → gebogener Pfeil, der den Reaktionspfeil berührt → Produkt.
+     side 'L': links vom Pfeil, Fluss abwärts; 'R': rechts, Fluss aufwärts; 'B': unter einem waagerechten Pfeil, Fluss nach rechts */
+  function cof(p, side, ax, my, inp, out) {
+    var g = mk('g', { class: 'sa-cf f' }, p), o = { g: g, i: null, o: null }, d, pi, po, tip;
+    if (side === 'L') { pi = [34, my - 13]; po = [34, my + 13]; }
+    else if (side === 'R') { pi = [338, my + 13]; po = [338, my - 13]; }
+    else { pi = [ax - 72, my + 30]; po = [ax + 72, my + 30]; }
+    var wi = inp ? Math.round(inp[0].length * 6 + 14) : 0, wo = out ? Math.round(out[0].length * 6 + 14) : 0;
+    if (side === 'L') { var x0 = inp ? pi[0] + wi / 2 + 2 : ax - 4, y0 = inp ? pi[1] : my, x1 = po[0] + wo / 2 + 4, y1 = po[1]; d = 'M' + x0 + ' ' + y0 + ' Q' + (ax - 2) + ' ' + my + ' ' + x1 + ' ' + y1; if (!inp) d = 'M' + (ax - 4) + ' ' + my + ' Q' + (ax - 14) + ' ' + (my + 12) + ' ' + x1 + ' ' + y1; tip = [x1, y1, -1]; }
+    else if (side === 'R') { var a0 = inp ? pi[0] - wi / 2 - 2 : ax + 4, b0 = inp ? pi[1] : my, a1 = po[0] - wo / 2 - 4, b1 = po[1]; d = 'M' + a0 + ' ' + b0 + ' Q' + (ax + 2) + ' ' + my + ' ' + a1 + ' ' + b1; if (!inp) d = 'M' + (ax + 4) + ' ' + my + ' Q' + (ax + 14) + ' ' + (my - 12) + ' ' + a1 + ' ' + b1; tip = [a1, b1, 1]; }
+    else { var c0 = pi[0] + wi / 2 + 3, c1 = po[0] - wo / 2 - 4; d = 'M' + c0 + ' ' + pi[1] + ' Q' + ax + ' ' + (my + 2) + ' ' + c1 + ' ' + po[1]; tip = [c1, po[1], 0]; }
+    o.path = mk('path', { d: d, class: 'sa-cfp', pathLength: 1 }, g);
+    var hd = tip[2] === 0 ? 'M' + (tip[0] - 7) + ' ' + (tip[1] - 6) + ' L' + tip[0] + ' ' + tip[1] + ' L' + (tip[0] - 8) + ' ' + (tip[1] + 3)
+      : tip[2] < 0 ? 'M' + (tip[0] + 7) + ' ' + (tip[1] - 3) + ' L' + tip[0] + ' ' + tip[1] + ' L' + (tip[0] + 3) + ' ' + (tip[1] - 8)
+      : 'M' + (tip[0] - 7) + ' ' + (tip[1] + 3) + ' L' + tip[0] + ' ' + tip[1] + ' L' + (tip[0] - 3) + ' ' + (tip[1] + 8);
+    o.head = mk('path', { d: hd, class: 'sa-cfh' }, g);
+    if (inp) { var gi = mk('g', { transform: 'translate(' + pi[0] + ' ' + pi[1] + ')' }, g); o.i = mk('g', { class: 'sa-ci' }, gi); mini(o.i, T(inp[0]), inp[1]); }
+    if (out) { var go = mk('g', { transform: 'translate(' + po[0] + ' ' + po[1] + ')' }, g); o.o = mk('g', { class: 'sa-co' }, go); mini(o.o, T(out[0]), out[1]); }
+    o.set = function (st, ph) {
+      g.setAttribute('class', 'sa-cf ' + st);
+      var showI = st !== 'f' && (st !== 'h' || ph >= 1), showO = st !== 'f' && (st !== 'h' || ph >= 2);
+      if (o.i) o.i.style.opacity = showI ? 1 : 0;
+      if (o.o) o.o.style.opacity = showO ? 1 : 0;
+      o.path.style.strokeDashoffset = showO ? 0 : 1; o.head.style.opacity = showO ? 1 : 0;
+    };
+    return o;
+  }
+
   PA.mountGly = function (box) {
-    var R, pop, tl, cd, H = 572, ys = GROW.map(function (_, r) { return 114 + r * 44; });
+    var H = 500, AXL = 96, AXR = 276, pop, cd, rows = [], tags = [], cofs = [];
+    /* Investitionsphase links (abwärts), Ertragsphase rechts (aufwärts), unten über GAP verbunden */
+    var POS = [[AXL, 130], [AXL, 192], [AXL, 254], [AXL, 316], [AXL, 378], [AXR, 410], [AXR, 348], [AXR, 286], [AXR, 224], [AXR, 162]], LY = 442;
+    var CO = [[['ATP', 'atp'], ['ADP', 'adp']], null, [['ATP', 'atp'], ['ADP', 'adp']], null, [['2 NAD⁺ + 2 Pᵢ', 'nad'], ['2 NADH', 'nadh']],
+      [['2 ADP', 'adp'], ['2 ATP', 'atp']], null, [null, ['2 H₂O', 'h2o']], [['2 ADP', 'adp'], ['2 ATP', 'atp']]];
+    var EN2 = [['Hexokinase'], ['Phosphoglucose-', 'Isomerase'], ['Phosphofructo-', 'kinase-1'], ['Aldolase + TPI'], ['GAP-Dehydrogenase'],
+      ['Phosphoglycerat-', 'Kinase'], ['Phosphoglycerat-', 'Mutase'], ['Enolase'], ['Pyruvatkinase']];
     engine(box, {
       H: H, label: 'Animation der Glykolyse im Cytosol', steps: GST,
       leg: function () { return T('Punkte = C-Atome pro Molekül · ab der Spaltung läuft alles doppelt (2 ×)'); },
-      dur: function (i) { return GCH[i] && (GCH[i][0].length || GCH[i][1].length) ? 5600 : 4400; },
+      dur: function (i) { return CO[i] ? 5800 : 4600; },
       build: function (svg) {
         head(svg, 'Glykolyse im Cytosol', 'pro Glucose', '#EAF2F7');
-        pop = popup(svg, 64);
-        R = ladder(svg, GROW, ys, GENZ, GCH, 62, 298);
-        tl = tally(svg, 548, [['ATP netto:', 'atp'], ['NADH:', 'nadh']]);
-        cd = card(svg, 96, 528, 'Bilanz pro Glucose', [['Glucose', 'glc', 6], ['2 NAD⁺', 'nad'], ['2 ADP + 2 Pᵢ', 'adp']], [['2 Pyruvat', 'pyr', 3], ['2 NADH', 'nadh'], ['2 ATP (netto)', 'atp'], ['2 H₂O', 'h2o']], 'investiert: 2 ATP · gewonnen: 4 ATP');
+        pop = popup(svg, 62);
+        tx(svg, AXL, 104, T('Investitionsphase'), 'sa-ph'); tx(svg, AXR, 104, T('Ertragsphase'), 'sa-ph');
+        tx(svg, AXR, 119, '↑', 'sa-ph2');
+        var k;
+        for (k = 0; k < 4; k++) mk('path', { d: 'M' + AXL + ' ' + (POS[k][1] + 14) + 'V' + (POS[k + 1][1] - 15) + 'm-5 -7 5 7 5 -7', fill: 'none', class: 'sa-ar' }, svg);
+        for (k = 5; k < 9; k++) mk('path', { d: 'M' + AXR + ' ' + (POS[k][1] - 14) + 'V' + (POS[k + 1][1] + 15) + 'm-5 7 5 -7 5 7', fill: 'none', class: 'sa-ar' }, svg);
+        /* Verbindung: 2 GAP (Ende der Investitionsphase) läuft in die Ertragsphase weiter */
+        mk('path', { d: 'M' + AXL + ' 392 V' + (LY - 10) + ' Q' + AXL + ' ' + LY + ' ' + (AXL + 10) + ' ' + LY + ' H' + (AXR - 10) + ' Q' + AXR + ' ' + LY + ' ' + AXR + ' ' + (LY - 10) + ' V425 m-5 7 5 -7 5 7', fill: 'none', class: 'sa-ar sa-link' }, svg);
+        GROW.forEach(function (r, m) { var o = mk('g', { transform: 'translate(' + POS[m][0] + ' ' + POS[m][1] + ')' }, svg), a = mk('g', { class: 'sa-n' }, o); chip(a, T(r[0]), r[1], r[2]); rows.push(a); });
+        /* Enzyme (lila) jeweils neben dem Pfeil, mit Abstand zu den Zwischenprodukten */
+        EN2.forEach(function (lines, k) {
+          var g, w, x, y, anchor;
+          if (k < 4) { x = AXL + 9; y = POS[k][1] + 31; anchor = 'start'; }
+          else if (k === 4) { x = 186; y = LY; anchor = 'middle'; }
+          else { x = AXR - 9; y = POS[k][1] - 31; anchor = 'end'; }
+          lines = lines.map(function (l) { return T(l); });
+          w = Math.round(Math.max.apply(null, lines.map(function (l) { return l.length; })) * 5.6 + 14);
+          var hh = lines.length > 1 ? 26 : 19, rx = anchor === 'start' ? x : anchor === 'end' ? x - w : x - w / 2;
+          g = mk('g', { class: 'sa-e hid' }, svg);
+          mk('rect', { x: rx, y: y - hh / 2, width: w, height: hh, rx: 9.5 }, g);
+          lines.forEach(function (l, j) { tx(g, rx + w / 2, y + (lines.length > 1 ? (j ? 9 : -2) : 3.8), l); });
+          tags.push(g);
+        });
+        CO.forEach(function (c, k) {
+          if (!c) { cofs.push(null); return; }
+          if (k < 4) cofs.push(cof(svg, 'L', AXL, POS[k][1] + 31, c[0], c[1]));
+          else if (k === 4) cofs.push(cof(svg, 'B', 186, LY, c[0], c[1]));
+          else cofs.push(cof(svg, 'R', AXR, POS[k][1] - 31, c[0], c[1]));
+        });
+        cd = card(svg, 90, 486, 'Bilanz pro Glucose', [['Glucose', 'glc', 6], ['2 NAD⁺', 'nad'], ['2 ADP + 2 Pᵢ', 'adp']], [['2 Pyruvat', 'pyr', 3], ['2 NADH', 'nadh'], ['2 ATP (netto)', 'atp'], ['2 H₂O', 'h2o']], 'investiert: 2 ATP · gewonnen: 4 ATP');
       },
       apply: function (i, ph) {
         var bil = i >= 9;
-        R.apply(i, ph, 9);
+        rows.forEach(function (a, r) {
+          var st = bil || r < i ? 'p' : r === i ? (ph < 2 ? 'h' : 'p') : r === i + 1 ? (ph < 2 ? 'f' : 'h') : 'f';
+          a.setAttribute('class', 'sa-n ' + st);
+        });
+        tags.forEach(function (g, k) { g.setAttribute('class', 'sa-e ' + (bil || k < i ? 'off' : k === i ? (ph >= 1 ? 'on' : 'off') : 'hid')); });
+        cofs.forEach(function (c, k) { if (c) c.set(bil || k < i ? 'p' : k === i ? 'h' : 'f', ph); });
         cd.classList.toggle('on', bil);
         if (bil) pop.hide();
         else if (ph < 2) pop.set(GFULL[i][0], GFULL[i][1], false);
         else pop.set(GFULL[i + 1][0], GFULL[i + 1][1], true);
-        var k = bil ? 8 : ph === 2 ? i : i - 1, a = k < 0 ? 0 : GATP[k], nh = k < 0 ? 0 : GNADH[k];
-        tl[0](a > 0 ? '+' + a : a < 0 ? '−' + (-a) : 0); tl[1](nh);
       }
     });
   };
@@ -325,6 +395,7 @@
     ['Im ersten Umlauf gehen die zwei CO₂ aus dem Oxalacetat ab. Die blauen C bleiben im Zyklus und werden erst in späteren Umläufen zu CO₂.', 'In the first turn the two CO₂ come from oxaloacetate. The blue C stay in the cycle and only become CO₂ in later turns.'],
     ['Rotationsmotor wie bei der Photosynthese: H⁺ drehen den c-Ring in F₀ (im Mitochondrium 8 Untereinheiten). F₁ hat 3 β-Zentren (offen → lose → fest), pro 120° entsteht 1 ATP. Mit dem Phosphat-Transport braucht man ca. 4 H⁺ pro ATP; die Animation dreht vereinfacht 30° pro H⁺.', 'Rotary motor as in photosynthesis: H⁺ turn the c-ring in F₀ (8 subunits in mitochondria). F₁ has 3 β sites (open → loose → tight); every 120° yields 1 ATP. Including phosphate transport about 4 H⁺ are needed per ATP; the animation simplifies this to 30° per H⁺.'],
     ['Elektron (e⁻)', 'Electron (e⁻)'], ['Wird von NADH bzw. FADH₂ über die Komplexe und die beweglichen Träger Q und Cytochrom c bis zum Sauerstoff weitergereicht.', 'Passed from NADH or FADH₂ through the complexes and the mobile carriers Q and cytochrome c to oxygen.'],
+    ['Investitionsphase', 'Investment phase'], ['Ertragsphase', 'Payoff phase'], ['Phosphoglucose-', 'Phosphoglucose'], ['Isomerase', 'isomerase'], ['Phosphofructo-', 'Phosphofructo-'], ['kinase-1', 'kinase-1'], ['Aldolase + TPI', 'Aldolase + TPI'], ['Phosphoglycerat-', 'Phosphoglycerate'], ['Kinase', 'kinase'], ['Mutase', 'mutase'], ['GAP-Dehydrogenase', 'GAP dehydrogenase'], ['Pyruvatkinase', 'Pyruvate kinase'], ['2 NAD⁺ + 2 Pᵢ', '2 NAD⁺ + 2 Pᵢ'],
     ['Hydroxyethyl-TPP', 'Hydroxyethyl-TPP'], ['Acetyl-Liponamid', 'Acetyl-lipoamide'], ['Liponamid', 'Lipoamide'], ['Liponamid-(SH)₂', 'Lipoamide-(SH)₂'],
     ['Pyruvat bindet an <b>TPP</b> (E1). Die Carboxygruppe geht als <b>CO₂</b> ab. Es bleibt <b>Hydroxyethyl-TPP</b> (C₂).', 'Pyruvate binds to <b>TPP</b> (E1). The carboxyl group leaves as <b>CO₂</b>. <b>Hydroxyethyl-TPP</b> (C₂) remains.']].forEach(function (p) { tr[p[0]] = p[1]; });
   if (window.I18N && I18N.add) I18N.add(tr);

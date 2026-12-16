@@ -185,7 +185,7 @@
     })();
     [[130, 90], [262, 96], [336, 104], [186, 86], [112, 112]].forEach(function (p) { var h = mk('g', { transform: 'translate(' + p[0] + ' ' + p[1] + ')' }, e); mk('circle', { r: 7, fill: '#DC2626' }, h); tx(h, 0, 3, 'H⁺', 'ov3x s'); });
     [46, 160, 225].forEach(function (x, k) { var h = mk('g', { transform: 'translate(' + x + ' 120)' }, e), a = mk('g', { class: 'ov3hu', style: 'animation-delay:' + (k * 0.5) + 's' }, h); mk('circle', { r: 7, fill: '#DC2626' }, a); tx(a, 0, 3, 'H⁺', 'ov3x s'); });
-    var hv = mk('g', { transform: 'translate(300 120)' }, e), hva = mk('g', { class: 'ov3hd' }, hv); mk('circle', { r: 7, fill: '#DC2626' }, hva); tx(hva, 0, 3, 'H⁺', 'ov3x s');
+    var hv = mk('g', { transform: 'translate(300 120)' }, e), hva = mk('g', { class: 'ov3hd' }, hv); /* fließt durch die ATP-Synthase zurück in die Matrix */ mk('circle', { r: 7, fill: '#DC2626' }, hva); tx(hva, 0, 3, 'H⁺', 'ov3x s');
     head(f5, STEPS[5][0], 'Ort: innere Membran (Cristae)');
     rxn(f5, [['10 NADH', 'nadh'], ['2 FADH₂', 'fadh'], ['6 O₂', 'o2'], ['≈26–28 ADP + Pᵢ', 'adp']], [['10 NAD⁺', 'nad'], ['2 FAD', 'fad'], ['12 H₂O', 'h2o'], ['≈26–28 ATP', 'atp']], 316);
     /* 6: Bilanz */
