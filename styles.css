@@ -744,7 +744,10 @@ header .hrow { border: 0; background: transparent; padding: 0; cursor: default; 
 .sa-e.off rect { stroke: #C9B8FA; } .sa-e.off text { fill: #8B6FD9; } .sa-e.hid { opacity: 0; }
 .sa-ch { transition: transform .7s cubic-bezier(.3, .7, .3, 1), opacity .45s; }
 svg.nt .sa-ch, svg.nt .sa-n, svg.nt .sa-e, svg.nt .sa-card, svg.nt .sa-pop { transition: none !important; }
-.sa-card { opacity: 0; transition: opacity .5s; pointer-events: none; }
+.sa-card { opacity: 0; transition: opacity .6s; pointer-events: none; }
+.sa-card .sa-ba { transition: transform .9s cubic-bezier(.3, .7, .3, 1), opacity .6s; }
+.sa-card .sa-cn { transition: opacity .5s; }
+svg.nt .sa-card .sa-ba, svg.nt .sa-card .ov3cn, svg.nt .sa-card .sa-cn { transition: none !important; }
 .sa-card.on { opacity: 1; }
 .sa-card .sa-cbg { fill: #fff; stroke: #0F6E64; stroke-width: 2; }
 .sa-ct { font: 800 16px system-ui, sans-serif; fill: #0F6E64; }
