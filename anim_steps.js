@@ -211,6 +211,7 @@
     else if (side === 'L') { var x0 = inp ? pi[0] + wi / 2 + 2 : ax - 4, y0 = inp ? pi[1] : my, x1 = po[0] + wo / 2 + 4, y1 = po[1]; d = 'M' + x0 + ' ' + y0 + ' Q' + (ax - 2) + ' ' + my + ' ' + x1 + ' ' + y1; if (!inp) d = 'M' + (ax - 4) + ' ' + my + ' Q' + (ax - 14) + ' ' + (my + 12) + ' ' + x1 + ' ' + y1; tip = [x1, y1, -1]; }
     else if (side === 'R') { var a0 = inp ? pi[0] - wi / 2 - 2 : ax + 4, b0 = inp ? pi[1] : my, a1 = po[0] - wo / 2 - 4, b1 = po[1]; d = 'M' + a0 + ' ' + b0 + ' Q' + (ax + 2) + ' ' + my + ' ' + a1 + ' ' + b1; if (!inp) d = 'M' + (ax + 4) + ' ' + my + ' Q' + (ax + 14) + ' ' + (my - 12) + ' ' + a1 + ' ' + b1; tip = [a1, b1, 1]; }
     else { var c0 = pi[0] + wi / 2 + 3, c1 = po[0] - wo / 2 - 4; d = 'M' + c0 + ' ' + pi[1] + ' Q' + ax + ' ' + (my + 2) + ' ' + c1 + ' ' + po[1]; tip = [c1, po[1], 0]; }
+    o.pi = pi; o.po = po;
     o.path = mk('path', { d: d, class: 'sa-cfp', pathLength: 1 }, g);
     /* einseitige Pfeilspitze (ein Strich) entlang der Tangente am Kurvenende, nach außen gerichtet */
     var m = /Q([\d.\-]+) ([\d.\-]+) ([\d.\-]+) ([\d.\-]+)$/.exec(d), cxq = +m[1], cyq = +m[2], ex = +m[3], ey = +m[4];
@@ -232,7 +233,72 @@
   }
 
   PA.mountGly = function (box) {
-    var AXL = 88, AXR = 252, pop, cd, rows, tags, cofs, POS, LY, S, TOP;
+    var AXL = 88, AXR = 252, pop, cd, rows, tags, cofs, POS, LY, S, TOP, fx, anims = [];
+    /* Phosphat-Markierungen pro Zwischenprodukt (Glucose … Pyruvat) */
+    var NP = [0, 1, 1, 2, 1, 2, 1, 1, 1, 0];
+    function chipP(p, m, lab) {
+      var r = GROW[m], c = chip(p, lab || T(r[0]), r[1], r[2]), j;
+      for (j = 0; j < NP[m]; j++) { var b = mk('g', { transform: 'translate(' + (c.w / 2 - 7 - j * 12) + ' -12)' }, p); mk('circle', { r: 5.6, fill: '#FCE7A6', stroke: '#B7791F', 'stroke-width': 1.2 }, b); tx(b, 0, 2.6, 'P', 'sa-pb'); }
+      return c;
+    }
+    /* Weg des Moleküls von Zwischenprodukt k zu k+1 (Wegpunkte) */
+    function route(k) {
+      var a = POS[k], b = POS[k + 1];
+      if (k === 4) return [[AXL, a[1]], [AXL, LY], [AXR, LY], [AXR, b[1]]];
+      return [a, b];
+    }
+    function at(pts, f) {
+      var L = [], tot = 0, i;
+      for (i = 1; i < pts.length; i++) { var l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); L.push(l); tot += l; }
+      var d = f * tot;
+      for (i = 0; i < L.length; i++) { if (d <= L[i] || i === L.length - 1) { var q = L[i] ? Math.min(1, d / L[i]) : 0; return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * q, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * q]; } d -= L[i]; }
+    }
+    function tr(p) { return 'translate(' + p[0].toFixed(1) + 'px,' + p[1].toFixed(1) + 'px)'; }
+    function stopFx() { anims.forEach(function (a) { try { a.cancel(); } catch (e) {} }); anims = []; if (fx) while (fx.firstChild) fx.removeChild(fx.firstChild); }
+    function an(el, kf, o) { if (!el.animate) return; var a = el.animate(kf, o); anims.push(a); return a; }
+    /* kleine fliegende Kugel (P, e⁻, H₂O) */
+    function fly(from, to, lab, cl, t0, dur) {
+      var g = mk('g', { class: 'sa-fl' }, fx), r = lab.length > 2 ? 11 : 7;
+      mk('circle', { r: r, fill: cl[0], stroke: cl[1], 'stroke-width': 1.3 }, g);
+      tx(g, 0, 3, lab, 'sa-flt').setAttribute('fill', cl[2]);
+      g.style.opacity = 0;
+      an(g, [{ transform: tr(from), opacity: 0 }, { transform: tr(from), opacity: 1, offset: 0.15 }, { transform: tr(to), opacity: 1, offset: 0.85 }, { transform: tr(to), opacity: 0 }],
+        { duration: dur, delay: t0, easing: 'ease-in-out', fill: 'both' });
+    }
+    var BP = ['#FCE7A6', '#B7791F', '#4A3300'], BE = ['#2563EB', '#1E40AF', '#fff'], BW = ['#BAE6FD', '#0284C7', '#0C4A6E'];
+    function travel(k) {
+      stopFx();
+      if (!fx || !fx.animate || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+      var D = 1000, pts = route(k), kf = [], n = 12, j;
+      for (j = 0; j <= n; j++) kf.push({ transform: tr(at(pts, j / n)), offset: j / n });
+      var tv = mk('g', {}, fx), ga = mk('g', {}, tv), gb = mk('g', {}, tv);
+      chipP(ga, k); chipP(gb, k + 1);
+      an(tv, kf, { duration: D, easing: 'ease-in-out', fill: 'both' });
+      var fade = [{ opacity: 1 }, { opacity: 1, offset: 0.42 }, { opacity: 0, offset: 0.58 }, { opacity: 0 }];
+      if (k === 3) {
+        /* Aldolase: FBP (C₆) bricht in zwei C₃-Hälften, daraus wird 2 × GAP */
+        var h1 = mk('g', {}, tv), h2 = mk('g', {}, tv);
+        chipP(h1, 4, 'GAP'); chipP(h2, 4, 'GAP');
+        /* Spaltung erst unterhalb des Enzym-Schilds, damit nichts überlappt */
+        an(ga, [{ opacity: 1 }, { opacity: 1, offset: 0.66 }, { opacity: 0, offset: 0.74 }, { opacity: 0 }], { duration: D, fill: 'both' });
+        [[h1, -1], [h2, 1]].forEach(function (h) {
+          an(h[0], [{ transform: 'translate(0px,0px)', opacity: 0 }, { transform: 'translate(0px,0px)', opacity: 0, offset: 0.66 }, { transform: 'translate(' + (h[1] * 42) + 'px,0px)', opacity: 1, offset: 0.78 }, { transform: 'translate(' + (h[1] * 42) + 'px,0px)', opacity: 1, offset: 0.9 }, { transform: 'translate(0px,0px)', opacity: 0 }], { duration: D * 1.15, fill: 'both' });
+        });
+        an(gb, [{ opacity: 0 }, { opacity: 0, offset: 0.9 }, { opacity: 1 }], { duration: D * 1.15, fill: 'both' });
+      } else {
+        an(ga, fade, { duration: D, fill: 'both' });
+        an(gb, [{ opacity: 0 }, { opacity: 0, offset: 0.42 }, { opacity: 1, offset: 0.58 }, { opacity: 1 }], { duration: D, fill: 'both' });
+        /* Umlagerung (Isomerase, Mutase): kurzes Kippen */
+        if (k === 1 || k === 6) [ga, gb].forEach(function (g) { an(g, [{ transform: 'rotate(0deg)' }, { transform: 'rotate(0deg)', offset: 0.3 }, { transform: 'rotate(-9deg)', offset: 0.4 }, { transform: 'rotate(9deg)', offset: 0.5 }, { transform: 'rotate(-6deg)', offset: 0.6 }, { transform: 'rotate(0deg)', offset: 0.7 }, { transform: 'rotate(0deg)' }], { duration: D, fill: 'both' }); });
+      }
+      /* Enzym greift zu */
+      if (tags[k]) an(tags[k], [{ transform: 'scale(1)' }, { transform: 'scale(1)', offset: 0.35 }, { transform: 'scale(1.12)', offset: 0.5 }, { transform: 'scale(1)', offset: 0.7 }, { transform: 'scale(1)' }], { duration: D });
+      var c = cofs[k];
+      if (k === 0 || k === 2) fly(c.pi, at(pts, 0.5), 'P', BP, 100, 450);
+      if (k === 4) { fly(c.pi.pi, at(pts, 0.3), 'P', BP, 0, 380); fly(at(pts, 0.5), c.nad.pi, 'e⁻', BE, 380, 450); fly(at(pts, 0.52), [c.nad.pi[0] + 6, c.nad.pi[1] - 4], 'e⁻', BE, 440, 450); }
+      if (k === 5 || k === 8) fly(at(pts, 0.45), c.pi, 'P', BP, 380, 500);
+      if (k === 7) fly(at(pts, 0.45), c.po, 'H₂O', BW, 380, 520);
+    }
     function geo(full) {
       S = full ? 86 : 62; TOP = full ? 160 : 130;
       POS = []; var r;
@@ -249,7 +315,7 @@
       leg: function () { return T('Punkte = C-Atome pro Molekül · ab der Spaltung läuft alles doppelt (2 ×)'); },
       dur: function (i) { return CO[i] ? 5800 : 4600; },
       build: function (svg, full) {
-        geo(full); rows = []; tags = []; cofs = [];
+        stopFx(); geo(full); rows = []; tags = []; cofs = [];
         var HH = full ? 640 : 500, half = S / 2, dy = full ? 17 : 13;
         head(svg, 'Glykolyse im Cytosol', 'pro Glucose', '#EAF2F7');
         pop = popup(svg, full ? 72 : 62);
@@ -261,7 +327,7 @@
         for (k = 5; k < 9; k++) mk('path', { d: 'M' + AXR + ' ' + (POS[k][1] - 14) + 'V' + (POS[k + 1][1] + 15) + 'm-5 7 5 -7 5 7', fill: 'none', class: 'sa-ar' }, svg);
         /* Verbindung: 2 GAP (Ende der Investitionsphase) läuft in die Ertragsphase weiter */
         mk('path', { d: 'M' + AXL + ' ' + (POS[4][1] + 14) + ' V' + (LY - 10) + ' Q' + AXL + ' ' + LY + ' ' + (AXL + 10) + ' ' + LY + ' H' + (AXR - 10) + ' Q' + AXR + ' ' + LY + ' ' + AXR + ' ' + (LY - 10) + ' V' + (POS[5][1] + 15) + ' m-5 7 5 -7 5 7', fill: 'none', class: 'sa-ar sa-link' }, svg);
-        GROW.forEach(function (r, m) { var o = mk('g', { transform: 'translate(' + POS[m][0] + ' ' + POS[m][1] + ')' }, svg), a = mk('g', { class: 'sa-n' }, o); chip(a, T(r[0]), r[1], r[2]); rows.push(a); });
+        GROW.forEach(function (r, m) { var o = mk('g', { transform: 'translate(' + POS[m][0] + ' ' + POS[m][1] + ')' }, svg), a = mk('g', { class: 'sa-n' }, o); chipP(a, m); rows.push(a); });
         /* Enzyme (lila) jeweils neben dem Pfeil, mit Abstand zu den Zwischenprodukten */
         EN2.forEach(function (lines, k) {
           var g, w, x, y, anchor;
@@ -279,9 +345,10 @@
         CO.forEach(function (c, k) {
           if (!c) { cofs.push(null); return; }
           if (k < 4) cofs.push(cof(svg, 'L', AXL, POS[k][1] + half, c[0], c[1], dy));
-          else if (k === 4) { var cb = cof(svg, 'B', 170, LY, c[0], c[1]), cp = cof(svg, 'T', AXL + 16, LY, ['2 × Pᵢ', 'adp'], null); cofs.push({ set: function (a, b) { cb.set(a, b); cp.set(a, b); } }); }
+          else if (k === 4) { var cb = cof(svg, 'B', 170, LY, c[0], c[1]), cp = cof(svg, 'T', AXL + 16, LY, ['2 × Pᵢ', 'adp'], null); cofs.push({ set: function (a, b) { cb.set(a, b); cp.set(a, b); }, nad: cb, pi: cp }); }
           else cofs.push(cof(svg, 'R', AXR, POS[k][1] - half, c[0], c[1], dy));
         });
+        fx = mk('g', { class: 'sa-fx' }, svg);
         cd = card(svg, full ? 110 : 90, HH - 14, 'Bilanz pro Glucose', [['Glucose', 'glc', 6], ['2 NAD⁺', 'nad'], ['2 ADP + 2 Pᵢ', 'adp']], [['2 Pyruvat', 'pyr', 3], ['2 NADH', 'nadh'], ['2 ATP (netto)', 'atp'], ['2 H₂O', 'h2o']], 'investiert: 2 ATP · gewonnen: 4 ATP');
       },
       apply: function (i, ph) {
@@ -293,6 +360,7 @@
         tags.forEach(function (g, k) { g.setAttribute('class', 'sa-e ' + (!bil && k === i ? (ph >= 1 ? 'on' : 'off') : 'hid')); });
         cofs.forEach(function (c, k) { if (c) c.set(bil || k < i ? 'p' : k === i ? 'h' : 'f', ph); });
         cd.set(bil, ph);
+        if (!bil && ph === 1) travel(i); else stopFx();
         if (bil) pop.hide();
         else if (ph < 2) pop.set(GFULL[i][0], GFULL[i][1], false);
         else pop.set(GFULL[i + 1][0], GFULL[i + 1][1], true);

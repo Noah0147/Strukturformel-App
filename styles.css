@@ -733,7 +733,13 @@ header .hrow { border: 0; background: transparent; padding: 0; cursor: default; 
 .sa-popa.pop { animation: sapop .55s cubic-bezier(.2, 1.6, .4, 1); }
 @keyframes sapop { 0% { transform: scale(.6); opacity: 0; } 100% { transform: none; opacity: 1; } }
 .sa-n { transition: opacity .4s; transform-box: fill-box; transform-origin: center; }
-.sa-n.f { opacity: .32; }
+.sa-n.f { opacity: .22; }
+.sa-n.p { opacity: .55; }
+.sa-e { transform-box: fill-box; transform-origin: center; }
+.sa-fx g { transform-box: fill-box; transform-origin: center; }
+.sa-fx > g, .sa-fx .sa-fl { transform-box: view-box; transform-origin: 0 0; }
+.sa-pb { font: 800 7.5px system-ui, sans-serif; fill: #4A3300; text-anchor: middle; }
+.sa-flt { font: 800 8.5px system-ui, sans-serif; text-anchor: middle; }
 .sa-n.h rect { stroke: #0F6E64; stroke-width: 2.8; }
 .sa-n.h { filter: drop-shadow(0 0 5px rgba(15, 110, 100, .45)); }
 .sa-ar { stroke: #94A3B8; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
