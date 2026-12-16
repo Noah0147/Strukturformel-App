@@ -507,7 +507,7 @@
   ];
   var view = 'root', grp = null;
   function pIndex(id) { for (var i = 0; i < P.length; i++) if (P[i].id === id) return i; return -1; }
-  function tile(attr, thumb, name, sub) { return '<button type="button" class="ptile" ' + attr + '>' + (THUMB[thumb] || '') + '<span class="pt-txt"><span class="pt-n">' + esc(name) + '</span><span class="pt-s">' + esc(sub) + '</span></span></button>'; }
+  function tile(attr, thumb, name, sub) { return '<button type="button" class="ptile" ' + attr + '>' + (THUMB[thumb] || '') + '<span class="pt-txt"><span class="pt-n">' + esc(name) + '</span></span></button>'; }
   function showHub(level) {
     view = level; bar.hidden = true; body.hidden = true; hub.hidden = false;
     if (level === 'root') {

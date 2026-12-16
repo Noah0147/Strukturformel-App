@@ -276,7 +276,7 @@
       h += '<div class="' + cls + '" style="left:calc(50% + ' + (p[0] - W / 2) + 'px);top:' + p[1] + 'px;--nc:' + L.col + '">' +
         (isCur ? '<span class="lq-go">' + T(nDone() ? 'Hier weiter' : 'Hier starten') + '</span>' : '') +
         '<button type="button" class="lq-b" data-l="' + i + '" aria-label="' + esc(T(L.n)) + (lock ? ' (' + esc(T('gesperrt')) + ')' : '') + '">' + ico(lock ? 'lock' : L.ico) + '</button>' +
-        (st ? stars(st, 'sm') : '') + '<span class="lq-t"><b>' + T(L.n) + '</b><small>' + T(L.s) + '</small></span></div>';
+        (st ? stars(st, 'sm') : '') + '<span class="lq-t"><b>' + T(L.n) + '</b></span></div>';
     });
     return h + '</div>';
   }

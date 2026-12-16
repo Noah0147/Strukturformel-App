@@ -116,7 +116,7 @@
       svg.classList.add('nt'); cfg.apply(i, 0); void svg.getBoundingClientRect(); svg.classList.remove('nt');
       if (fin) { cfg.apply(i, 1); cfg.apply(i, 2); return; }
       later(450, function () { cfg.apply(i, 1); });
-      later(1500, function () { cfg.apply(i, 2); });
+      later(cfg.t2 || 1500, function () { cfg.apply(i, 2); });
       if (play && i < n - 1) later(cfg.dur(i), function () { show(i + 1); });
     }
     function setPlay(p) { play = p; $('pa-play').textContent = p ? T('Pause') : T('Weiter'); if (p) show(cur >= n - 1 ? 0 : cur); else { clear(); cfg.apply(cur, 1); cfg.apply(cur, 2); } }
@@ -269,7 +269,7 @@
     function travel(k) {
       stopFx();
       if (!fx || !fx.animate || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
-      var D = 1000, pts = route(k), kf = [], n = 12, j;
+      var D = 1650, F = D / 1000, pts = route(k), kf = [], n = 12, j;
       for (j = 0; j <= n; j++) kf.push({ transform: tr(at(pts, j / n)), offset: j / n });
       var tv = mk('g', {}, fx), ga = mk('g', {}, tv), gb = mk('g', {}, tv);
       chipP(ga, k); chipP(gb, k + 1);
@@ -294,10 +294,10 @@
       /* Enzym greift zu */
       if (tags[k]) an(tags[k], [{ transform: 'scale(1)' }, { transform: 'scale(1)', offset: 0.35 }, { transform: 'scale(1.12)', offset: 0.5 }, { transform: 'scale(1)', offset: 0.7 }, { transform: 'scale(1)' }], { duration: D });
       var c = cofs[k];
-      if (k === 0 || k === 2) fly(c.pi, at(pts, 0.5), 'P', BP, 100, 450);
-      if (k === 4) { fly(c.pi.pi, at(pts, 0.3), 'P', BP, 0, 380); fly(at(pts, 0.5), c.nad.pi, 'e⁻', BE, 380, 450); fly(at(pts, 0.52), [c.nad.pi[0] + 6, c.nad.pi[1] - 4], 'e⁻', BE, 440, 450); }
-      if (k === 5 || k === 8) fly(at(pts, 0.45), c.pi, 'P', BP, 380, 500);
-      if (k === 7) fly(at(pts, 0.45), c.po, 'H₂O', BW, 380, 520);
+      if (k === 0 || k === 2) fly(c.pi, at(pts, 0.5), 'P', BP, 100 * F, 450 * F);
+      if (k === 4) { fly(c.pi.pi, at(pts, 0.3), 'P', BP, 0, 380 * F); fly(at(pts, 0.5), c.nad.pi, 'e⁻', BE, 380 * F, 450 * F); fly(at(pts, 0.52), [c.nad.pi[0] + 6, c.nad.pi[1] - 4], 'e⁻', BE, 440 * F, 450 * F); }
+      if (k === 5 || k === 8) fly(at(pts, 0.45), c.pi, 'P', BP, 380 * F, 500 * F);
+      if (k === 7) fly(at(pts, 0.45), c.po, 'H₂O', BW, 380 * F, 520 * F);
     }
     function geo(full) {
       S = full ? 86 : 62; TOP = full ? 160 : 130;
@@ -313,7 +313,7 @@
     engine(box, {
       H: function (full) { return full ? 640 : 500; }, label: 'Animation der Glykolyse im Cytosol', steps: GST,
       leg: function () { return T('Punkte = C-Atome pro Molekül · ab der Spaltung läuft alles doppelt (2 ×)'); },
-      dur: function (i) { return CO[i] ? 5800 : 4600; },
+      dur: function (i) { return CO[i] ? 6400 : 5200; }, t2: 2150,
       build: function (svg, full) {
         stopFx(); geo(full); rows = []; tags = []; cofs = [];
         var HH = full ? 640 : 500, half = S / 2, dy = full ? 17 : 13;

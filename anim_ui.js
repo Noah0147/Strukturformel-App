@@ -134,11 +134,11 @@
     }
     function zoom() {
       if (zooming) return; zooming = true; cams();
-      wl.lab.classList.remove('on'); z.classList.add('zoomed');
-      var t0 = null, ms = 2200;
+      var t0 = null, ms = 2200, go = false;
       function fr(ts) {
-        if (!box.isConnected || !zooming) return; if (t0 == null) t0 = ts;
-        var k = Math.min(1, (ts - t0) / ms), q = ease(k), v = [], j;
+        if (!box.isConnected || !zooming) return; if (t0 == null) t0 = ts + 500; /* kurzer Moment Ruhe vor dem Zoom */
+        if (!go && ts >= t0) { go = true; wl.lab.classList.remove('on'); z.classList.add('zoomed'); }
+        var k = Math.max(0, Math.min(1, (ts - t0) / ms)), q = ease(k), v = [], j;
         for (j = 0; j < 4; j++) v[j] = C0[j] + (C1[j] - C0[j]) * q;
         setVB(v);
         if (k < 1) raf = requestAnimationFrame(fr);
