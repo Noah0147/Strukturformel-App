@@ -810,5 +810,6 @@ body.pa-fs-open { overflow: hidden; }
 .pa.pa-full .pa-steps, .pa.pa-full .pa-ctl, .pa.pa-full #pa-r { flex: none; }
 
 .sa-hof { stroke: #0F6E64; stroke-width: 2; }
-.sa-hl2 { font: 700 9px system-ui, sans-serif; fill: #334155; text-anchor: middle; paint-order: stroke; stroke: #EAF2F7; stroke-width: 2.5px; }
+.sa-hl2 { font: 700 11px system-ui, sans-serif; fill: #334155; text-anchor: middle; paint-order: stroke; stroke: #EAF2F7; stroke-width: 2.5px; }
 .sa-how { transform-box: view-box; transform-origin: 0 0; }
+.sa-hl3 { font: 800 12px system-ui, sans-serif; fill: #475569; letter-spacing: .03em; paint-order: stroke; stroke: #EAF2F7; stroke-width: 3px; stroke-linejoin: round; }

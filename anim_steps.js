@@ -88,7 +88,7 @@
     /* Übergang: alles außer dem Hintergrund ausblenden (die Produkte übernimmt eine Kopie darüber) */
     g.dim = function () {
       [ttl, ca, nt].concat(KL, CI, CO2, I.map(function (o) { return o.a; }), O.map(function (o) { return o.a; })).forEach(function (e) { if (e) { e.style.transitionDelay = '0s'; e.style.opacity = 0; } });
-      ttl.style.transition = 'opacity .5s'; g.style.transition = 'opacity .9s .3s'; g.style.opacity = 0;
+      ttl.style.transition = 'opacity .5s'; g.style.transition = 'opacity .4s 1.1s'; g.style.opacity = 0;
     };
     g.undim = function () { ttl.style.opacity = 1; g.style.transition = ''; g.style.opacity = ''; KL.forEach(function (e) { e.style.opacity = 1; }); };
     return g;
@@ -165,7 +165,7 @@
     [_('Enolase: Wasser wird abgespalten', 'Enolase: water is removed'), _('Es entsteht <b>Phosphoenolpyruvat</b> mit einer sehr energiereichen Phosphatbindung.', '<b>Phosphoenolpyruvate</b> is formed, with a very high-energy phosphate bond.')],
     [_('Pyruvatkinase: zweites ATP', 'Pyruvate kinase: second ATP'), _('Wieder <b>2 ATP</b> durch Substratkettenphosphorylierung. Es entsteht <b>Pyruvat</b>.', 'Again <b>2 ATP</b> by substrate-level phosphorylation. <b>Pyruvate</b> is formed.')],
     [_('Bilanz der Glykolyse', 'Balance of glycolysis'), _('2 ATP investiert, 4 ATP gewonnen: netto <b>2 ATP</b>, dazu <b>2 NADH</b> und <b>2 Pyruvat</b>.', '2 ATP invested, 4 ATP gained: net <b>2 ATP</b>, plus <b>2 NADH</b> and <b>2 pyruvate</b>.')],
-    [_('Wie geht es weiter?', 'What happens next?'), _('<b>Pyruvat</b> wandert in die Matrix: Bei der oxidativen Decarboxylierung (Pyruvat-Dehydrogenase) wird es zu Acetyl-CoA. <b>NADH</b> bleibt im Cytosol, seine Elektronen gelangen über Shuttle-Systeme zur Atmungskette. ATP und H₂O bleiben im Cytosol.', '<b>Pyruvate</b> moves into the matrix: oxidative decarboxylation (pyruvate dehydrogenase) turns it into acetyl-CoA. <b>NADH</b> stays in the cytosol; its electrons reach the respiratory chain via shuttle systems. ATP and H₂O stay in the cytosol.')]
+    [_('Wie geht es weiter?', 'What happens next?'), _('<b>Pyruvat</b> wandert in die Matrix: Bei der oxidativen Decarboxylierung (Pyruvat-Dehydrogenase) wird es zu Acetyl-CoA. <b>NADH</b> liefert seine Elektronen an die Atmungskette in der inneren Membran (aus dem Cytosol über Shuttle-Systeme). ATP und H₂O bleiben im Cytosol.', '<b>Pyruvate</b> moves into the matrix: oxidative decarboxylation (pyruvate dehydrogenase) turns it into acetyl-CoA. <b>NADH</b> delivers its electrons to the respiratory chain in the inner membrane (from the cytosol via shuttle systems). ATP and H₂O stay in the cytosol.')]
   ];
 
   /* Zeilen-Diagramm (Glykolyse, PDH): Zeilen = Zwischenprodukte, Pfeile mit Enzym, Chips links/rechts */
@@ -249,29 +249,30 @@
     var defs = mk('defs', {}, g), cp = mk('clipPath', { id: id }, defs);
     mk('rect', { x: 10, y: y0, width: 340, height: y1 - y0, rx: 18 }, cp);
     var sc = 340 / 360, ox = 10, oy = (y0 + 44 + y1) / 2 - 245 * sc;
-    var scene = mk('g', { 'clip-path': 'url(#' + id + ')' }, g);
+    var scene = mk('g', { 'clip-path': 'url(#' + id + ')' }, g); scene.style.opacity = 0;
     var W = mk('g', { class: 'sa-how' }, scene);
     W.style.transform = 'translate(' + ox + 'px,' + oy + 'px) scale(' + sc + ')';
     if (PA.ovWorld) { var wd = PA.ovWorld(W); wd.lab.style.display = 'none'; wd.pl.style.display = 'none'; }
-    tx(W, 14, 104, T('Cytosol'), 'ov3l', 'start'); tx(W, 24, 386, T('Mitochondrium'), 'ov3l', 'start');
     mk('rect', { x: 10, y: y0, width: 340, height: y1 - y0, rx: 18, fill: 'none', class: 'sa-hof' }, g);
-    var ttl = tx(g, 180, y0 + 30, T('Wie geht es weiter?'), 'sa-ct');
+    var ttl = tx(g, 180, y0 + 30, T('Wie geht es weiter?'), 'sa-ct'); ttl.style.opacity = 0;
     function S(p) { return [ox + p[0] * sc, oy + p[1] * sc]; } /* Welt → Bühne */
     var top = mk('g', {}, g); /* Schilder und Kapseln in Bühnenkoordinaten, gleich groß wie in der Bilanz */
+    function lbl(t, p, a) { var c = S(p), e = tx(top, c[0], c[1], T(t), 'sa-hl3'); e.style.textAnchor = a || 'middle'; e.style.opacity = 0; return e; }
+    var lC = lbl('Cytosol', [338, 208], 'end'), lM = lbl('Mitochondrium', [180, 396]);
     function tag(t, p) {
       var q = mk('g', { class: 'sa-hot' }, top), s2 = T(t), w = s2.length * 5.9 + 14, c = S(p);
       mk('rect', { x: c[0] - w / 2, y: c[1] - 10, width: w, height: 20, rx: 10, fill: '#fff', stroke: '#0F6E64', 'stroke-width': 1.4 }, q); tx(q, c[0], c[1] + 3.5, s2, 'ov3t');
       q.style.opacity = 0; return q;
     }
     /* Ziele in Weltkoordinaten: Pyruvat in die Matrix, NADH an die Membran, ATP und H₂O bleiben im Cytosol */
-    var CL = [[92, 150], [226, 150], [128, 118], [300, 168]];         /* Sammelpunkte im Cytosol: Pyruvat, NADH, ATP, H₂O */
-    var PYR = [92, 280], NAD = [226, 186], EL = [226, 224];
-    var tOx = tag('Oxidative Decarboxylierung', [PYR[0] + 12, PYR[1] + 28]), tEtc = tag('Atmungskette', [EL[0] + 4, EL[1] + 28]);
+    var CL = [[92, 156], [226, 156], [110, 118], [300, 150]];         /* Sammelpunkte im Cytosol: Pyruvat, NADH, ATP, H₂O */
+    var PYR = [92, 280], NAD = [232, 246], EL = [232, 246];
+    var tOx = tag('Oxidative Decarboxylierung', [PYR[0] + 12, PYR[1] + 28]), tEtc = tag('Atmungskette', [EL[0], EL[1] + 30]);
     var C = O.map(function (o) {
       var w = mk('g', {}, top); w.appendChild(o.a.querySelector('g').cloneNode(true)); w.style.opacity = 0;
       return { el: w, from: [o.x, o.y] };
     });
-    var a0 = S(CL[2]), nA = tx(top, a0[0] + 58, a0[1] + 4, T('→ Energie für die Zelle'), 'sa-hl2'); nA.setAttribute('text-anchor', 'start'); nA.style.opacity = 0;
+    var a0 = S(CL[2]), nA = tx(top, a0[0] + 60, a0[1] + 4, T('→ Energie für die Zelle'), 'sa-hl2'); nA.style.textAnchor = 'start'; nA.style.opacity = 0;
     var E = [0, 1].map(function () { var b = mk('g', {}, top); mk('circle', { r: 7, fill: '#2563EB', stroke: '#1E40AF', 'stroke-width': 1.2 }, b); tx(b, 0, 3, 'e⁻', 'sa-flt').setAttribute('fill', '#fff'); b.style.opacity = 0; return b; });
     function P(p) { return 'translate(' + p[0].toFixed(1) + 'px,' + p[1].toFixed(1) + 'px)'; }
     function A(el, kf, delay, dur, o) { if (!el.animate) return; o = o || {}; anims.push(el.animate(kf, { delay: delay, duration: dur, fill: o.fw ? 'forwards' : 'both', easing: o.e || 'ease-in-out', iterations: o.it || 1 })); }
@@ -280,7 +281,7 @@
       run = true;
       /* 1) Bilanzkarte blendet aus, die Zelle (stark vergrößert im Cytosol) blendet ein, die Kamera fährt heraus */
       var z = 2.0, f = [190, 118], m = [180, (y0 + y1) / 2], ez = 'cubic-bezier(.45,0,.25,1)';
-      A(scene, [{ opacity: 0 }, { opacity: 1 }], 300, 900);
+      A(scene, [{ opacity: 0 }, { opacity: 1 }], 150, 900);
       A(W, [{ transform: 'translate(' + (m[0] - f[0] * z) + 'px,' + (m[1] - f[1] * z) + 'px) scale(' + z + ')' }, { transform: 'translate(' + ox + 'px,' + oy + 'px) scale(' + sc + ')' }], 900, 2200, { e: ez });
       A(ttl, [{ opacity: 0 }, { opacity: 1 }], 600, 700);
       /* Produkte gleiten von der Bilanz an ihre Plätze im Cytosol */
@@ -290,13 +291,14 @@
       A(C[0].el, [{ filter: 'none' }, { filter: 'drop-shadow(0 0 6px rgba(183,121,31,.85))' }], 6100, 600, { fw: 1 });
       fade(tOx, 6000);
       /* 3) NADH an die Außenmembran, Elektronen zur Atmungskette in der Innenmembran */
-      A(C[1].el, [{ transform: P(S(CL[1])) }, { transform: P(S(NAD)) }], 7000, 1500, { fw: 1 });
-      E.forEach(function (b, k) { A(b, [{ transform: P(S([NAD[0] - 6 + k * 12, NAD[1] + 8])), opacity: 0 }, { transform: P(S([NAD[0] - 6 + k * 12, NAD[1] + 14])), opacity: 1, offset: 0.2 }, { transform: P(S([EL[0] - 4 + k * 8, EL[1]])), opacity: 1 }], 8500 + k * 250, 1500); });
-      fade(tEtc, 9700);
+      A(C[1].el, [{ transform: P(S(CL[1])) }, { transform: P(S([230, 205])), offset: 0.45 }, { transform: P(S(NAD)) }], 7000, 2400, { fw: 1 });
+      A(C[1].el, [{ filter: 'none' }, { filter: 'drop-shadow(0 0 6px rgba(31,157,85,.85))' }], 9400, 600, { fw: 1 });
+      if (0) E.forEach(function (b, k) { A(b, [{ transform: P(S([NAD[0] - 6 + k * 12, NAD[1] + 8])), opacity: 0 }, { transform: P(S([NAD[0] - 6 + k * 12, NAD[1] + 14])), opacity: 1, offset: 0.2 }, { transform: P(S([EL[0] - 4 + k * 8, EL[1]])), opacity: 1 }], 8500 + k * 250, 1500); });
+      fade(tEtc, 9300); fade(lC, 3000); fade(lM, 3000);
       /* 4) ATP: Energie für die Zelle; H₂O treibt frei im Cytosol */
       fade(nA, 10600);
-      var h = CL[3], dr = [[h[0], h[1]], [h[0] + 22, h[1] - 18], [h[0] + 4, h[1] - 44], [h[0] - 30, h[1] - 26], [h[0] - 12, h[1] + 6], [h[0], h[1]]];
-      A(C[3].el, dr.map(function (p) { return { transform: P(S(p)) }; }), 3400, 9000, { it: Infinity, fw: 1 });
+      var h = CL[3], dr = [[h[0], h[1]], [h[0] + 8, h[1] - 6], [h[0] + 2, h[1] - 14], [h[0] - 9, h[1] - 8], [h[0], h[1]]];
+      A(C[3].el, dr.map(function (p) { return { transform: P(S(p)) }; }), 3400, 14000, { it: Infinity, fw: 1, e: 'linear' });
     }
     function stop() { anims.forEach(function (a) { try { a.cancel(); } catch (e) {} }); anims = []; run = false; }
     g.set = function (on, ph) {
