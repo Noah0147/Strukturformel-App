@@ -743,13 +743,19 @@ header .hrow { border: 0; background: transparent; padding: 0; cursor: default; 
 .sa-n.h rect { stroke: #0F6E64; stroke-width: 2.8; }
 .sa-n.h { filter: drop-shadow(0 0 5px rgba(15, 110, 100, .45)); }
 .sa-ar { stroke: #94A3B8; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.sa-e { transition: opacity .4s; }
+.sa-e { transition: opacity .9s ease, transform .9s ease; }
+.sa-e.hid { transform: scale(.94); }
+.sa-hmt { font: 800 12px system-ui, sans-serif; fill: #B5651D; letter-spacing: .04em; }
+.sa-hl { font: 700 11.5px system-ui, sans-serif; fill: #334155; }
+.sa-ho .sa-hc { transform-box: view-box; transform-origin: 0 0; }
+.sa-ho .sa-hc.glow { filter: drop-shadow(0 0 6px rgba(183, 121, 31, .7)); }
 .sa-e rect { fill: #F3EEFE; stroke: #7C4DFF; stroke-width: 1.4; transition: fill .3s; }
 .sa-e text { font: 800 10px system-ui, sans-serif; fill: #5B32D6; transition: fill .3s; }
 .sa-e.on rect { fill: #7C4DFF; } .sa-e.on text { fill: #fff; }
 .sa-e.off rect { stroke: #C9B8FA; } .sa-e.off text { fill: #8B6FD9; } .sa-e.hid { opacity: 0; }
 .sa-ch { transition: transform .7s cubic-bezier(.3, .7, .3, 1), opacity .45s; }
-svg.nt .sa-ch, svg.nt .sa-n, svg.nt .sa-e, svg.nt .sa-card, svg.nt .sa-pop { transition: none !important; }
+svg.nt .sa-ch, svg.nt .sa-n, svg.nt .sa-card, svg.nt .sa-pop { transition: none !important; }
+svg.nt .sa-ho, svg.nt .sa-ho * { transition: none !important; }
 .sa-card { opacity: 0; transition: opacity .6s; pointer-events: none; }
 .sa-card .sa-ba { transition: transform .9s cubic-bezier(.3, .7, .3, 1), opacity .6s; }
 .sa-card .sa-cn { transition: opacity .5s; }
