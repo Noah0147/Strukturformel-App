@@ -1217,5 +1217,5 @@
   window.PATHWAYS = (window.PATHWAYS || []).concat([ps]);
   window.PhotoAnim = { mount: function (box, cb) { new Anim(box, cb); }, mountCalvin: function (box) { new CalvinAnim(box); }, mountGly: function (box) { new GlyAnim(box); },
     /* Hilfsfunktionen für photo2.js (weitere Animationen im gleichen Stil) */
-    K: { el: el, seg: seg, ez: ez, lin: lin, put: put, pop: pop, text: text, ctext: ctext, setC: setC, width: width, pill: pill, setTok: setTok, html: html, mix: mix, head: headPill, pac: pac, BETA: BETA, SBASE: SBASE, C: C, CC: CC, PH: PH, GRAY: GRAY, OLIVE: OLIVE, W: W, Y0: Y0, H: H } };
+    K: { el: el, seg: seg, ez: ez, lin: lin, put: put, pop: pop, text: text, ctext: ctext, setC: setC, width: width, pill: pill, setTok: setTok, html: html, mix: mix, head: headPill, ball: ball, pac: pac, BETA: BETA, SBASE: SBASE, C: C, CC: CC, PH: PH, GRAY: GRAY, OLIVE: OLIVE, W: W, Y0: Y0, H: H } };
 })();

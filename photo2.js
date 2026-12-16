@@ -393,6 +393,7 @@
   var ES = {
     gs: [0, 3.6, 7.4, 12.0, 22.2, 29.5, 36.6],
     e0: 1.8, e1: 5.1, e2: 9.2, eS: 24.0, e5: 25.8, e6: 28.0,
+    w1: 9.25, w2: 28.45,
     g1: [15.6, 18.6, 20.7], g2: [33.0, 35.1], T: 36.6 + 0.2 + 0.7 + 4.4
   };
   var EST = [
@@ -405,7 +406,8 @@
     ['Bilanz', '<b>1 NADH</b> ≈ <b>2,5 ATP</b>, <b>1 FADH₂</b> ≈ <b>1,5 ATP</b>. Pro Glucose ≈ <b>28 ATP</b> aus der Kette (nach Transport ca. 26–28), insgesamt ca. 30–32.']
   ];
   var ELEG = [
-    ['h', 'c', HC, '#fff', '+', 'Proton (H⁺)', 'Wird von Komplex I, III und IV aus der Matrix in den Intermembranraum gepumpt und fließt über die ATP-Synthase zurück.', null],
+    ['e', 'c', C.e, '#fff', 'e^−', 'Elektron (e⁻)', 'Wird von NADH bzw. FADH₂ über die Komplexe und die beweglichen Träger Q und Cytochrom c bis zum Sauerstoff weitergereicht.', null],
+    ['h', 'c', HC, '#fff', 'H^+', 'Proton (H⁺)', 'Wird von Komplex I, III und IV aus der Matrix in den Intermembranraum gepumpt und fließt über die ATP-Synthase zurück.', null],
     ['q', 'p', QC, '#fff', 'Q', 'Ubichinon (Q)', 'Beweglicher Elektronenüberträger in der Membran. Mit Elektronen beladen (QH₂) ist er blau.', null],
     ['cc', 'p', CCC, '#fff', 'cyt c', 'Cytochrom c', 'Beweglicher Elektronenüberträger im Intermembranraum. Er trägt immer nur ein Elektron, gezeigt ist vereinfacht das Elektronenpaar. Beladen ist er blau.', null],
     ['nadh', 'p', NADC, '#fff', 'NADH', 'NADH und NAD⁺', 'NADH liefert zwei Elektronen an Komplex I und wird zu NAD⁺.', null],
@@ -415,7 +417,7 @@
     ['o2', 'p', OXC, '#fff', 'O_2', 'Sauerstoff', 'Letzter Elektronenakzeptor: Er wird mit Elektronen und H⁺ zu Wasser reduziert.', null]
   ];
   var EDOT = (function () {
-    var xs = [46, 61, 76, 91, 258, 273, 288, 303, 438, 453], ky = [322, 322, 322, 322, 298, 298, 298, 298, 298, 298], i, out = [], pe = [[], []], fl = [];
+    var xs = [44, 68, 92, 116, 264, 288, 312, 336, 408, 432], ky = [322, 322, 322, 322, 298, 298, 298, 298, 298, 298], i, out = [], pe = [[], []], fl = [];
     function pump(k, p, a) { var x = xs[k]; a.push([p, x, ky[k], 0], [p + 0.12, x, ky[k], 1], [p + 0.95, x, 118, 1]); }
     function flow(k, f, a) { fl.push(f); var x = xs[k]; a.push([f, x, 118, 1], [f + 0.3, x, 96, 1], [f + 1.5, 576, 96, 1], [f + 1.8, 576, 190, 1], [f + 2.3, 576, 268, 1], [f + 2.5, 576, 268, 0]); }
     var t1p = [ES.e0 + 0.1, ES.e1 + 0.1, ES.e2 + 0.1], t1f = [12.2, 15.2, 18.2], t2p = [ES.e5 + 0.1, ES.e6 + 0.1], t2f = [29.6, 32.6];
@@ -430,16 +432,22 @@
   /* Träger: Flug von 'from' nach 'to', Reaktion bei ev, danach Abgang nach 'out' */
   var ETK = [
     { from: [80, 470], to: [80, 356], a: 0.4, b: 1.3, ev: ES.e0, o0: 2.3, o1: 3.2, out: [80, 470], s: ['NADH', 'NAD^+'], w: [62, 70], f: [NADC, '#7CB894'] },
-    { from: [420, 470], to: [420, 352], a: 7.4, b: 8.5, ev: ES.e2, o0: 9.7, o1: 10.6, out: [420, 470], s: ['½ O_2', 'H_2O'], w: [66, 58], f: [OXC, WC] },
+    { from: [420, 470], to: [420, 352], a: 7.4, b: 8.5, ev: ES.w1, o0: 9.9, o1: 10.8, out: [420, 470], s: ['½ O_2', 'H_2O'], w: [66, 58], f: [OXC, WC] },
     { from: [190, 470], to: [190, 358], a: 22.5, b: 23.5, ev: ES.eS, o0: 24.5, o1: 25.4, out: [190, 470], s: ['Succinat', 'Fumarat'], w: [84, 84], f: [CC.c, CC.c] },
-    { from: [420, 470], to: [420, 352], a: 26.4, b: 27.5, ev: ES.e6, o0: 28.5, o1: 29.4, out: [420, 470], s: ['½ O_2', 'H_2O'], w: [66, 58], f: [OXC, WC] }
+    { from: [420, 470], to: [420, 352], a: 26.4, b: 27.5, ev: ES.w2, o0: 29.0, o1: 29.9, out: [420, 470], s: ['½ O_2', 'H_2O'], w: [66, 58], f: [OXC, WC] }
   ];
-  ES.g1.forEach(function (ev, i) { ETK.push({ from: [760, 410], to: [664, 410], a: ev - 1.3, b: ev - 0.4, ev: ev, o0: ev + 0.4, o1: ev + 1.4, out: [664, 480], s: ['ADP + P_i', i === 2 ? '½ ATP' : 'ATP'], w: [96, i === 2 ? 66 : 50], f: ['#B89A5A', ATPC] }); });
-  ES.g2.forEach(function (ev, i) { ETK.push({ from: [760, 410], to: [664, 410], a: ev - 1.3, b: ev - 0.4, ev: ev, o0: ev + 0.4, o1: ev + 1.4, out: [664, 480], s: ['ADP + P_i', i === 1 ? '½ ATP' : 'ATP'], w: [96, i === 1 ? 66 : 50], f: ['#B89A5A', ATPC] }); });
+  ES.g1.forEach(function (ev, i) { ETK.push({ from: [505, 470], to: [566, 344], a: ev - 1.6, b: ev - 0.45, ev: ev, to2: [611, 332.5], o0: ev + 0.1, o1: ev + 1.3, out: [676, 425], absorb: true, s: ['ADP + P_i', i === 2 ? '½ ATP' : 'ATP'], w: [96, i === 2 ? 66 : 50], f: ['#7F8E95', ATPC] }); });
+  ES.g2.forEach(function (ev, i) { ETK.push({ from: [505, 470], to: [566, 344], a: ev - 1.6, b: ev - 0.45, ev: ev, to2: [611, 332.5], o0: ev + 0.1, o1: ev + 1.3, out: [676, 425], absorb: true, s: ['ADP + P_i', i === 1 ? '½ ATP' : 'ATP'], w: [96, i === 1 ? 66 : 50], f: ['#7F8E95', ATPC] }); });
   var EGL = [[1.5, 2.6, [80, 253]], [4.8, 5.9, [300, 241]], [8.9, 10.0, [420, 241]], [23.7, 24.8, [190, 286]], [25.5, 26.6, [300, 241]], [27.7, 28.8, [420, 241]]];
   ES.g1.concat(ES.g2).forEach(function (ev) { EGL.push([ev - 0.5, ev + 0.5, [593, 322]]); });
   var EQK = [[0, EQ, QY, 1], [3.8, EQ, QY, 1], [5.0, EQ3, QY, 1], [6.0, EQ3, QY, 1], [7.1, EQ, QY, 1], [22.8, EQ, QY, 1], [23.6, EQ2, QY, 1], [24.4, EQ2, QY, 1], [25.6, EQ3, QY, 1], [26.5, EQ3, QY, 1], [27.6, EQ, QY, 1]];
   var ECK = [[0, CY0, CYY, 1], [7.6, CY0, CYY, 1], [8.8, CY1, CYY, 1], [10.2, CY1, CYY, 1], [11.4, CY0, CYY, 1], [26.5, CY0, CYY, 1], [27.7, CY1, CYY, 1], [29.0, CY1, CYY, 1], [30.2, CY0, CYY, 1]];
+  /* Elektronen: [t0, t1, von, nach]; 'Q' und 'C' stehen für die beweglichen Träger */
+  var EEL = [
+    [1.8, 2.3, [80, 356], [80, 253]], [2.3, 2.9, [80, 253], 'Q'], [2.9, 5.1, 'Q', 'Q'], [5.1, 5.6, 'Q', [300, 241]], [5.6, 6.1, [300, 241], 'C'], [6.1, 8.8, 'C', 'C'], [8.8, 9.0, 'C', [420, 241]], [9.0, 9.25, [420, 241], [420, 352]],
+    [24.0, 24.4, [190, 358], [190, 286]], [24.4, 24.9, [190, 286], 'Q'], [24.9, 25.8, 'Q', 'Q'], [25.8, 26.2, 'Q', [300, 241]], [26.2, 26.6, [300, 241], 'C'], [26.6, 28.0, 'C', 'C'], [28.0, 28.2, 'C', [420, 241]], [28.2, 28.45, [420, 241], [420, 352]]
+  ];
+  var ERUN = [[1.8, 9.25], [24.0, 28.45]];
   function fmtN(x) { return String(x).replace('.', window.I18N && I18N.lang === 'en' ? '.' : ','); }
 
   function emount(box) {
@@ -459,30 +467,32 @@
         text(svg, 10, 540, 'Matrix', 13, '#7A4310', 800);
         function cx(x0, y0, w, h, num, nx, ny, fill) {
           el('rect', { x: x0, y: y0, width: w, height: h, rx: 12, fill: fill }, svg);
-          ctext(svg, nx, ny, num, 20, '#FFFFFF', 800);
+          ctext(svg, x0 + w / 2, y0 + h / 2, num, 22, '#FFFFFF', 800);
         }
         cx(38, 190, 84, 126, 'I', 106, 250, '#4B7BE5');
         cx(160, 250, 60, 72, 'II', 190, 288, '#7C4DFF');
         cx(250, 190, 100, 102, 'III', 330, 246, '#D97706');
         cx(380, 190, 80, 102, 'IV', 405, 246, '#1F9D55');
-        /* ATP-Synthase wie bei der Photosynthese: F0 = c-Ring (8 Untereinheiten) + a-Untereinheit, F1 = Kopf mit 3 β-Zentren */
+        /* ATP-Synthase im selben Aussehen wie bei der Lichtreaktion: a-Untereinheit + c-Ring (F0), γ-Welle, Stator b, Kopf F1 mit 3 β-Zentren */
         var AT = '#B5651D';
-        el('rect', { x: 628, y: 194, width: 30, height: 72, rx: 9, fill: AT }, svg);
-        ctext(svg, 643, 230, 'a', 16, '#fff', 800);
-        el('polyline', { points: '643,266 643,300 626,314', fill: 'none', stroke: AT, 'stroke-width': 6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, svg);
-        el('rect', { x: 562, y: 194, width: 62, height: 72, rx: 12, fill: '#C2410C' }, svg);
-        ctext(svg, 593, 214, 'F_0', 17, '#fff', 800);
-        S.cs = []; for (i = 0; i < 8; i++) S.cs.push(el('circle', { cy: 248, r: 5, fill: '#7A3E08' }, svg));
-        el('rect', { x: 589, y: 266, width: 8, height: 16, fill: '#7A3E08' }, svg);
-        el('circle', { cx: 593, cy: 322, r: 42, fill: '#FDE7CF', stroke: '#C2410C', 'stroke-width': 2 }, svg);
+        el('rect', { x: 628, y: 190, width: 34, height: 80, rx: 10, fill: AT, stroke: 'rgba(0,0,0,.2)', 'stroke-width': 1.5 }, svg);
+        el('rect', { x: 631, y: 192, width: 6, height: 30, rx: 3, fill: 'rgba(255,255,255,.4)' }, svg);
+        el('rect', { x: 631, y: 238, width: 6, height: 30, rx: 3, fill: 'rgba(255,255,255,.4)' }, svg);
+        ctext(svg, 649, 230, 'a', 16, '#fff', 800);
+        el('polyline', { points: '645,270 645,298 628,312', fill: 'none', stroke: AT, 'stroke-width': 6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, svg);
+        el('rect', { x: 562, y: 190, width: 62, height: 80, rx: 12, fill: C.atp, stroke: 'rgba(0,0,0,.2)', 'stroke-width': 1.5 }, svg);
+        ctext(svg, 593, 222, 'F_0', 18, '#fff', 800);
+        S.cs = []; for (i = 0; i < 8; i++) S.cs.push(el('circle', { cy: 254, r: 5, fill: '#7A3E08' }, svg));
+        el('rect', { x: 589, y: 270, width: 8, height: 12, fill: '#7A3E08' }, svg);
+        el('circle', { cx: 593, cy: 322, r: 42, fill: '#F7E6CC', stroke: 'rgba(0,0,0,.2)', 'stroke-width': 1.5 }, svg);
         el('circle', { cx: 593, cy: 322, r: 6, fill: '#7A3E08' }, svg);
         S.site = [[611, 332.5, 30], [593, 301, -90], [575, 332.5, 150]].map(function (p) {
           var g = { c: p, body: el('path', { fill: K.BETA[0], stroke: 'rgba(0,0,0,.28)', 'stroke-width': 1.5, 'stroke-linejoin': 'round' }, svg) };
           g.adp = el('g', { opacity: 0 }, svg); el('circle', { cx: 0, cy: 0, r: 4.5, fill: '#7F8E95', stroke: '#fff', 'stroke-width': 1 }, g.adp); el('circle', { cx: 7, cy: 0, r: 3.3, fill: '#C9D2D6', stroke: '#fff', 'stroke-width': 1 }, g.adp);
-          g.atp = el('circle', { r: 6.2, fill: '#B7791F', stroke: '#fff', 'stroke-width': 1.2, opacity: 0 }, svg);
+          g.atp = el('circle', { r: 6.2, fill: ATPC, stroke: '#fff', 'stroke-width': 1.2, opacity: 0 }, svg);
           return g;
         });
-        ctext(svg, 593, 378, 'F_1', 15, '#7A400A', 800);
+        ctext(svg, 593, 380, 'F_1', 15, '#7A400A', 800);
         el('rect', { x: 0, y: 548, width: W, height: 64, fill: '#FFFFFF' }, svg);
         el('line', { x1: 0, y1: 548, x2: W, y2: 548, stroke: '#DDE3E0' }, svg);
         S.res = [['H^+ gepumpt', HC, 120], ['H_2O', WC, 360], ['ATP', ATPC, 600]].map(function (r) {
@@ -490,9 +500,10 @@
           el('rect', { x: -85, y: -17, width: 170, height: 34, rx: 17, fill: r[1] }, g); g._t = ctext(g, 0, 0, r[0] + ' 0', 16, '#fff', 800); g._n = r[0]; return g;
         });
         var dyn = el('g', {}, svg); S.dyn = dyn; glow(S, dyn);
-        S.dots = []; for (i = 0; i < 10; i++) { var d = el('g', { opacity: 0 }, dyn); el('circle', { r: 7, fill: HC }, d); ctext(d, 0, 0, '+', 12, '#fff', 800); S.dots.push(d); }
+        S.dots = []; for (i = 0; i < 10; i++) S.dots.push(K.ball(dyn, 11, HC, 'H^+', 11));
         S.q = pill(dyn, 34, 22, QC, 'Q', 13); S.cc = pill(dyn, 44, 24, CCC, 'cyt c', 13);
         S.tk = ETK.map(function (q) { return pill(dyn, q.w[0], 24, q.f[0], q.s[0], 13); });
+        S.el = [0, 1].map(function () { return K.ball(dyn, 10, C.e, 'e^−', 11); });
         S.bil = bilanzCard(svg, 120, 268, 'Bilanz: 1 NADH + 1 FADH_2', [[['1 NADH', NADC], ['1 FADH_2', FADE], ['1 O_2', OXC]], [['≈ 4 ATP', ATPC], ['2 H_2O', WC]]], 'NADH ≈ 2,5 ATP · FADH₂ ≈ 1,5 ATP · pro Glucose ≈ 28 ATP');
       },
       update: function (tt, S) {
@@ -500,16 +511,25 @@
         S.bil.setAttribute('opacity', bo.toFixed(2));
         S.dyn.setAttribute('opacity', ((1 - bo) * (1 - seg(tt, dur - 0.7, dur))).toFixed(2));
         for (i = 0; i < 10; i++) put(S.dots[i], lin(tt, EDOT.kf[i]));
-        var ql = (tt >= ES.e0 && tt < ES.e1) || (tt >= ES.eS && tt < ES.e5), cl = (tt >= ES.e1 + 0.1 && tt < ES.e2) || (tt >= ES.e5 + 0.1 && tt < ES.e6);
+        var ql = (tt >= 2.9 && tt < 5.1) || (tt >= 24.9 && tt < 25.8), cl = (tt >= 6.1 && tt < 8.8) || (tt >= 26.6 && tt < 28.0);
         setTok(S.q, ql ? 'QH_2' : 'Q', ql ? 46 : 34, ql ? BLUEE : QC); put(S.q, lin(tt, EQK));
         setTok(S.cc, 'cyt c', 44, cl ? BLUEE : CCC); put(S.cc, lin(tt, ECK));
         ETK.forEach(function (q, k) {
           var g = S.tk[k], af = tt >= q.ev, u = ez(seg(tt, q.a, q.b)), w = ez(seg(tt, q.o0, q.o1)), x, y, o;
+          var st = q.to2 || q.to;
           if (!af) { x = q.from[0] + (q.to[0] - q.from[0]) * u; y = q.from[1] + (q.to[1] - q.from[1]) * u; }
-          else { x = q.to[0] + (q.out[0] - q.to[0]) * w; y = q.to[1] + (q.out[1] - q.to[1]) * w; }
-          o = seg(tt, q.a, q.a + 0.25) * (1 - seg(tt, q.o1 - 0.4, q.o1));
+          else { x = st[0] + (q.out[0] - st[0]) * w; y = st[1] + (q.out[1] - st[1]) * w; }
+          o = q.absorb ? (af ? seg(tt, q.ev, q.ev + 0.15) * (1 - seg(tt, q.o1 - 0.4, q.o1)) : seg(tt, q.a, q.a + 0.25) * (1 - seg(tt, q.b - 0.25, q.b)))
+                       : seg(tt, q.a, q.a + 0.25) * (1 - seg(tt, q.o1 - 0.4, q.o1));
           setTok(g, af ? q.s[1] : q.s[0], af ? q.w[1] : q.w[0], af ? q.f[1] : q.f[0]); put(g, [x, y, o]);
         });
+        /* Elektronenpaar: reitet auf Q und Cytochrom c, sonst Flug zwischen den Stationen */
+        var qp = lin(tt, EQK), cp = lin(tt, ECK), ep = null, eo = 0;
+        function at(pt) { return pt === 'Q' ? [qp[0], qp[1] - 17] : pt === 'C' ? [cp[0], cp[1] - 18] : pt; }
+        EEL.forEach(function (s) { if (!ep && tt >= s[0] && tt < s[1]) { var a = at(s[2]), b = at(s[3]), u = ez(seg(tt, s[0], s[1])); ep = [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; } });
+        ERUN.forEach(function (r) { if (tt >= r[0] && tt < r[1] + 0.2) eo = seg(tt, r[0], r[0] + 0.15) * (1 - seg(tt, r[1] - 0.05, r[1] + 0.2)); });
+        if (!ep) ERUN.forEach(function (r) { if (tt >= r[1] && tt < r[1] + 0.2) ep = [420, 352]; });
+        S.el.forEach(function (g, k) { put(g, ep ? [ep[0] + (k ? 9 : -9), ep[1], eo] : [0, 0, 0]); });
         var gw = null, gp = null;
         EGL.forEach(function (e) { if (!gw && tt >= e[0] && tt < e[1]) { gw = [e[0], e[1]]; gp = e[2]; } });
         setGlow(S, tt, gw, gp, AC);
@@ -531,7 +551,7 @@
           g.atp.setAttribute('cx', ix.toFixed(1)); g.atp.setAttribute('cy', iy.toFixed(1));
           g.atp.setAttribute('opacity', (seg(u, 1.6, 1.8) * (1 - seg(u, 2.8, 3.0))).toFixed(2));
         });
-        var np = 0, nw = (tt >= ES.e2) + (tt >= ES.e6), na = (tt >= ES.g1[0]) + (tt >= ES.g1[1]) + 0.5 * (tt >= ES.g1[2]) + (tt >= ES.g2[0]) + 0.5 * (tt >= ES.g2[1]);
+        var np = 0, nw = (tt >= ES.w1) + (tt >= ES.w2), na = (tt >= ES.g1[0]) + (tt >= ES.g1[1]) + 0.5 * (tt >= ES.g1[2]) + (tt >= ES.g2[0]) + 0.5 * (tt >= ES.g2[1]);
         EDOT.pe.forEach(function (e) { if (tt >= e) np++; });
         var cnt = [np, nw, na], txt = [String(np), String(nw), na ? '≈ ' + fmtN(na) : '0'];
         S.res.forEach(function (g, j) { setC(g._t, T(g._n) + ' ' + txt[j]); g.setAttribute('opacity', cnt[j] ? 1 : 0.35); });

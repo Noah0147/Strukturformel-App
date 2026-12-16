@@ -1,7 +1,7 @@
 {
-  "name": "Strukturformel-Karten",
-  "short_name": "Strukturen",
-  "description": "Karteikarten zu Strukturformeln von Molekülen aus Alltag und Biochemie.",
+  "name": "BioMotion",
+  "short_name": "BioMotion",
+  "description": "Biologie und Biochemie lernen mit Animationen, Lernpfad, Strukturformeln und Quiz.",
   "lang": "de",
   "start_url": "./",
   "scope": "./",

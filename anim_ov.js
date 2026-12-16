@@ -168,8 +168,21 @@
     mk('path', { d: 'M46 168 L128 160 L160 164 L198 128 L225 164', fill: 'none', stroke: '#EAB308', 'stroke-width': 2.6, class: 'ov3e' }, e);
     mk('circle', { cx: 128, cy: 160, r: 8, fill: '#F2B01E' }, e); tx(e, 128, 163.5, 'Q', 'ov3x s');
     mk('circle', { cx: 198, cy: 128, r: 8, fill: '#E8590C' }, e); tx(e, 198, 131.5, 'c', 'ov3x s');
-    mk('rect', { x: 287, y: 134, width: 26, height: 48, rx: 6, fill: '#C2410C' }, e); mk('rect', { x: 297, y: 182, width: 6, height: 6, fill: '#C2410C' }, e);
-    mk('circle', { cx: 300, cy: 204, r: 17, fill: '#EA580C' }, e); tx(e, 300, 124, T('ATP-Synthase'), 'ov3o');
+    /* ATP-Synthase wie in der Lichtreaktion und der Atmungskette: a-Untereinheit, F0 mit c-Ring, γ-Welle, Stator, F1 mit 3 β-Zentren */
+    (function () {
+      var KK = PA.K, AT = '#B5651D';
+      mk('rect', { x: 313, y: 133, width: 12, height: 50, rx: 4, fill: AT }, e);
+      mk('polyline', { points: '319,183 319,196 312,203', fill: 'none', stroke: AT, 'stroke-width': 3, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, e);
+      mk('rect', { x: 284, y: 133, width: 28, height: 50, rx: 6, fill: KK ? KK.C.atp : '#E08A2C' }, e);
+      [-8, 0, 8].forEach(function (d) { mk('circle', { cx: 298 + d, cy: 172, r: 2.6, fill: '#7A3E08' }, e); });
+      mk('rect', { x: 296, y: 183, width: 4, height: 7, fill: '#7A3E08' }, e);
+      mk('circle', { cx: 298, cy: 207, r: 18, fill: '#F7E6CC', stroke: 'rgba(0,0,0,.25)', 'stroke-width': 1 }, e);
+      mk('circle', { cx: 298, cy: 207, r: 2.6, fill: '#7A3E08' }, e);
+      if (KK && KK.pac) [[307.5, 212.5, 30, 40, 0], [298, 196, -90, 22, 1], [288.5, 212.5, 150, 4, 2]].forEach(function (p) {
+        mk('path', { d: KK.pac(p[0], p[1], 7, p[2], p[3]), fill: KK.BETA[p[4]], stroke: 'rgba(0,0,0,.28)', 'stroke-width': 0.8, 'stroke-linejoin': 'round' }, e);
+      });
+      tx(e, 300, 124, T('ATP-Synthase'), 'ov3o');
+    })();
     [[130, 90], [262, 96], [336, 104], [186, 86], [112, 112]].forEach(function (p) { var h = mk('g', { transform: 'translate(' + p[0] + ' ' + p[1] + ')' }, e); mk('circle', { r: 7, fill: '#DC2626' }, h); tx(h, 0, 3, 'H⁺', 'ov3x s'); });
     [46, 160, 225].forEach(function (x, k) { var h = mk('g', { transform: 'translate(' + x + ' 120)' }, e), a = mk('g', { class: 'ov3hu', style: 'animation-delay:' + (k * 0.5) + 's' }, h); mk('circle', { r: 7, fill: '#DC2626' }, a); tx(a, 0, 3, 'H⁺', 'ov3x s'); });
     var hv = mk('g', { transform: 'translate(300 120)' }, e), hva = mk('g', { class: 'ov3hd' }, hv); mk('circle', { r: 7, fill: '#DC2626' }, hva); tx(hva, 0, 3, 'H⁺', 'ov3x s');
