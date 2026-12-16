@@ -56,11 +56,14 @@
     var lines = mk('g', {}, g), chips = mk('g', {}, g);
     function col(list, x, isIn) {
       var t0 = cy - (list.length - 1) * sp / 2;
-      tx(chips, x, t0 - 26, T(isIn ? 'rein (Edukte)' : 'raus (Produkte)'), 'ov3k');
+      tx(chips, isIn ? 78 : 282, t0 - 26, T(isIn ? 'rein (Edukte)' : 'raus (Produkte)'), 'ov3k');
       list.forEach(function (m, i) {
-        var y = t0 + i * sp, o = mk('g', { transform: 'translate(' + x + ' ' + y + ')' }, chips), a = mk('g', { class: 'sa-ba' }, o), ch = chip(a, T(m[0]), m[1], m[2]), d;
-        d = isIn ? 'M' + (x + ch.w / 2 + 3) + ' ' + y + ' C' + (x + ch.w / 2 + 24) + ' ' + y + ' 142 ' + cy + ' 156 ' + cy
-                 : 'M204 ' + cy + ' C218 ' + cy + ' ' + (x - ch.w / 2 - 24) + ' ' + y + ' ' + (x - ch.w / 2 - 3) + ' ' + y;
+        var y = t0 + i * sp, o = mk('g', {}, chips), a = mk('g', { class: 'sa-ba' }, o), ch = chip(a, T(m[0]), m[1], m[2]), d;
+        /* Kapseln zur Mitte hin bündig: alle Linien gleich lang und ohne Kreuzungen */
+        x = isIn ? 126 - ch.w / 2 : 234 + ch.w / 2; o.setAttribute('transform', 'translate(' + x + ' ' + y + ')');
+        /* S-Kurve mit Kontrollpunkten in der Mitte: kreuzt sich nicht, egal wie breit die Kapsel ist */
+        var sx = isIn ? x + ch.w / 2 + 3 : 204, ex = isIn ? 156 : x - ch.w / 2 - 3, sy = isIn ? y : cy, ey = isIn ? cy : y, mx = (sx + ex) / 2;
+        d = 'M' + sx + ' ' + sy + ' C' + mx + ' ' + sy + ' ' + mx + ' ' + ey + ' ' + ex + ' ' + ey;
         (isIn ? CI : CO2).push(mk('path', { d: d, class: 'ov3cn' + (isIn ? '' : ' o') }, lines));
         (isIn ? I : O).push({ a: a, dx: isIn ? -26 : 180 - x, dy: isIn ? 0 : cy - y });
       });

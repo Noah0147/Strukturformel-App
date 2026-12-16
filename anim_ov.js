@@ -115,8 +115,8 @@
         tx(chips, x, y0 - 24, T(isIn ? 'rein (Edukte)' : 'raus (Produkte)'), 'ov3k');
         list.forEach(function (m, i) {
           var y = y0 + i * sp, a = slot(chips, x, y), ch = chip(a, T(m[0]), m[1], m[2] || 0), d;
-          d = isIn ? 'M' + (x + ch.w / 2 + 3) + ' ' + y + ' C' + (x + ch.w / 2 + 26) + ' ' + y + ' 140 ' + cy + ' 154 ' + cy
-                   : 'M206 ' + cy + ' C220 ' + cy + ' ' + (x - ch.w / 2 - 26) + ' ' + y + ' ' + (x - ch.w / 2 - 3) + ' ' + y;
+          var sx = isIn ? x + ch.w / 2 + 3 : 206, ex = isIn ? 154 : x - ch.w / 2 - 3, sy = isIn ? y : cy, ey = isIn ? cy : y, mx = (sx + ex) / 2;
+          d = 'M' + sx + ' ' + sy + ' C' + mx + ' ' + sy + ' ' + mx + ' ' + ey + ' ' + ex + ' ' + ey;
           f.cns.push({ e: mk('path', { d: d, class: 'ov3cn' + (isIn ? '' : ' o') }, lines), out: !isIn });
           (isIn ? f.ins : f.outs).push({ a: a, dx: isIn ? -26 : 180 - x, dy: isIn ? 0 : cy - y });
         });
