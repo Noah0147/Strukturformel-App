@@ -808,3 +808,6 @@ body.pa-fs-open { overflow: hidden; }
 .pa.pa-full .pa-leg, .pa.pa-full .pa-leg-info, .pa.pa-full .pa-tip, .pa.pa-full .sa-leg, .pa.pa-full .ov3-leg { display: none; }
 .pa.pa-full .pa-cap { display: none; }
 .pa.pa-full .pa-steps, .pa.pa-full .pa-ctl, .pa.pa-full #pa-r { flex: none; }
+
+.sa-hof { stroke: #0F6E64; stroke-width: 2; }
+.sa-hl2 { font: 700 9px system-ui, sans-serif; fill: #334155; text-anchor: middle; paint-order: stroke; stroke: #EAF2F7; stroke-width: 2.5px; }
