@@ -791,5 +791,5 @@ body.pa-fs-open { overflow: hidden; }
 .pa.pa-full .pa-stage { flex: 1 1 auto; min-height: 0; align-self: center; width: 100%; max-width: 100%; }
 .pa.pa-full .pa-stage > svg:not(.pa-zoom) { width: 100%; height: 100%; }
 .pa.pa-full .pa-leg, .pa.pa-full .pa-leg-info, .pa.pa-full .pa-tip, .pa.pa-full .sa-leg, .pa.pa-full .ov3-leg { display: none; }
-.pa.pa-full .pa-cap { flex: none; }
+.pa.pa-full .pa-cap { display: none; }
 .pa.pa-full .pa-steps, .pa.pa-full .pa-ctl, .pa.pa-full #pa-r { flex: none; }

@@ -111,7 +111,7 @@
   }
 
   /* ================= Glykolyse ================= */
-  var GROW = [['Glucose', 'glc', 6], ['G6P', 'mid', 6], ['F6P', 'mid', 6], ['FBP', 'mid', 6], ['2 GAP', 'mid', 3], ['2 1,3-BPG', 'mid', 3], ['2 3-PG', 'mid', 3], ['2 2-PG', 'mid', 3], ['2 PEP', 'mid', 3], ['2 Pyruvat', 'pyr', 3]];
+  var GROW = [['Glucose', 'glc', 6], ['G6P', 'mid', 6], ['F6P', 'mid', 6], ['FBP', 'mid', 6], ['2 × GAP', 'mid', 3], ['2 × 1,3-BPG', 'mid', 3], ['2 × 3-PG', 'mid', 3], ['2 × 2-PG', 'mid', 3], ['2 × PEP', 'mid', 3], ['2 × Pyruvat', 'pyr', 3]];
   var GFULL = [[_('Glucose', 'Glucose'), 'C₆'], [_('Glucose-6-phosphat', 'Glucose 6-phosphate'), 'G6P · C₆'], [_('Fructose-6-phosphat', 'Fructose 6-phosphate'), 'F6P · C₆'],
     [_('Fructose-1,6-bisphosphat', 'Fructose 1,6-bisphosphate'), 'FBP · C₆'], [_('Glycerinaldehyd-3-phosphat', 'Glyceraldehyde 3-phosphate'), _('GAP · 2 × C₃ (DHAP wird zu GAP)', 'GAP · 2 × C₃ (DHAP becomes GAP)')],
     [_('1,3-Bisphosphoglycerat', '1,3-Bisphosphoglycerate'), '1,3-BPG · 2 × C₃'], [_('3-Phosphoglycerat', '3-Phosphoglycerate'), '3-PG · 2 × C₃'], [_('2-Phosphoglycerat', '2-Phosphoglycerate'), '2-PG · 2 × C₃'],
@@ -176,10 +176,11 @@
   function cof(p, side, ax, my, inp, out, dy) {
     dy = dy || 13;
     var g = mk('g', { class: 'sa-cf f' }, p), o = { g: g, i: null, o: null }, d, pi, po, tip;
-    if (side === 'L') { pi = [34, my - dy]; po = [34, my + dy]; }
-    else if (side === 'R') { pi = [338, my + dy]; po = [338, my - dy]; }
+    var wi = inp ? Math.round(T(inp[0]).length * 6 + 14) : 0, wo = out ? Math.round(T(out[0]).length * 6 + 14) : 0, MG = 14;
+    /* Kapseln bündig am Rand ausrichten (links und rechts gleicher Abstand) */
+    if (side === 'L') { pi = [MG + wi / 2, my - dy]; po = [MG + wo / 2, my + dy]; }
+    else if (side === 'R') { pi = [360 - MG - wi / 2, my + dy]; po = [360 - MG - wo / 2, my - dy]; }
     else { pi = [ax - 72, my + 30]; po = [ax + 72, my + 30]; }
-    var wi = inp ? Math.round(inp[0].length * 6 + 14) : 0, wo = out ? Math.round(out[0].length * 6 + 14) : 0;
     if (side === 'L') { var x0 = inp ? pi[0] + wi / 2 + 2 : ax - 4, y0 = inp ? pi[1] : my, x1 = po[0] + wo / 2 + 4, y1 = po[1]; d = 'M' + x0 + ' ' + y0 + ' Q' + (ax - 2) + ' ' + my + ' ' + x1 + ' ' + y1; if (!inp) d = 'M' + (ax - 4) + ' ' + my + ' Q' + (ax - 14) + ' ' + (my + 12) + ' ' + x1 + ' ' + y1; tip = [x1, y1, -1]; }
     else if (side === 'R') { var a0 = inp ? pi[0] - wi / 2 - 2 : ax + 4, b0 = inp ? pi[1] : my, a1 = po[0] - wo / 2 - 4, b1 = po[1]; d = 'M' + a0 + ' ' + b0 + ' Q' + (ax + 2) + ' ' + my + ' ' + a1 + ' ' + b1; if (!inp) d = 'M' + (ax + 4) + ' ' + my + ' Q' + (ax + 14) + ' ' + (my - 12) + ' ' + a1 + ' ' + b1; tip = [a1, b1, 1]; }
     else { var c0 = pi[0] + wi / 2 + 3, c1 = po[0] - wo / 2 - 4; d = 'M' + c0 + ' ' + pi[1] + ' Q' + ax + ' ' + (my + 2) + ' ' + c1 + ' ' + po[1]; tip = [c1, po[1], 0]; }
@@ -204,7 +205,7 @@
   }
 
   PA.mountGly = function (box) {
-    var AXL = 96, AXR = 276, pop, cd, rows, tags, cofs, POS, LY, S, TOP;
+    var AXL = 90, AXR = 270, pop, cd, rows, tags, cofs, POS, LY, S, TOP;
     function geo(full) {
       S = full ? 86 : 62; TOP = full ? 160 : 130;
       POS = []; var r;
@@ -212,8 +213,8 @@
       for (r = 0; r < 5; r++) POS.push([AXR, Math.round(TOP + S / 2 + (4 - r) * S)]);
       LY = Math.round(TOP + 4.5 * S + 32);
     }
-    var CO = [[['ATP', 'atp'], ['ADP', 'adp']], null, [['ATP', 'atp'], ['ADP', 'adp']], null, [['2 NAD⁺ + 2 Pᵢ', 'nad'], ['2 NADH', 'nadh']],
-      [['2 ADP', 'adp'], ['2 ATP', 'atp']], null, [null, ['2 H₂O', 'h2o']], [['2 ADP', 'adp'], ['2 ATP', 'atp']]];
+    var CO = [[['ATP', 'atp'], ['ADP', 'adp']], null, [['ATP', 'atp'], ['ADP', 'adp']], null, [['2 × (NAD⁺ + Pᵢ)', 'nad'], ['2 × NADH', 'nadh']],
+      [['2 × ADP', 'adp'], ['2 × ATP', 'atp']], null, [null, ['2 × H₂O', 'h2o']], [['2 × ADP', 'adp'], ['2 × ATP', 'atp']]];
     var EN2 = [['Hexokinase'], ['Phosphoglucose-', 'Isomerase'], ['Phosphofructo-', 'kinase-1'], ['Aldolase + TPI'], ['GAP-Dehydrogenase'],
       ['Phosphoglycerat-', 'Kinase'], ['Phosphoglycerat-', 'Mutase'], ['Enolase'], ['Pyruvatkinase']];
     engine(box, {
@@ -238,7 +239,7 @@
         EN2.forEach(function (lines, k) {
           var g, w, x, y, anchor;
           if (k < 4) { x = AXL + 9; y = POS[k][1] + half; anchor = 'start'; }
-          else if (k === 4) { x = 186; y = LY; anchor = 'middle'; }
+          else if (k === 4) { x = 180; y = LY; anchor = 'middle'; }
           else { x = AXR - 9; y = POS[k][1] - half; anchor = 'end'; }
           lines = lines.map(function (l) { return T(l); });
           w = Math.round(Math.max.apply(null, lines.map(function (l) { return l.length; })) * 5.6 + 14);
@@ -251,7 +252,7 @@
         CO.forEach(function (c, k) {
           if (!c) { cofs.push(null); return; }
           if (k < 4) cofs.push(cof(svg, 'L', AXL, POS[k][1] + half, c[0], c[1], dy));
-          else if (k === 4) cofs.push(cof(svg, 'B', 186, LY, c[0], c[1]));
+          else if (k === 4) cofs.push(cof(svg, 'B', 180, LY, c[0], c[1]));
           else cofs.push(cof(svg, 'R', AXR, POS[k][1] - half, c[0], c[1], dy));
         });
         cd = card(svg, full ? 110 : 90, HH - 14, 'Bilanz pro Glucose', [['Glucose', 'glc', 6], ['2 NAD⁺', 'nad'], ['2 ADP + 2 Pᵢ', 'adp']], [['2 Pyruvat', 'pyr', 3], ['2 NADH', 'nadh'], ['2 ATP (netto)', 'atp'], ['2 H₂O', 'h2o']], 'investiert: 2 ATP · gewonnen: 4 ATP');
@@ -405,7 +406,7 @@
     ['Animation des Citratzyklus in der Matrix', 'Animation of the citric acid cycle in the matrix'], ['Glykolyse im Cytosol', 'Glycolysis in the cytosol'], ['pro Glucose', 'per glucose'], ['pro Pyruvat', 'per pyruvate'], ['pro Acetyl-CoA', 'per acetyl-CoA'],
     ['ATP netto:', 'ATP net:'], ['NADH:', 'NADH:'], ['CO₂:', 'CO₂:'], ['Bilanz pro Glucose', 'Balance per glucose'], ['Bilanz pro Pyruvat', 'Balance per pyruvate'], ['Bilanz pro Acetyl-CoA', 'Balance per acetyl-CoA'],
     ['investiert: 2 ATP · gewonnen: 4 ATP', 'invested: 2 ATP · gained: 4 ATP'], ['pro Glucose läuft das 2-mal ab', 'this runs twice per glucose'], ['pro Glucose läuft der Zyklus 2-mal', 'the cycle runs twice per glucose'],
-    ['2 Pyruvat', '2 pyruvate'], ['Pyruvat', 'Pyruvate'], ['2 ATP (netto)', '2 ATP (net)'], ['rein (Edukte)', 'in (substrates)'], ['raus (Produkte)', 'out (products)'],
+    ['2 Pyruvat', '2 pyruvate'], ['2 × Pyruvat', '2 × pyruvate'], ['Pyruvat', 'Pyruvate'], ['2 ATP (netto)', '2 ATP (net)'], ['rein (Edukte)', 'in (substrates)'], ['raus (Produkte)', 'out (products)'],
     ['Punkte = C-Atome pro Molekül · ab der Spaltung läuft alles doppelt (2 ×)', 'Dots = carbon atoms per molecule · after the split everything happens twice (2 ×)'], ['Punkte = C-Atome aus dem Pyruvat', 'Dots = carbon atoms from pyruvate'],
     ['C aus Oxalacetat', 'C from oxaloacetate'], ['C aus Acetyl-CoA', 'C from acetyl-CoA'],
     ['Im ersten Umlauf gehen die zwei CO₂ aus dem Oxalacetat ab. Die blauen C bleiben im Zyklus und werden erst in späteren Umläufen zu CO₂.', 'In the first turn the two CO₂ come from oxaloacetate. The blue C stay in the cycle and only become CO₂ in later turns.'],
