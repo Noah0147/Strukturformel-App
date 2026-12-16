@@ -811,3 +811,4 @@ body.pa-fs-open { overflow: hidden; }
 
 .sa-hof { stroke: #0F6E64; stroke-width: 2; }
 .sa-hl2 { font: 700 9px system-ui, sans-serif; fill: #334155; text-anchor: middle; paint-order: stroke; stroke: #EAF2F7; stroke-width: 2.5px; }
+.sa-how { transform-box: view-box; transform-origin: 0 0; }
