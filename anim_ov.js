@@ -86,7 +86,7 @@
   PA.ovWorld = drawWorld; PA.ovCam = CAM;
 
   PA.mountOv = function (box) {
-    var n = STEPS.length, cur = -1, play = true, timers = [], svg, vb = CAM[0].slice(), raf = null, F = [], world = {};
+    var ovT0 = 0, ovFr = 0, n = STEPS.length, cur = -1, play = true, timers = [], svg, vb = CAM[0].slice(), raf = null, F = [], world = {};
     box.innerHTML = '<div class="pa ov3"><div class="pa-cap" aria-live="polite"><span class="pa-n" id="ov-n">1</span><div><p class="pa-t" id="ov-t"></p><p class="pa-d" id="ov-d"></p></div></div>' +
       '<div class="pa-stage"><svg id="ov-svg" viewBox="0 0 360 400" xmlns="' + NS + '" role="img" aria-label="' + T('Weg der Glucose durch Zelle und Mitochondrium') + '"></svg></div>' +
       '<p class="ov3-leg">' + T('Punkte = C-Atome aus der Glucose · weiße Kapseln = oxidierte Form') + '</p>' +
@@ -211,7 +211,7 @@
     }
     function later(ms, fn) { timers.push(setTimeout(function () { if (box.isConnected) fn(); }, ms)); }
     function show(s) {
-      timers.forEach(clearTimeout); timers = []; cur = s;
+      timers.forEach(clearTimeout); timers = []; cur = s; ovT0 = performance.now();
       box.querySelector('#ov-n').textContent = s + 1;
       box.querySelector('#ov-t').textContent = T(STEPS[s][0]);
       box.querySelector('#ov-d').innerHTML = T(STEPS[s][1]);
@@ -237,6 +237,16 @@
       else if (b.id === 'ov-play') { if (play) { play = false; timers.forEach(clearTimeout); timers = []; label(); } else { play = true; show(cur >= n - 1 ? 0 : cur); } }
     });
     F.forEach(reset);
+    /* Zeitleiste (anim_ui) */
+    function OD(i) { return (DUR[i] || 6000) / 1000; }
+    function ost(i) { var x = 0, k; for (k = 0; k < i; k++) x += OD(k); return x; }
+    box.addEventListener('click', function (ev) { var b = ev.target.closest ? ev.target.closest('#ov-play') : null; if (b && play) ovFr = Math.min(performance.now() - ovT0, OD(cur) * 1000); }, true);
+    box._tl = {
+      total: function () { return ost(n); },
+      pos: function () { return ost(Math.max(0, cur)) + Math.min(OD(Math.max(0, cur)), (play ? performance.now() - ovT0 : ovFr) / 1000); },
+      ch: function () { var a = [], k; for (k = 1; k < n; k++) a.push(ost(k)); return a; },
+      seek: function (sec, force) { var i = 0; while (i < n - 1 && sec >= ost(i + 1)) i++; if (i !== cur || force) { var p = play; show(i); play = p; ovFr = 0; label(); } }
+    };
     play = false; show(0);
   };
 })();

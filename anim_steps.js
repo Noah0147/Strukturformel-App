@@ -105,7 +105,7 @@
 
   /* ---------- gemeinsamer Ablauf ---------- */
   function engine(box, cfg) {
-    var n = cfg.steps.length, cur = 0, play = true, timers = [];
+    var n = cfg.steps.length, cur = 0, play = true, timers = [], t0 = 0, frozen = 0;
     function mark(i) { return cfg.marks && cfg.marks[i] != null ? cfg.marks[i] : i === n - 1 ? '✓' : i + 1; }
     box.innerHTML = '<div class="pa sa">' +
       '<div class="pa-cap" aria-live="polite"><span class="pa-n" id="pa-n">1</span><div><p class="pa-t" id="pa-t"></p><p class="pa-d" id="pa-d"></p></div></div>' +
@@ -118,7 +118,7 @@
     function later(ms, fn) { timers.push(setTimeout(function () { if (box.isConnected) fn(); }, ms)); }
     function clear() { timers.forEach(clearTimeout); timers = []; }
     function show(i, fin) {
-      clear(); cur = i;
+      clear(); cur = i; t0 = performance.now(); frozen = 0;
       $('pa-n').textContent = mark(i); $('pa-t').textContent = T(cfg.steps[i][0]); $('pa-d').innerHTML = T(cfg.steps[i][1]);
       [].forEach.call(box.querySelectorAll('#pa-steps [data-s]'), function (b, k) { b.setAttribute('aria-current', k === i ? 'step' : 'false'); });
       svg.classList.add('nt'); cfg.apply(i, 0); void svg.getBoundingClientRect(); svg.classList.remove('nt');
@@ -127,7 +127,16 @@
       later(typeof cfg.t2 === 'function' ? cfg.t2(i) : cfg.t2 || 1500, function () { cfg.apply(i, 2); });
       if (play && i < n - 1) later(cfg.dur(i), function () { show(i + 1); });
     }
-    function setPlay(p) { play = p; $('pa-play').textContent = p ? T('Pause') : T('Weiter'); if (p) show(cur >= n - 1 ? 0 : cur); else { clear(); cfg.apply(cur, 1); cfg.apply(cur, 2); } }
+    function setPlay(p) { if (!p && play) frozen = Math.min(performance.now() - t0, cfg.dur(cur)); play = p; $('pa-play').textContent = p ? T('Pause') : T('Weiter'); if (p) show(cur >= n - 1 && frozen >= cfg.dur(cur) - 50 ? 0 : cur); else { clear(); cfg.apply(cur, 1); cfg.apply(cur, 2); } }
+    /* Zeitleiste (anim_ui): Gesamtdauer, Position und Springen in Sekunden */
+    function D(i) { return cfg.dur(i) / 1000; }
+    function st(i) { var s = 0, k; for (k = 0; k < i; k++) s += D(k); return s; }
+    box._tl = {
+      total: function () { return st(n); },
+      pos: function () { return st(cur) + Math.min(D(cur), (play ? performance.now() - t0 : frozen) / 1000); },
+      ch: function () { var a = [], k; for (k = 1; k < n; k++) a.push(st(k)); return a; },
+      seek: function (sec, force) { var i = 0; while (i < n - 1 && sec >= st(i + 1)) i++; if (i !== cur || force) show(i, !play); }
+    };
     box.addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('button') : null; if (!b) return;
       if (b.id === 'pa-play') setPlay(!play);

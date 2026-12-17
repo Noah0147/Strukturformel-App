@@ -5,7 +5,7 @@
   'use strict';
   var PA = window.PhotoAnim; if (!PA) return;
   var NS = 'http://www.w3.org/2000/svg';
-  var tr = { 'Vollbild': 'Full screen', 'Vollbild beenden': 'Exit full screen', 'Animation abspielen': 'Play animation', 'Ort des Prozesses': 'Location of the process', 'Wo findet das statt?': 'Where does this happen?',
+  var tr = { 'Vollbild': 'Full screen', 'Zeitleiste': 'Timeline', 'Abspielen': 'Play', 'Vollbild beenden': 'Exit full screen', 'Animation abspielen': 'Play animation', 'Ort des Prozesses': 'Location of the process', 'Wo findet das statt?': 'Where does this happen?',
     'Die Glykolyse läuft im <b>Cytosol</b> ab, außerhalb des Mitochondriums. Die Kamera zoomt dorthin.': 'Glycolysis takes place in the <b>cytosol</b>, outside the mitochondrion. The camera zooms there.',
     'Die Pyruvat-Dehydrogenase sitzt in der <b>Matrix</b>, dem Innenraum des Mitochondriums. Die Kamera zoomt dorthin.': 'Pyruvate dehydrogenase sits in the <b>matrix</b>, the interior of the mitochondrion. The camera zooms there.',
     'Der Citratzyklus läuft in der <b>Matrix</b> des Mitochondriums ab. Die Kamera zoomt dorthin.': 'The citric acid cycle takes place in the <b>matrix</b> of the mitochondrion. The camera zooms there.',
@@ -19,12 +19,76 @@
     big.type = 'button'; big.className = 'pa-big'; big.setAttribute('aria-label', T('Animation abspielen'));
     big.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 5.6v12.8L19 12z"/></svg>';
     stage.appendChild(big);
+    timeline(box, stage, api);
     fullscreen(box, stage);
     function sync() { var p = api.playing(); big.hidden = p; }
     stage.addEventListener('click', function (e) { e.stopPropagation(); api.set(!api.playing()); sync(); });
     box.addEventListener('click', function () { setTimeout(sync, 0); });
     box.addEventListener('input', function () { setTimeout(sync, 0); });
     sync(); box._sync = sync;
+  }
+  /* Zeitleiste wie bei Videos: direkt unter dem Bild, mit Abspielknopf, Kapitelmarken (Schritte) und Vollbild.
+     Sie ersetzt die Schritt-Knöpfe. Jede Engine liefert box._tl (Sekunden) oder einen Regler #pa-r. */
+  var IC_PL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13L18.5 12z"/></svg>';
+  var IC_PA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 5.5h3v13h-3zM13.5 5.5h3v13h-3z"/></svg>';
+  var SPD = 0.35;
+  function adapter(box) {
+    var r = box.querySelector('#pa-r'), e = box._tl, Z = box._tlZ;
+    var base = e ? e : r ? {
+      total: function () { return parseFloat(r.max) / SPD; },
+      pos: function () { return parseFloat(r.value) / SPD; },
+      ch: function () { return box._tlCh ? box._tlCh().map(function (x) { return x / SPD; }) : []; },
+      seek: function (sec) { r.value = Math.max(0, Math.min(parseFloat(r.max), sec * SPD)); r.dispatchEvent(new Event('input', { bubbles: true })); r.dispatchEvent(new Event('change', { bubbles: true })); }
+    } : null;
+    if (!base) return null;
+    if (!Z) return base;
+    /* vorgeschalteter Zoom als erstes Kapitel */
+    return {
+      total: function () { return Z.len + base.total(); },
+      pos: function () { return Z.on() ? Math.min(Z.len, Z.el()) : Z.len + base.pos(); },
+      ch: function () { return [Z.len].concat(base.ch().map(function (x) { return x + Z.len; })); },
+      seek: function (sec, force, playing) {
+        if (sec < Z.len) { if (!Z.on() || force) { Z.enter(); if (playing) Z.play(); } return; }
+        if (Z.on()) { Z.leave(); base.seek(sec - Z.len, true); if (playing) Z.resume(); return; }
+        base.seek(sec - Z.len, force);
+      }
+    };
+  }
+  function timeline(box, stage, api) {
+    var pa = box.querySelector('.pa'), old = box.querySelector('.pa-bar'); if (old) old.remove();
+    var tl = adapter(box); if (!tl || !pa) return;
+    pa.classList.add('has-bar');
+    var bar = document.createElement('div'); bar.className = 'pa-bar';
+    bar.innerHTML = '<button type="button" class="pa-bp"></button><div class="pa-tl" role="slider" tabindex="0" aria-label="' + T('Zeitleiste') + '"><div class="pa-tr"><div class="pa-tf"></div></div><div class="pa-tk"></div></div>';
+    stage.parentNode.insertBefore(bar, stage.nextSibling);
+    var bp = bar.querySelector('.pa-bp'), tlEl = bar.querySelector('.pa-tl'), tr2 = bar.querySelector('.pa-tr'), tf = bar.querySelector('.pa-tf'), tk = bar.querySelector('.pa-tk'), drag = false, df = 0;
+    function marks() {
+      [].forEach.call(tr2.querySelectorAll('.pa-tm'), function (m) { m.remove(); });
+      var T0 = tl.total(); tl.ch().forEach(function (c) { var m = document.createElement('i'); m.className = 'pa-tm'; m.style.left = (100 * c / T0) + '%'; tr2.appendChild(m); });
+    }
+    marks();
+    function setF(f) { f = Math.max(0, Math.min(1, f)); tf.style.width = (f * 100) + '%'; tk.style.left = (f * 100) + '%'; tlEl.setAttribute('aria-valuenow', Math.round(f * 100)); }
+    var lastP = null;
+    function loop() {
+      if (!box.isConnected) return;
+      if (!drag) setF(tl.pos() / tl.total());
+      var p = api.playing(); if (p !== lastP) { lastP = p; bp.innerHTML = p ? IC_PA : IC_PL; bp.setAttribute('aria-label', T(p ? 'Pause' : 'Abspielen')); }
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+    bp.addEventListener('click', function (e) { e.stopPropagation(); api.set(!api.playing()); if (box._sync) box._sync(); });
+    function fAt(e) { var rc = tr2.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - rc.left) / rc.width)); }
+    function go(f, force) { tl.seek(f * tl.total() * 0.9999, force, api.playing()); if (box._sync) setTimeout(box._sync, 0); }
+    tlEl.addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); drag = true; tlEl.classList.add('drag'); try { tlEl.setPointerCapture(e.pointerId); } catch (x) {} df = fAt(e); setF(df); go(df, false); });
+    tlEl.addEventListener('pointermove', function (e) { if (!drag) return; df = fAt(e); setF(df); go(df, false); });
+    function end() { if (!drag) return; drag = false; tlEl.classList.remove('drag'); go(df, true); }
+    tlEl.addEventListener('pointerup', end); tlEl.addEventListener('pointercancel', end);
+    tlEl.addEventListener('click', function (e) { e.stopPropagation(); });
+    tlEl.addEventListener('keydown', function (e) {
+      var d = e.key === 'ArrowRight' ? 5 : e.key === 'ArrowLeft' ? -5 : 0; if (!d) return; e.preventDefault();
+      var p = Math.max(0, Math.min(tl.total() - 0.01, tl.pos() + d)); tl.seek(p, true, api.playing());
+    });
+    box._tlMarks = marks;
   }
   /* Vollbild: die Animation füllt den Bildschirm, Hochformat-Animationen bekommen dort ein entzerrtes 9:16-Layout */
   var IC_FS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
@@ -33,7 +97,7 @@
     var old = box.querySelector('.pa-fsb'); if (old) old.remove();
     var b = document.createElement('button'), pa = box.querySelector('.pa'), on = false, poll = null;
     b.type = 'button'; b.className = 'tbtn pa-fsb'; b.innerHTML = IC_FS; b.setAttribute('aria-label', T('Vollbild')); b.title = T('Vollbild');
-    var ctl = box.querySelector('.pa-ctl'); (ctl || stage).appendChild(b);
+    b.className = 'pa-fsb pa-fso'; stage.appendChild(b); /* immer sichtbar: unten rechts im Bild, wie bei Videos */
     function asvg() { return stage.querySelector('svg:not(.pa-zoom):not([aria-hidden])') || stage.querySelector('svg'); }
     function fit() {
       stage.style.width = ''; stage.style.height = ''; stage.style.flex = '';
@@ -132,8 +196,9 @@
       if (playAfter) anim.set(true);
       if (box._sync) box._sync();
     }
+    var zt0 = 0;
     function zoom() {
-      if (zooming) return; zooming = true; cams();
+      if (zooming) return; zooming = true; cams(); zt0 = performance.now();
       var t0 = null, ms = 2200, go = false;
       function fr(ts) {
         if (!box.isConnected || !zooming) return; if (t0 == null) t0 = ts + 500; /* kurzer Moment Ruhe vor dem Zoom */
@@ -160,6 +225,8 @@
     }, true);
     box.addEventListener('input', function () { if (on) leave(false); }, true);
     enter();
+    box._tlZ = { len: 2.95, on: function () { return on; }, el: function () { return zooming ? (performance.now() - zt0) / 1000 : 0; },
+      enter: enter, play: function () { zoom(); }, leave: function () { leave(false); }, resume: function () { anim.set(true); } };
     box._zoomRefit = function () { if (on && !zooming) enter(); else { cams(); if (on) setVB(C1); } };
     return {
       playing: function () { return on ? zooming : anim.playing(); },

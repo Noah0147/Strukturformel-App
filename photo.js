@@ -580,6 +580,7 @@
 
     function setPlay(p) { play = p; $('pa-play').textContent = p ? T('Pause') : T('Weiter'); lastTs = null; }
     function jump(i) { var st = MODES[mode].steps; i = Math.max(0, Math.min(st.length - 1, i)); setT(st[i][0] + 0.01); }
+    box._tlCh = function () { return MODES[mode].steps.slice(1).map(function (x) { return x[0]; }); };
     box.addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('button') : null; if (!b) return;
       if (b.id === 'pa-play') setPlay(!play);
@@ -893,6 +894,7 @@
     function stepOfC(x) { var i; for (i = CSTEPS.length - 1; i >= 0; i--) if (x >= CSTEPS[i][0]) return i; return 0; }
     function setPlay(p) { play = p; $('pa-play').textContent = p ? T('Pause') : T('Weiter'); lastTs = null; }
     function jump(i) { i = Math.max(0, Math.min(CSTEPS.length - 1, i)); setT(CSTEPS[i][0] + 0.01); }
+    box._tlCh = function () { return CSTEPS.slice(1).map(function (x) { return x[0]; }); };
     box.addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('button') : null; if (!b) return;
       if (b.id === 'pa-play') setPlay(!play);
@@ -1146,6 +1148,7 @@
     function stepOfG(x) { var i; for (i = GST.length - 1; i >= 0; i--) if (x >= G.gs[i]) return i; return 0; }
     function setPlay(p) { play = p; $('pa-play').textContent = p ? T('Pause') : T('Weiter'); lastTs = null; }
     function jump(i) { i = Math.max(0, Math.min(GST.length - 1, i)); setT(G.gs[i] + 0.01); }
+    box._tlCh = function () { return G.gs.slice(1); };
     box.addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('button') : null; if (!b) return;
       if (b.id === 'pa-play') setPlay(!play);

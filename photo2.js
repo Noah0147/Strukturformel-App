@@ -47,6 +47,7 @@
     }
     function setPlay(p) { play = p; $('pa-play').textContent = p ? T('Pause') : T('Weiter'); lastTs = null; }
     function jump(i) { i = Math.max(0, Math.min(n - 1, i)); setT(gs[i] + 0.01); }
+    box._tlCh = function () { return gs.slice(1); };
     box.addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('button') : null; if (!b) return;
       if (b.id === 'pa-play') setPlay(!play);

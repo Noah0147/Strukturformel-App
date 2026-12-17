@@ -813,3 +813,21 @@ body.pa-fs-open { overflow: hidden; }
 .sa-hl2 { font: 700 11px system-ui, sans-serif; fill: #334155; text-anchor: middle; paint-order: stroke; stroke: #EAF2F7; stroke-width: 2.5px; }
 .sa-how { transform-box: view-box; transform-origin: 0 0; }
 .sa-hl3 { font: 800 12px system-ui, sans-serif; fill: #475569; letter-spacing: .03em; paint-order: stroke; stroke: #EAF2F7; stroke-width: 3px; stroke-linejoin: round; }
+
+/* Zeitleiste unter den Animationen (wie bei Videos) */
+.pa.has-bar .pa-steps, .pa.has-bar #pa-r, .pa.has-bar .pa-ctl > .tbtn, .pa.has-bar .pa-ctl > .pa-play { display: none !important; }
+.pa.has-bar .pa-ctl:not(:has(select)) { display: none; }
+.pa-bar { display: flex; align-items: center; gap: 6px; margin-top: -2px; }
+.pa-bar .pa-bp, .pa-bar .pa-fsb { flex: none; width: 40px; height: 40px; min-width: 40px; min-height: 40px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ink, #1E293B); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.pa-bar .pa-bp svg { width: 22px; height: 22px; fill: currentColor; }
+.pa-bar .pa-fsb svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.pa-tl { position: relative; flex: 1 1 auto; height: 40px; cursor: pointer; touch-action: none; display: flex; align-items: center; outline: none; }
+.pa-tr { position: relative; width: 100%; height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--muted, #64748B) 28%, transparent); transition: height .15s; }
+.pa-tl:hover .pa-tr, .pa-tl.drag .pa-tr, .pa-tl:focus-visible .pa-tr { height: 7px; }
+.pa-tf { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: var(--accent, #0F6E64); }
+.pa-tm { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--surface, #fff); }
+.pa-tk { position: absolute; top: 50%; width: 15px; height: 15px; margin: -7.5px 0 0 -7.5px; border-radius: 50%; background: var(--accent, #0F6E64); box-shadow: 0 1px 4px rgba(0,0,0,.25); pointer-events: none; transition: transform .15s; }
+.pa-tl.drag .pa-tk { transform: scale(1.25); }
+.pa.pa-full .pa-bar { flex: none; }
+.pa-stage > .pa-fso { position: absolute; right: 8px; bottom: 8px; z-index: 4; width: 38px; height: 38px; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 10px; background: rgba(15, 23, 42, .55); color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; backdrop-filter: blur(4px); }
+.pa-stage > .pa-fso svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
