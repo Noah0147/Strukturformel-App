@@ -468,6 +468,11 @@
 
   function emount(box) {
     var dur = ES.T;
+    box._onFull = function (f) {
+      var S = box._S; if (!S) return; S.full = f; S.jump = true; S.hdF.setAttribute('opacity', f ? 1 : 0); S.hdN.setAttribute('opacity', f ? 0 : 1);
+      if (!f) S.svg.setAttribute('viewBox', '0 ' + Y0 + ' ' + W + ' ' + (H + 36)); else S.svg.setAttribute('viewBox', Math.max(0, S.fx - 166) + ' ' + Y0 + ' 333 592');
+      var r = box.querySelector('#pa-r'); if (r) r.dispatchEvent(new Event('input', { bubbles: true })), r.dispatchEvent(new Event('change', { bubbles: true }));
+    };
     shell(box, {
       label: 'Animation der Atmungskette an der inneren Mitochondrienmembran', steps: EST, gs: ES.gs, T: dur, leg: ELEG,
       tip: 'Vereinfacht: Alle Zahlen gelten pro Elektronenpaar. Cytochrom c trägt immer nur ein Elektron, Komplex III arbeitet im Q-Zyklus. Die H⁺-Zahlen (4 + 4 + 2) und etwa 4 H⁺ pro ATP sind gerundete Lehrbuchwerte; die genaue ATP-Ausbeute ist nicht ganz geklärt.',
@@ -475,7 +480,7 @@
         var i;
         svg.setAttribute('viewBox', '0 ' + Y0 + ' ' + W + ' ' + (H + 36));
         frameBg(svg, 'Atmungskette an der inneren Membran', 'pro Elektronenpaar', '#FFF4E4', 492);
-        el('rect', { x: 0, y: 20, width: W, height: 180, fill: '#F6CF9C' }, svg); K.head(svg, 'Atmungskette an der inneren Membran', 'pro Elektronenpaar', '#F6CF9C');
+        el('rect', { x: 0, y: 20, width: W, height: 180, fill: '#F6CF9C' }, svg); S.hdN = el('g', {}, svg); K.head(S.hdN, 'Atmungskette an der inneren Membran', 'pro Elektronenpaar', '#F6CF9C');
         el('rect', { x: 0, y: 200, width: W, height: 62, fill: '#EFC58F' }, svg);
         el('line', { x1: 0, y1: 201.5, x2: W, y2: 201.5, stroke: '#A95A16', 'stroke-width': 3 }, svg);
         el('line', { x1: 0, y1: 260.5, x2: W, y2: 260.5, stroke: '#A95A16', 'stroke-width': 3 }, svg);
@@ -509,12 +514,20 @@
           return g;
         });
         ctext(svg, 593, 380, 'F_1', 15, '#7A400A', 800);
-        el('rect', { x: 0, y: 548, width: W, height: 64, fill: '#FFFFFF' }, svg);
-        el('line', { x1: 0, y1: 548, x2: W, y2: 548, stroke: '#DDE3E0' }, svg);
-        S.res = [['H^+ gepumpt', HC, 120], ['H_2O', WC, 360], ['ATP', ATPC, 600]].map(function (r) {
-          var g = el('g', { opacity: 0.35, transform: 'translate(' + r[2] + ' 580)' }, svg);
-          el('rect', { x: -85, y: -17, width: 170, height: 34, rx: 17, fill: r[1] }, g); g._t = ctext(g, 0, 0, r[0] + ' 0', 16, '#fff', 800); g._n = r[0]; return g;
-        });
+        /* Umgebung für den 9:16-Vollbildmodus (Kamera zoomt am Ende heraus) */
+        el('rect', { x: -400, y: -1200, width: W + 800, height: 1220, fill: '#F6CF9C' }, svg);
+        el('rect', { x: -400, y: 612, width: W + 800, height: 1200, fill: '#FFF4E4' }, svg);
+        el('rect', { x: -400, y: 20, width: 400, height: 180, fill: '#F6CF9C' }, svg); el('rect', { x: W, y: 20, width: 400, height: 180, fill: '#F6CF9C' }, svg);
+        el('rect', { x: -400, y: 200, width: 400, height: 62, fill: '#EFC58F' }, svg); el('rect', { x: W, y: 200, width: 400, height: 62, fill: '#EFC58F' }, svg);
+        el('rect', { x: -400, y: 262, width: 400, height: 350, fill: '#FFF4E4' }, svg); el('rect', { x: W, y: 262, width: 400, height: 350, fill: '#FFF4E4' }, svg);
+        box._S = S; S.svg = svg; S.fx = 80;
+        /* kurze Kopfzeile für das schmale 9:16-Bild, wandert mit der Kamera */
+        S.hdF = el('g', { opacity: 0 }, svg);
+        el('rect', { x: 0, y: Y0, width: 333, height: 36, fill: '#F6CF9C' }, S.hdF);
+        var tw2 = width(T('Atmungskette'), 16, 800) + 34;
+        el('rect', { x: 12, y: 23, width: tw2, height: 30, rx: 15, fill: '#FFFFFF', stroke: '#0F6E64', 'stroke-width': 2.5 }, S.hdF);
+        ctext(S.hdF, 12 + tw2 / 2, 38, 'Atmungskette', 16, '#0F6E64', 800);
+        text(S.hdF, 321, 43, 'pro Elektronenpaar', 13, '#4D5B63', 700, 'end');
         var dyn = el('g', {}, svg); S.dyn = dyn; glow(S, dyn);
         S.dots = []; for (i = 0; i < 10; i++) S.dots.push(K.ball(dyn, 11, HC, 'H^+', 11));
         S.q = pill(dyn, 34, 22, QC, 'Q', 13); S.cc = pill(dyn, 44, 24, CCC, 'cyt c', 13);
@@ -526,7 +539,7 @@
         var i, v, bo = seg(tt, ES.gs[6], ES.gs[6] + 0.6) * (1 - seg(tt, dur - 0.9, dur - 0.3));
         S.bil.setAttribute('opacity', bo.toFixed(2));
         S.dyn.setAttribute('opacity', ((1 - bo) * (1 - seg(tt, dur - 0.7, dur))).toFixed(2));
-        for (i = 0; i < 10; i++) put(S.dots[i], lin(tt, EDOT.kf[i]));
+        for (i = 0; i < 10; i++) { var dp = lin(tt, EDOT.kf[i]), dp2 = lin(tt - 0.12, EDOT.kf[i]); if (Math.abs(dp[0] - dp2[0]) + Math.abs(dp[1] - dp2[1]) < 0.5) { dp = dp.slice(); dp[0] += 3.5 * Math.sin(tt * 0.5 + i * 1.3); dp[1] += 3 * Math.cos(tt * 0.42 + i * 2.1); } put(S.dots[i], dp); }
         var ql = (tt >= 2.9 && tt < 5.1) || (tt >= 24.9 && tt < 25.8), cl = (tt >= 6.1 && tt < 8.8) || (tt >= 26.6 && tt < 28.0);
         setTok(S.q, ql ? 'QH_2' : 'Q', ql ? 46 : 34, ql ? BLUEE : QC); put(S.q, lin(tt, EQK));
         setTok(S.cc, 'cyt c', 44, cl ? BLUEE : CCC); put(S.cc, lin(tt, ECK));
@@ -538,6 +551,7 @@
           o = q.keep ? seg(tt, q.a, q.a + 0.25) :
               q.absorb ? (af ? seg(tt, q.ev, q.ev + 0.15) * (1 - seg(tt, q.o1 - 0.4, q.o1)) : seg(tt, q.a, q.a + 0.25) * (1 - seg(tt, q.b - 0.25, q.b)))
                        : seg(tt, q.a, q.a + 0.25) * (1 - seg(tt, q.o1 - 0.4, q.o1));
+          if (af && w >= 1) { x += 5 * Math.sin(tt * 0.45 + k * 1.7); y += 3.5 * Math.cos(tt * 0.38 + k * 2.3); } /* frei und langsam treibend */
           setTok(g, af ? q.s[1] : q.s[0], af ? q.w[1] : q.w[0], af ? q.f[1] : q.f[0]); put(g, [x, y, o]);
         });
         /* Elektronenpaar: reitet auf Q und Cytochrom c, sonst Flug zwischen den Stationen */
@@ -570,8 +584,20 @@
         });
         var np = 0, nw = (tt >= ES.w1) + (tt >= ES.w2), na = (tt >= ES.g1[0]) + (tt >= ES.g1[1]) + 0.5 * (tt >= ES.g1[2]) + (tt >= ES.g2[0]) + 0.5 * (tt >= ES.g2[1]);
         EDOT.pe.forEach(function (e) { if (tt >= e) np++; });
-        var cnt = [np, nw, na], txt = [String(np), String(nw), na ? '≈ ' + fmtN(na) : '0'];
-        S.res.forEach(function (g, j) { setC(g._t, T(g._n) + ' ' + txt[j]); g.setAttribute('opacity', cnt[j] ? 1 : 0.35); });
+        /* 9:16-Vollbild: Kamera folgt den Elektronen, bei der ATP-Synthase dorthin, zur Bilanz ganz heraus */
+        if (S.full) {
+          var SF = [80, 300, 420, 593, 190, 593, 360], tgt = ep ? ep[0] : SF[Math.min(6, (function () { var j; for (j = ES.gs.length - 1; j >= 0; j--) if (tt >= ES.gs[j]) return j; return 0; })())], fl = false;
+          if (S.lt == null || Math.abs(tt - S.lt) > 0.4) S.jump = true; S.lt = tt;
+          EDOT.fl.forEach(function (f) { if (tt >= f + 0.2 && tt < f + 2.6) fl = true; });
+          if (fl) tgt = 593;
+          var zo = seg(tt, ES.gs[6] - 0.2, ES.gs[6] + 1.0) * (1 - seg(tt, dur - 0.8, dur - 0.1));
+          if (S.jump) { S.fx = tgt; S.jump = false; } else S.fx += (tgt - S.fx) * 0.05;
+          var vw = 333 + (500 - 333) * ez(zo), vh = vw * 16 / 9, cxv = S.fx + (W / 2 - S.fx) * ez(zo), vx = Math.max(0, Math.min(W - vw, cxv - vw / 2)), vy = 316 - vh / 2;
+          if (!zo) vy = Y0;
+          else vy = Y0 + (316 - vh / 2 - Y0) * ez(zo);
+          S.svg.setAttribute('viewBox', vx.toFixed(1) + ' ' + vy.toFixed(1) + ' ' + vw.toFixed(1) + ' ' + (zo ? vh : 592).toFixed(1));
+          S.hdF.setAttribute('transform', 'translate(' + vx.toFixed(1) + ' ' + (vy - Y0 * vw / 333 + Y0).toFixed(1) + ') scale(' + (vw / 333).toFixed(4) + ')');
+        }
       }
     });
   }

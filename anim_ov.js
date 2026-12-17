@@ -193,8 +193,12 @@
     rxn(f6, [['Glucose', 'glc', 6], ['6 O₂', 'o2'], ['≈30–32 ADP + Pᵢ', 'adp']], [['6 CO₂', 'co2', 1], ['6 H₂O', 'h2o'], ['≈30–32 ATP', 'atp']], 116);
 
     /* ---------- Ablauf ---------- */
+    /* Vollbild 9:16: gleicher Kamera-Ausschnitt, nur höher (oben etwas, unten mehr Umgebung) */
+    var ovFull = false;
+    function adj(c) { if (!ovFull) return c.slice(); var h = c[2] * 16 / 9; return [c[0], c[1] - (h - c[3]) * 0.3, c[2], h]; }
+    box._onFull = function (f) { ovFull = f; if (raf) cancelAnimationFrame(raf); vb = adj(CAM[Math.max(0, cur)]); svg.setAttribute('viewBox', vb.join(' ')); };
     function cam(to, ms) {
-      var from = vb.slice(), t0 = null; if (raf) cancelAnimationFrame(raf);
+      to = adj(to); var from = vb.slice(), t0 = null; if (raf) cancelAnimationFrame(raf);
       function fr(ts) {
         if (!box.isConnected) return; if (t0 == null) t0 = ts;
         var k = Math.min(1, (ts - t0) / ms), q = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2, j;
