@@ -470,20 +470,9 @@
     var dur = ES.T;
     box._onFull = function (f) {
       var S = box._S; if (!S) return; S.full = f; S.jump = true;
-      /* Vollbild 9:16: volle Breite wie vorher; das Bild wird nur in die Höhe gezogen (Komplexe, Membran, Wege werden höher),
-         Schrift, Kugeln und Kapseln bleiben unverzerrt (Gegenskalierung per CSS) */
-      var KV = 1.75, hh = W * 16 / 9, top = Y0 - 6, svg2 = S.svg;
-      if (!S.vsg) {
-        S.vsg = document.createElementNS('http://www.w3.org/2000/svg', 'g'); S.vsg.setAttribute('class', 'vsg');
-        [].slice.call(svg2.childNodes).forEach(function (n) { if (n !== S.hdN) S.vsg.appendChild(n); });
-        svg2.insertBefore(S.vsg, S.hdN);
-        [S.q, S.cc].concat(S.tk).forEach(function (g) { if (g && g._r) g._r.classList.add('tkr'); });
-        S.bil.classList.add('nvs');
-      }
-      svg2.classList.toggle('vs', f); svg2.style.setProperty('--iv', (1 / KV).toFixed(4));
-      S.vsg.setAttribute('transform', f ? 'translate(0 ' + (Y0 + 40 - Y0 * KV).toFixed(1) + ') scale(1 ' + KV + ')' : '');
-      svg2.setAttribute('viewBox', f ? '0 ' + top + ' ' + W + ' ' + hh.toFixed(1) : '0 ' + Y0 + ' ' + W + ' ' + (H + 36));
-      S.hdN.setAttribute('transform', f ? 'translate(0 ' + (top - Y0 + 2) + ')' : '');
+      if (!f) { S.svg.setAttribute('viewBox', '0 ' + Y0 + ' ' + W + ' ' + (H + 36)); S.hdN.setAttribute('transform', ''); }
+      else S.svg.setAttribute('viewBox', '0 ' + (312 - 470 * 8 / 9).toFixed(1) + ' 470 ' + (470 * 16 / 9).toFixed(1));
+      S.svg.appendChild(S.hdN);
       var r = box.querySelector('#pa-r'); if (r) r.dispatchEvent(new Event('input', { bubbles: true })), r.dispatchEvent(new Event('change', { bubbles: true }));
     };
     shell(box, {
@@ -598,19 +587,15 @@
         });
         var np = 0, nw = (tt >= ES.w1) + (tt >= ES.w2), na = (tt >= ES.g1[0]) + (tt >= ES.g1[1]) + 0.5 * (tt >= ES.g1[2]) + (tt >= ES.g2[0]) + 0.5 * (tt >= ES.g2[1]);
         EDOT.pe.forEach(function (e) { if (tt >= e) np++; });
-        /* 9:16-Vollbild: Kamera folgt den Elektronen, bei der ATP-Synthase dorthin, zur Bilanz ganz heraus */
-        if (S.full && S.pan) {
-          var SF = [80, 300, 420, 593, 190, 593, 360], tgt = ep ? ep[0] : SF[Math.min(6, (function () { var j; for (j = ES.gs.length - 1; j >= 0; j--) if (tt >= ES.gs[j]) return j; return 0; })())], fl = false;
-          if (S.lt == null || Math.abs(tt - S.lt) > 0.4) S.jump = true; S.lt = tt;
-          EDOT.fl.forEach(function (f) { if (tt >= f + 0.2 && tt < f + 2.6) fl = true; });
-          if (fl) tgt = 593;
-          var zo = seg(tt, ES.gs[6] - 0.2, ES.gs[6] + 1.0) * (1 - seg(tt, dur - 0.8, dur - 0.1));
-          if (S.jump) { S.fx = tgt; S.jump = false; } else S.fx += (tgt - S.fx) * 0.05;
-          var vw = 333 + (500 - 333) * ez(zo), vh = vw * 16 / 9, cxv = S.fx + (W / 2 - S.fx) * ez(zo), vx = Math.max(0, Math.min(W - vw, cxv - vw / 2)), vy = 316 - vh / 2;
-          if (!zo) vy = Y0;
-          else vy = Y0 + (316 - vh / 2 - Y0) * ez(zo);
-          S.svg.setAttribute('viewBox', vx.toFixed(1) + ' ' + vy.toFixed(1) + ' ' + vw.toFixed(1) + ' ' + (zo ? vh : 592).toFixed(1));
-          S.hdF.setAttribute('transform', 'translate(' + vx.toFixed(1) + ' ' + (vy - Y0 * vw / 333 + Y0).toFixed(1) + ') scale(' + (vw / 333).toFixed(4) + ')');
+        /* 9:16-Vollbild: Komplex I–IV ruhig und groß; nur für die ATP-Synthase gleitet das Bild einmal nach rechts und zurück,
+           zur Bilanz zoomt es auf die ganze Breite heraus. Rein zeitabhängig, damit Spulen sauber funktioniert. */
+        if (S.full) {
+          var G = ES.gs, pan = Math.max(ez(seg(tt, G[3] - 0.2, G[3] + 1.2)) * (1 - ez(seg(tt, G[4] - 1.0, G[4] + 0.4))),
+                                        ez(seg(tt, G[5] - 0.2, G[5] + 1.2)) * (1 - ez(seg(tt, G[6] - 0.6, G[6] + 0.8))));
+          var zo = ez(seg(tt, G[6] - 0.2, G[6] + 1.0) * (1 - seg(tt, dur - 0.8, dur - 0.1)));
+          var VW = 470, vw = VW + (W - VW) * zo, vh = vw * 16 / 9, vx = (W - VW) * pan * (1 - zo), vy = 312 - vh / 2, kk = vw / VW;
+          S.svg.setAttribute('viewBox', vx.toFixed(1) + ' ' + vy.toFixed(1) + ' ' + vw.toFixed(1) + ' ' + vh.toFixed(1));
+          S.hdN.setAttribute('transform', 'translate(' + vx.toFixed(1) + ' ' + (vy + 2).toFixed(1) + ') scale(' + kk.toFixed(4) + ') translate(0 ' + (-Y0) + ')');
         }
       }
     });
