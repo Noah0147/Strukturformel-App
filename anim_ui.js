@@ -207,7 +207,12 @@
         for (j = 0; j < 4; j++) v[j] = C0[j] + (C1[j] - C0[j]) * q;
         setVB(v);
         if (k < 1) raf = requestAnimationFrame(fr);
-        else tmr = setTimeout(function () { if (box.isConnected && zooming) leave(true); }, 250);
+        else tmr = setTimeout(function () {
+          if (!box.isConnected || !zooming) return;
+          /* 0,8 s Ruhe: der erste Schritt ist schon zu sehen, bevor die Animation losläuft */
+          if (box._startDelayed) { leave(false); box._startDelayed(800); if (box._sync) box._sync(); }
+          else { leave(false); tmr = setTimeout(function () { if (box.isConnected) anim.set(true); if (box._sync) box._sync(); }, 800); }
+        }, 250);
       }
       raf = requestAnimationFrame(fr);
     }
