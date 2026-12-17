@@ -616,7 +616,7 @@
       if (!c) return;
       if (k === 0) { fly(c.c.pi, mid, 'C₂', BA, 0, 0.5 * D); if (c.e[0]) fly(c.e[0].pi, mid, 'H₂O', BW, 120, 0.48 * D); }
       if (k === 2 || k === 3 || k === 7) { fly(mid, c.c.pi, 'e⁻', BE, 0.45 * D, 0.45 * D); fly([mid[0] + 4, mid[1] + 4], [c.c.pi[0] + 5, c.c.pi[1] - 3], 'e⁻', BE, 0.52 * D, 0.45 * D); }
-      if (k === 2 || k === 3) fly(mid, c.x.pi, 'CO₂', BC, 0.5 * D, 0.45 * D);
+      if ((k === 2 || k === 3) && c.e[0]) fly(mid, c.e[0].pi, 'CO₂', BC, 0.5 * D, 0.45 * D);
       if (k === 3) fly(c.c.pi, mid, 'CoA', ['#fff', '#64748B', '#334155'], 0.1 * D, 0.4 * D);
       if (k === 4) fly(mid, c.c.pi, 'P', BP, 0.4 * D, 0.45 * D);
       if (k === 5) { fly(mid, c.c.pi, 'e⁻', BE, 0.45 * D, 0.45 * D); fly([mid[0] - 4, mid[1] + 4], [c.c.pi[0] - 5, c.c.pi[1] + 3], 'e⁻', BE, 0.52 * D, 0.45 * D); }
@@ -638,7 +638,7 @@
       t2: function (i) { return T2(i); },
       build: function (svg, full) {
         stopFx(); nodes = []; arcs = []; cofs = []; tags = []; grays = [];
-        var HH = H(full); AXL = 98; AXR = 244; var MX = (AXL + AXR) / 2; S = full ? 110 : 100; TOP = full ? 190 : 166; RC = 40; YT = TOP - RC; YB = TOP + 3 * S + RC;
+        var HH = H(full); AXL = 102; AXR = 240; var MX = (AXL + AXR) / 2; S = full ? 110 : 100; TOP = full ? 190 : 166; RC = 40; YT = TOP - RC; YB = TOP + 3 * S + RC;
         buildLoop();
         head(svg, 'Citratzyklus in der Matrix', 'pro Acetyl-CoA', '#FFF4E4');
         pop = popup(svg, full ? 74 : 64);
@@ -653,27 +653,52 @@
         }
         /* Nebenprodukte genau an der Stelle, an der sie entstehen */
         function wd(l) { return Math.round(T(l[0]).length * 6 + 14); }
+        /* Kofaktor-Bögen exakt wie in der Glykolyse: Kapseln mit festem Abstand (40) zum Reaktionspfeil, Höhenversatz dy,
+           ein quadratischer Bogen mit Kontrollpunkt am Pfeil, einseitige Spitze nach außen. So sind alle Bögen gleich lang und gleich gebogen. */
+        var DY = full ? 17 : 13, GAPX = 40;
+        function tcof(side, ax, my, dir, inp, out) {
+          var g = mk('g', { class: 'sa-cf f' }, svg), o = { g: g, i: null, o: null }, wi = inp ? wd(inp) : 0, wo = out ? wd(out) : 0, pi, po, s0, s1, C, d;
+          function f(q) { return q[0].toFixed(1) + ' ' + q[1].toFixed(1); }
+          if (side === 'L' || side === 'R') {
+            var sg = side === 'L' ? -1 : 1, edge = ax + sg * GAPX;
+            pi = [edge + sg * wi / 2, my - dir * DY]; po = [edge + sg * wo / 2, my + dir * DY]; C = [ax + sg * 2, my];
+            if (!out) { pi = [edge + sg * wi / 2, my]; s0 = [edge - sg * 2, my]; s1 = [ax + sg * 5, my]; d = 'M' + f(s0) + ' L' + f(s1); C = s0; }
+            else { s0 = [edge - sg * 2, pi[1]]; s1 = [edge - sg * 4, po[1]]; d = 'M' + f(s0) + ' Q' + f(C) + ' ' + f(s1); }
+          } else {
+            var sv = side === 'T' ? -1 : 1, yy = my + sv * 30;
+            pi = [ax - dir * 72, yy]; po = [ax + dir * 72, yy]; C = [ax, my + sv * 2];
+            s0 = [pi[0] + dir * (wi / 2 + 3), yy]; s1 = [po[0] - dir * (wo / 2 + 4), yy]; d = 'M' + f(s0) + ' Q' + f(C) + ' ' + f(s1);
+          }
+          o.pi = pi; o.po = po;
+          o.path = mk('path', { d: d, class: 'sa-cfp', pathLength: 1 }, g);
+          var vx = s1[0] - C[0], vy = s1[1] - C[1], vl = Math.sqrt(vx * vx + vy * vy) || 1; vx /= vl; vy /= vl;
+          function barb(q) { var an = q * 2.62, c = Math.cos(an), sn = Math.sin(an); return [s1[0] + 8 * (vx * c - vy * sn), s1[1] + 8 * (vx * sn + vy * c)]; }
+          var b1 = barb(1), b2 = barb(-1), bb;
+          if (side === 'L') bb = b1[0] < b2[0] ? b1 : b2; else if (side === 'R') bb = b1[0] > b2[0] ? b1 : b2;
+          else if (side === 'T') bb = b1[1] < b2[1] ? b1 : b2; else bb = b1[1] > b2[1] ? b1 : b2;
+          if (!out) bb = b1[1] < b2[1] ? b1 : b2;
+          o.head = mk('path', { d: 'M' + f(bb) + ' L' + f(s1), class: 'sa-cfh' }, g);
+          if (inp) { var gi = mk('g', { transform: 'translate(' + f(pi) + ')' }, g); o.i = mk('g', { class: 'sa-ci' }, gi); mini(o.i, T(inp[0]), inp[1]); }
+          if (out) { var go = mk('g', { transform: 'translate(' + f(po) + ')' }, g); o.o = mk('g', { class: 'sa-co' }, go); mini(o.o, T(out[0]), out[1]); }
+          o.set = function (st, ph) {
+            g.setAttribute('class', 'sa-cf ' + st);
+            var showI = st !== 'f' && (st !== 'h' || ph >= 1), showO = st !== 'f' && (st !== 'h' || ph >= 2);
+            if (o.i) o.i.style.opacity = showI ? 1 : 0;
+            if (o.o) o.o.style.opacity = showO ? 1 : 0;
+            var showP = o.o ? showO : showI; o.path.style.strokeDashoffset = showP ? 0 : 1; o.head.style.opacity = showP ? 1 : 0;
+          };
+          return o;
+        }
+        /* zusätzliche Kapsel direkt neben einer anderen (ohne eigenen Pfeil): nach außen gereiht */
+        function beside(ref, wref, lab, sgn, isOut) { var p = pill(svg, [ref[0] + sgn * (wref / 2 + 6 + wd(lab) / 2), ref[1]], lab); p.out = isOut; return p; }
         CF.forEach(function (c, k) {
           if (!c) { cofs.push(null); return; }
-          var o = { e: [], x: null }, A = null, B = null, Cp, my, ax, ex = [], R = function (l) { return AXR + 24 + wd(l) / 2; }, Lx = function (l) { return AXL - 24 - wd(l) / 2; }, q = S / 110;
-          if (k >= 2 && k <= 3) { /* rechte Spalte, Fluss abwärts: rein oben, raus unten */
-            my = TOP + (k - 0.5) * S; Cp = [AXR + 4, my]; ax = 'v';
-            A = [R(c.i[0]), my - (c.x ? 21 * q : 15)]; B = [R(c.o[0]), my + (c.x ? 2 * q : 15)];
-            if (c.x) o.x = gcof(svg, null, Cp, [R(c.x), my + 24 * q], null, c.x, 'v');
-          } else if (k >= 5) { /* linke Spalte, Fluss aufwärts: rein unten, raus oben */
-            my = TOP + (7.5 - k) * S; Cp = [AXL - 4, my]; ax = 'v';
-            if (c.i.length) A = [Lx(c.i[0]), c.o.length ? my + 15 : my];
-            if (c.o.length) B = [Lx(c.o[0]), my - 14];
-          } else if (k === 0) { /* oben, Fluss nach rechts */
-            Cp = [MX, YT - 4]; ax = 'h'; A = [MX - 46, YT - 26]; B = [MX + 42, YT - 26];
-            if (c.i[1]) ex.push([c.i[1], [A[0] - wd(c.i[0]) / 2 - 8 - wd(c.i[1]) / 2, YT - 26], false]);
-          } else { /* unten, Fluss nach links (wie der Zyklus) */
-            Cp = [MX, YB + 4]; ax = 'h'; A = [MX + 48, YB + 26]; B = [MX - 40, YB + 26];
-            if (c.o[1]) ex.push([c.o[1], [B[0] - wd(c.o[0]) / 2 - 8 - wd(c.o[1]) / 2, YB + 26], true]);
-          }
-          o.c = gcof(svg, A, Cp, B, c.i[0] || null, c.o[0] || null, ax);
-          ex.forEach(function (q) { var p = pill(svg, q[1], q[0]); p.out = q[2]; o.e.push(p); });
-          o.set = function (st, ph) { o.c.set(st, ph); o.e.forEach(function (p) { p.set(st, p.out ? (ph >= 2 ? 1 : 0) : ph); }); if (o.x) o.x.set(st, ph); };
+          var o = { e: [], x: null }, my;
+          if (k >= 2 && k <= 3) { my = TOP + (k - 0.5) * S; o.c = tcof('R', AXR, my, 1, c.i[0], c.o[0]); if (c.x) o.e.push(beside(o.c.po, wd(c.o[0]), c.x, 1, true)); }
+          else if (k >= 5) { my = TOP + (7.5 - k) * S; o.c = tcof('L', AXL, my, -1, c.i[0] || null, c.o[0] || null); }
+          else if (k === 0) { o.c = tcof('T', MX, YT, 1, c.i[0], c.o[0]); if (c.i[1]) o.e.push(beside(o.c.pi, wd(c.i[0]), c.i[1], -1, false)); }
+          else { o.c = tcof('B', MX, YB, -1, c.i[0], c.o[0]); if (c.o[1]) o.e.push(beside(o.c.po, wd(c.o[0]), c.o[1], -1, true)); }
+          o.set = function (st, ph) { o.c.set(st, ph); o.e.forEach(function (p) { p.set(st, p.out ? (ph >= 2 ? 1 : 0) : ph); }); };
           cofs.push(o);
         });
         TN.forEach(function (nm, k) { var p = NP(k), o = mk('g', { transform: 'translate(' + p[0] + ' ' + p[1] + ')' }, svg), a = mk('g', { class: 'sa-n' }, o); nodeChip(a, k); nodes.push(a); });
