@@ -89,10 +89,7 @@
     g.set(false, 0);
     g.outs = O; g.y0 = y0; g.y1 = y1;
     /* Übergang: alles außer dem Hintergrund ausblenden (die Produkte übernimmt eine Kopie darüber) */
-    g.dim = function () {
-      [ttl, ca, nt].concat(KL, CI, CO2, I.map(function (o) { return o.a; }), O.map(function (o) { return o.a; })).forEach(function (e) { if (e) { e.style.transitionDelay = '0s'; e.style.opacity = 0; } });
-      ttl.style.transition = 'opacity .5s'; g.style.transition = 'opacity .4s 1.1s'; g.style.opacity = 0;
-    };
+    g.dim = function () { g.style.transition = 'opacity .3s 1.2s'; g.style.opacity = 0; };
     g.undim = function () { ttl.style.opacity = 1; g.style.transition = ''; g.style.opacity = ''; KL.forEach(function (e) { e.style.opacity = 1; }); };
     return g;
   }
@@ -261,7 +258,7 @@
   function handoff(svg, cd, full, kind) {
     var tca = kind === 'tca';
     var g = mk('g', { class: 'sa-ho' }, svg), y0 = cd.y0, y1 = cd.y1, O = cd.outs, id = 'saho' + (++HOID), anims = [], run = false;
-    mk('rect', { x: -20, y: 40, width: 400, height: 3000, fill: cd.bgc }, g);
+    var cov = mk('rect', { x: -20, y: 40, width: 400, height: 3000, fill: cd.bgc }, g); cov.style.opacity = 0; /* übernimmt erst, wenn die Szene die Karte verdeckt */
     var defs = mk('defs', {}, g), cp = mk('clipPath', { id: id }, defs);
     mk('rect', { x: 10, y: y0, width: 340, height: y1 - y0, rx: 18 }, cp);
     var sc = 340 / 360, ox = 10, oy = (y0 + 44 + y1) / 2 - 245 * sc;
@@ -300,9 +297,9 @@
     function startTca() {
       run = true;
       var z = 2.0, f = [190, 300], m = [180, (y0 + y1) / 2], ez = 'cubic-bezier(.45,0,.25,1)';
-      A(scene, [{ opacity: 0 }, { opacity: 1 }], 150, 900);
-      A(W, [{ transform: 'translate(' + (m[0] - f[0] * z) + 'px,' + (m[1] - f[1] * z) + 'px) scale(' + z + ')' }, { transform: 'translate(' + ox + 'px,' + oy + 'px) scale(' + sc + ')' }], 900, 2200, { e: ez });
-      A(ttl, [{ opacity: 0 }, { opacity: 1 }], 600, 700);
+      A(scene, [{ opacity: 0 }, { opacity: 1 }], 0, 900, { e: 'ease' }); A(cov, [{ opacity: 0 }, { opacity: 1 }], 950, 150);
+      A(W, [{ transform: 'translate(' + (m[0] - f[0] * z) + 'px,' + (m[1] - f[1] * z) + 'px) scale(' + z + ')' }, { transform: 'translate(' + ox + 'px,' + oy + 'px) scale(' + sc + ')' }], 700, 2400, { e: ez });
+      A(ttl, [{ opacity: 0 }, { opacity: 1 }], 300, 700);
       fade(lC, 3000); fade(lM, 3000);
       /* Produkte gleiten von der Bilanz an ihre Plätze in der Matrix */
       C.forEach(function (c, k) { A(c.el, [{ transform: P(c.from), opacity: 1 }, { transform: P(S(CL[k])), opacity: 1 }], 900 + k * 80, 2200, { e: ez }); });
@@ -326,9 +323,9 @@
       run = true;
       /* 1) Bilanzkarte blendet aus, die Zelle (stark vergrößert im Cytosol) blendet ein, die Kamera fährt heraus */
       var z = 2.0, f = [190, 118], m = [180, (y0 + y1) / 2], ez = 'cubic-bezier(.45,0,.25,1)';
-      A(scene, [{ opacity: 0 }, { opacity: 1 }], 150, 900);
-      A(W, [{ transform: 'translate(' + (m[0] - f[0] * z) + 'px,' + (m[1] - f[1] * z) + 'px) scale(' + z + ')' }, { transform: 'translate(' + ox + 'px,' + oy + 'px) scale(' + sc + ')' }], 900, 2200, { e: ez });
-      A(ttl, [{ opacity: 0 }, { opacity: 1 }], 600, 700);
+      A(scene, [{ opacity: 0 }, { opacity: 1 }], 0, 900, { e: 'ease' }); A(cov, [{ opacity: 0 }, { opacity: 1 }], 950, 150);
+      A(W, [{ transform: 'translate(' + (m[0] - f[0] * z) + 'px,' + (m[1] - f[1] * z) + 'px) scale(' + z + ')' }, { transform: 'translate(' + ox + 'px,' + oy + 'px) scale(' + sc + ')' }], 700, 2400, { e: ez });
+      A(ttl, [{ opacity: 0 }, { opacity: 1 }], 300, 700);
       /* Produkte gleiten von der Bilanz an ihre Plätze im Cytosol */
       C.forEach(function (c, k) { A(c.el, [{ transform: P(c.from), opacity: 1 }, { transform: P(S(CL[k])), opacity: 1 }], 900 + k * 80, 2200, { e: ez }); });
       /* 2) Pyruvat → Matrix: oxidative Decarboxylierung */
@@ -346,12 +343,30 @@
       A(C[3].el, dr.map(function (p) { return { transform: P(S(p)) }; }), 3400, 14000, { it: Infinity, fw: 1, e: 'linear' });
     }
     function stop() { anims.forEach(function (a) { try { a.cancel(); } catch (e) {} }); anims = []; run = false; }
-    g.set = function (on, ph) {
+    g.set = function (on, ph, keep) {
       g.style.display = on ? '' : 'none';
+      if (keep && run) return;
       if (!on || ph === 0) { stop(); if (!on) return; }
       if (ph >= 1 && !run) start();
     };
     g.set(false, 0);
+    return g;
+  }
+
+  /* Merkspruch-Karte: jedes Wort mit hervorgehobenem Anfangsbuchstaben, daneben das Zwischenprodukt */
+  function mnemo(svg, y0, y1, bgc, words, names) {
+    var g = mk('g', { class: 'sa-mn' }, svg), n = words.length, sp = Math.min(54, (y1 - y0 - 100) / n), top = y0 + 50 + ((y1 - y0 - 70) - n * sp) / 2 + 14, rows = [];
+    mk('rect', { x: -20, y: 40, width: 400, height: 3000, fill: bgc }, g);
+    mk('rect', { x: 10, y: y0, width: 340, height: y1 - y0, rx: 18, fill: '#fff', stroke: '#0F6E64', 'stroke-width': 2 }, g);
+    tx(g, 180, y0 + 34, T('Merkspruch'), 'sa-ct');
+    words.forEach(function (w, k) {
+      var r = mk('g', { class: 'sa-mr' }, g), y = top + k * sp, t = mk('text', { x: 40, y: y + 6, class: 'sa-mw' }, r);
+      var a = mk('tspan', { class: 'sa-mi' }, t); a.textContent = w.charAt(0); var b = mk('tspan', {}, t); b.textContent = w.slice(1);
+      var nm = tx(r, 330, y + 5, names[k], 'sa-mt'); nm.style.textAnchor = 'end';
+      var ln = mk('line', { x1: 40, x2: 330, y1: y + 18, y2: y + 18 }, r); ln.style.stroke = '#E2E8F0'; ln.style.strokeWidth = '1px';
+      r.style.transitionDelay = (0.5 + k * 0.28) + 's'; rows.push(r);
+    });
+    g.set = function (on) { g.classList.toggle('on', on); };
     return g;
   }
 
@@ -544,7 +559,7 @@
   _('Citratzyklus in der Matrix', 'Citric acid cycle in the matrix'); _('Enzym', 'Enzyme');
   _('<b>Acetyl</b> (blaue C) + <b>Oxalacetat</b> (dunkle C) → <b>Citrat</b> (C₆), CoA wird frei.', '<b>Acetyl</b> (blue C) + <b>oxaloacetate</b> (dark C) → <b>citrate</b> (C₆), CoA is released.');
   PA.mountTca = function (box) {
-    var nodes, arcs, pop, cd, ho, cofs, fx, tags = [], grays = [], anims = [], H = function (full) { return full ? 640 : 580; };
+    var nodes, arcs, pop, cd, ho, mn, cofs, fx, tags = [], grays = [], anims = [], H = function (full) { return full ? 640 : 580; };
     /* Geschlossene Schleife in zwei Spalten (wie die Glykolyse): rechts abwärts Citrat … Succinyl-CoA,
        links aufwärts Succinat … Oxalacetat; oben und unten verbinden Bögen die Spalten */
     var AXL, AXR, TOP, S, YT, YB, RC, LOOP = [], NI = [];
@@ -669,10 +684,11 @@
         ['Fumarase: Wasseranlagerung', 'Wasser wird angelagert: Fumarat → <b>Malat</b>.'],
         ['Malat-Dehydrogenase: Zyklus geschlossen', 'Malat → <b>Oxalacetat</b> (<b>NAD⁺ → NADH</b>). Zyklus geschlossen. Die blauen C sitzen jetzt im Oxalacetat.'],
         ['Bilanz pro Acetyl-CoA', '<b>2 CO₂</b>, <b>3 NADH</b>, <b>1 FADH₂</b>, <b>1 GTP</b>. Pro Glucose das Doppelte.'],
-        ['Wie geht es weiter?', '<b>NADH</b> und <b>FADH₂</b> geben ihre Elektronen an die Atmungskette in der inneren Membran. <b>CO₂</b> verlässt Mitochondrium und Zelle und wird ausgeatmet. <b>CoA-SH</b> wird bei der oxidativen Decarboxylierung wieder gebraucht, <b>GTP</b> wird zu ATP.']],
-      marks: { 8: '✓', 9: '→' },
+        ['Wie geht es weiter?', '<b>NADH</b> und <b>FADH₂</b> geben ihre Elektronen an die Atmungskette in der inneren Membran. <b>CO₂</b> verlässt Mitochondrium und Zelle und wird ausgeatmet. <b>CoA-SH</b> wird bei der oxidativen Decarboxylierung wieder gebraucht, <b>GTP</b> wird zu ATP.'],
+        ['Merkspruch', 'Die Anfangsbuchstaben ergeben die Zwischenprodukte in ihrer Reihenfolge.']],
+      marks: { 8: '✓', 9: '→', 10: 'M' },
       leg: function () { return '<i class="sa-dot"></i>' + T('C aus Oxalacetat') + ' <i class="sa-dot b"></i>' + T('C aus Acetyl-CoA') + '<br>' + T('Im ersten Umlauf gehen die zwei CO₂ aus dem Oxalacetat ab. Die blauen C bleiben im Zyklus und werden erst in späteren Umläufen zu CO₂.'); },
-      dur: function (i) { return i === 9 ? 14500 : i >= 8 ? 7000 : T2(i) + 1500; },
+      dur: function (i) { return i === 10 ? 8000 : i === 9 ? 14500 : i >= 8 ? 7000 : T2(i) + 1500; },
       t2: function (i) { return T2(i); },
       build: function (svg, full) {
         stopFx(); nodes = []; arcs = []; cofs = []; tags = []; grays = [];
@@ -758,12 +774,17 @@
         cd = card(svg, full ? 110 : 90, HH - 14, 'Bilanz pro Acetyl-CoA', [['Acetyl-CoA', 'ac', 'bb'], ['3 NAD⁺', 'nad'], ['FAD', 'fad'], ['GDP + Pᵢ', 'adp'], ['2 H₂O', 'h2o']],
           [['2 CO₂', 'co2', 'd'], ['3 NADH', 'nadh'], ['FADH₂', 'fadh'], ['GTP', 'atp'], ['CoA-SH', 'coa']], 'pro Glucose läuft der Zyklus 2-mal');
         ho = handoff(svg, cd, full, 'tca');
+        var EN = window.I18N && I18N.lang === 'en';
+        mn = mnemo(svg, full ? 110 : 90, HH - 14, cd.bgc,
+          EN ? ['Can', 'I', 'Keep', 'Selling', 'Substances', 'For', 'Money,', 'Officer?'] : ['Citronen', 'im', 'Koma', 'sind', 'super', 'für', 'meine', 'Oma'],
+          EN ? ['Citrate', 'Isocitrate', 'α-Ketoglutarate', 'Succinyl-CoA', 'Succinate', 'Fumarate', 'Malate', 'Oxaloacetate'] : ['Citrat', 'Isocitrat', 'α-Ketoglutarat', 'Succinyl-CoA', 'Succinat', 'Fumarat', 'Malat', 'Oxalacetat']);
       },
       apply: function (i, ph) {
         var bil = i >= 8;
-        ho.set(i === 9, ph);
-        cd.set(bil, i === 9 ? 2 : ph);
-        if (i === 9 && ph >= 1) cd.dim(); else cd.undim();
+        ho.set(i >= 9, i === 10 ? Math.max(ph, 1) : ph, i === 10);
+        mn.set(i === 10 && ph >= 1);
+        cd.set(bil, i >= 9 ? 2 : ph);
+        if (i >= 9 && (ph >= 1 || i === 10)) cd.dim(); else cd.undim();
         if (!bil && ph === 1) travel(i); else stopFx();
         nodes.forEach(function (a, k) {
           var st;
@@ -787,7 +808,7 @@
     ['Animation des Citratzyklus in der Matrix', 'Animation of the citric acid cycle in the matrix'], ['Glykolyse im Cytosol', 'Glycolysis in the cytosol'], ['pro Glucose', 'per glucose'], ['pro Pyruvat', 'per pyruvate'], ['pro Acetyl-CoA', 'per acetyl-CoA'],
     ['ATP netto:', 'ATP net:'], ['NADH:', 'NADH:'], ['CO₂:', 'CO₂:'], ['Bilanz pro Glucose', 'Balance per glucose'], ['Bilanz pro Pyruvat', 'Balance per pyruvate'], ['Bilanz pro Acetyl-CoA', 'Balance per acetyl-CoA'],
     ['investiert: 2 ATP · gewonnen: 4 ATP', 'invested: 2 ATP · gained: 4 ATP'], ['pro Glucose läuft das 2-mal ab', 'this runs twice per glucose'], ['pro Glucose läuft der Zyklus 2-mal', 'the cycle runs twice per glucose'],
-    ['2 Pyruvat', '2 pyruvate'], ['2 × Pyruvat', '2 × pyruvate'], ['Wie geht es weiter?', 'What happens next?'], ['Mitochondrium', 'Mitochondrion'], ['→ Pyruvat-Dehydrogenase → Citratzyklus', '→ pyruvate dehydrogenase → TCA cycle'], ['→ Atmungskette', '→ respiratory chain'], ['→ Energie für die Zelle', '→ energy for the cell'], ['bleibt im Cytosol', 'stays in the cytosol'], ['Energie für die Zelle', 'energy for the cell'], ['→ wird zu ATP', '→ becomes ATP'], ['→ wird ausgeatmet', '→ is exhaled'], ['→ Energie für die Zelle', '→ energy for the cell'], ['Oxidative Decarboxylierung', 'Oxidative decarboxylation'], ['Glykolyse', 'Glycolysis'], ['Pyruvat-Dehydrogenase', 'Pyruvate dehydrogenase'], ['→ Citratzyklus', '→ citric acid cycle'], ['Atmungskette', 'Respiratory chain'], ['Cytosol', 'Cytosol'], ['Pyruvat', 'Pyruvate'], ['2 ATP (netto)', '2 ATP (net)'], ['rein (Edukte)', 'in (substrates)'], ['raus (Produkte)', 'out (products)'],
+    ['2 Pyruvat', '2 pyruvate'], ['2 × Pyruvat', '2 × pyruvate'], ['Wie geht es weiter?', 'What happens next?'], ['Mitochondrium', 'Mitochondrion'], ['→ Pyruvat-Dehydrogenase → Citratzyklus', '→ pyruvate dehydrogenase → TCA cycle'], ['→ Atmungskette', '→ respiratory chain'], ['→ Energie für die Zelle', '→ energy for the cell'], ['bleibt im Cytosol', 'stays in the cytosol'], ['Energie für die Zelle', 'energy for the cell'], ['Merkspruch', 'Mnemonic'], ['→ wird zu ATP', '→ becomes ATP'], ['→ wird ausgeatmet', '→ is exhaled'], ['→ Energie für die Zelle', '→ energy for the cell'], ['Oxidative Decarboxylierung', 'Oxidative decarboxylation'], ['Glykolyse', 'Glycolysis'], ['Pyruvat-Dehydrogenase', 'Pyruvate dehydrogenase'], ['→ Citratzyklus', '→ citric acid cycle'], ['Atmungskette', 'Respiratory chain'], ['Cytosol', 'Cytosol'], ['Pyruvat', 'Pyruvate'], ['2 ATP (netto)', '2 ATP (net)'], ['rein (Edukte)', 'in (substrates)'], ['raus (Produkte)', 'out (products)'],
     ['Punkte = C-Atome pro Molekül · ab der Spaltung läuft alles doppelt (2 ×)', 'Dots = carbon atoms per molecule · after the split everything happens twice (2 ×)'], ['Punkte = C-Atome aus dem Pyruvat', 'Dots = carbon atoms from pyruvate'],
     ['C aus Oxalacetat', 'C from oxaloacetate'], ['C aus Acetyl-CoA', 'C from acetyl-CoA'],
     ['Im ersten Umlauf gehen die zwei CO₂ aus dem Oxalacetat ab. Die blauen C bleiben im Zyklus und werden erst in späteren Umläufen zu CO₂.', 'In the first turn the two CO₂ come from oxaloacetate. The blue C stay in the cycle and only become CO₂ in later turns.'],
