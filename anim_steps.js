@@ -508,7 +508,7 @@
   _('Citratzyklus in der Matrix', 'Citric acid cycle in the matrix'); _('Enzym', 'Enzyme');
   _('<b>Acetyl</b> (blaue C) + <b>Oxalacetat</b> (dunkle C) → <b>Citrat</b> (C₆), CoA wird frei.', '<b>Acetyl</b> (blue C) + <b>oxaloacetate</b> (dark C) → <b>citrate</b> (C₆), CoA is released.');
   PA.mountTca = function (box) {
-    var nodes, arcs, pop, cd, cofs, fx, tags = [], anims = [], H = function (full) { return full ? 640 : 580; };
+    var nodes, arcs, pop, cd, cofs, fx, tags = [], grays = [], anims = [], H = function (full) { return full ? 640 : 580; };
     /* Geschlossene Schleife in zwei Spalten (wie die Glykolyse): rechts abwärts Citrat … Succinyl-CoA,
        links aufwärts Succinat … Oxalacetat; oben und unten verbinden Bögen die Spalten */
     var AXL, AXR, TOP, S, YT, YB, RC, LOOP = [], NI = [];
@@ -554,18 +554,28 @@
     function compOf(k, first) { return k === 0 ? (first ? 'dddd' : 'ddbb') : TCOMP[k]; }
     /* Kofaktor-Bogen mit freien Punkten: A (Start), C (Kontrollpunkt am Ring), B (Ende) */
     function edge(c, w, h, to) { var dx = to[0] - c[0], dy = to[1] - c[1], s = Math.min(Math.abs((w / 2 + 2) / (dx || 1e-6)), Math.abs((h / 2 + 2) / (dy || 1e-6))); return [c[0] + dx * s, c[1] + dy * s]; }
-    function gcof(p, A, C, B, inp, out) {
-      var g = mk('g', { class: 'sa-cf f' }, p), o = { g: g, i: null, o: null, pi: A, po: B }, wi = inp ? Math.round(T(inp[0]).length * 6 + 14) : 0, wo = out ? Math.round(T(out[0]).length * 6 + 14) : 0;
-      var s0 = inp ? edge(A, wi, 17, C) : A, s1 = out ? edge(B, wo, 17, C) : B;
-      if (out) s1 = [s1[0] + (s1[0] - C[0]) * 0.04, s1[1] + (s1[1] - C[1]) * 0.04];
-      var d = 'M' + s0[0].toFixed(1) + ' ' + s0[1].toFixed(1) + ' Q' + C[0].toFixed(1) + ' ' + C[1].toFixed(1) + ' ' + s1[0].toFixed(1) + ' ' + s1[1].toFixed(1);
+    /* Kofaktor-Bogen, überall gleich gebaut: von der Edukt-Kapsel zum Reaktionspfeil (berührt ihn bei Cp)
+       und weiter zur Produkt-Kapsel; die Spitze endet mit Abstand vor der Kapsel. ax: 'v' senkrechter, 'h' waagerechter Pfeil */
+    function gcof(p, A, Cp, B, inp, out, ax) {
+      var g = mk('g', { class: 'sa-cf f' }, p), o = { g: g, i: null, o: null, pi: A || Cp, po: B || Cp }, GAP = 5;
+      var wi = inp ? Math.round(T(inp[0]).length * 6 + 14) : 0, wo = out ? Math.round(T(out[0]).length * 6 + 14) : 0;
+      function face(c, w, gap) { /* Kante der Kapsel, die zum Pfeil zeigt */
+        if (ax === 'v') return [c[0] + (Cp[0] > c[0] ? 1 : -1) * (w / 2 + gap), c[1]];
+        return [c[0], c[1] + (Cp[1] > c[1] ? 1 : -1) * (8.5 + gap)];
+      }
+      function ctl(e) { return ax === 'v' ? [Cp[0], e[1]] : [e[0], Cp[1]]; }
+      var s0 = inp ? face(A, wi, 2) : null, s1 = out ? face(B, wo, GAP) : null, d, k2, tip;
+      function f(q) { return q[0].toFixed(1) + ' ' + q[1].toFixed(1); }
+      if (s0 && s1) { k2 = ctl(s1); d = 'M' + f(s0) + ' Q' + f(ctl(s0)) + ' ' + f(Cp) + ' Q' + f(k2) + ' ' + f(s1); tip = s1; }
+      else if (s1) { k2 = ctl(s1); d = 'M' + f(Cp) + ' Q' + f(k2) + ' ' + f(s1); tip = s1; }
+      else { k2 = ctl(s0); d = 'M' + f(s0) + ' Q' + f(k2) + ' ' + f(Cp); tip = Cp; }
       o.path = mk('path', { d: d, class: 'sa-cfp', pathLength: 1 }, g);
-      var vx = s1[0] - C[0], vy = s1[1] - C[1], vl = Math.sqrt(vx * vx + vy * vy) || 1; vx /= vl; vy /= vl;
-      function barb(sg) { var an = sg * 2.62, c = Math.cos(an), sn = Math.sin(an); return [s1[0] + 8 * (vx * c - vy * sn), s1[1] + 8 * (vx * sn + vy * c)]; }
-      var b1 = barb(1), b2 = barb(-1), dd = function (b) { return Math.hypot((b[0] - 180) / ((AXR - AXL) / 2), (b[1] - (YT + YB) / 2) / ((YB - YT) / 2)); }, bb = dd(b1) > dd(b2) ? b1 : b2;
-      o.head = mk('path', { d: 'M' + bb[0].toFixed(1) + ' ' + bb[1].toFixed(1) + ' L' + s1[0].toFixed(1) + ' ' + s1[1].toFixed(1), class: 'sa-cfh' }, g);
-      if (inp) { var gi = mk('g', { transform: 'translate(' + A[0].toFixed(1) + ' ' + A[1].toFixed(1) + ')' }, g); o.i = mk('g', { class: 'sa-ci' }, gi); mini(o.i, T(inp[0]), inp[1]); }
-      if (out) { var go = mk('g', { transform: 'translate(' + B[0].toFixed(1) + ' ' + B[1].toFixed(1) + ')' }, g); o.o = mk('g', { class: 'sa-co' }, go); mini(o.o, T(out[0]), out[1]); }
+      var vx = tip[0] - k2[0], vy = tip[1] - k2[1], vl = Math.sqrt(vx * vx + vy * vy) || 1; vx /= vl; vy /= vl;
+      function barb(sg) { var an = sg * 2.62, c = Math.cos(an), sn = Math.sin(an); return [tip[0] + 8 * (vx * c - vy * sn), tip[1] + 8 * (vx * sn + vy * c)]; }
+      var b1 = barb(1), b2 = barb(-1), ref = s1 ? Cp : (s0 || Cp), dd = function (b) { return Math.hypot(b[0] - ref[0], b[1] - ref[1]); }, bb = (s1 ? dd(b1) > dd(b2) : dd(b1) < dd(b2)) ? b1 : b2;
+      o.head = mk('path', { d: 'M' + f(bb) + ' L' + f(tip), class: 'sa-cfh' }, g);
+      if (inp) { var gi = mk('g', { transform: 'translate(' + f(A) + ')' }, g); o.i = mk('g', { class: 'sa-ci' }, gi); mini(o.i, T(inp[0]), inp[1]); }
+      if (out) { var go = mk('g', { transform: 'translate(' + f(B) + ')' }, g); o.o = mk('g', { class: 'sa-co' }, go); mini(o.o, T(out[0]), out[1]); }
       o.set = function (st, ph) {
         g.setAttribute('class', 'sa-cf ' + st);
         var showI = st !== 'f' && (st !== 'h' || ph >= 1), showO = st !== 'f' && (st !== 'h' || ph >= 2);
@@ -627,8 +637,8 @@
       dur: function (i) { return i >= 8 ? 7000 : T2(i) + 1500; },
       t2: function (i) { return T2(i); },
       build: function (svg, full) {
-        stopFx(); nodes = []; arcs = []; cofs = []; tags = [];
-        var HH = H(full); AXL = 104; AXR = 256; S = full ? 104 : 96; TOP = full ? 192 : 170; RC = 40; YT = TOP - RC; YB = TOP + 3 * S + RC;
+        stopFx(); nodes = []; arcs = []; cofs = []; tags = []; grays = [];
+        var HH = H(full); AXL = 98; AXR = 244; var MX = (AXL + AXR) / 2; S = full ? 110 : 100; TOP = full ? 190 : 166; RC = 40; YT = TOP - RC; YB = TOP + 3 * S + RC;
         buildLoop();
         head(svg, 'Citratzyklus in der Matrix', 'pro Acetyl-CoA', '#FFF4E4');
         pop = popup(svg, full ? 74 : 64);
@@ -636,34 +646,32 @@
         /* Pfeile zwischen den Zwischenprodukten */
         for (k = 0; k < 8; k++) {
           var pp = seg(k, 21), d0 = 'M' + pp.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' L');
-          mk('path', { d: d0, fill: 'none', class: 'sa-ar' }, svg);
+          var gl = mk('path', { d: d0, fill: 'none', class: 'sa-ar sa-tg' }, svg);
           var e1 = pp[pp.length - 1], e0 = pp[pp.length - 3], an2 = Math.atan2(e1[1] - e0[1], e1[0] - e0[0]) * 180 / Math.PI;
-          mk('path', { d: 'M-7 -5 L0 0 L-7 5', transform: 'translate(' + e1[0].toFixed(1) + ' ' + e1[1].toFixed(1) + ') rotate(' + an2.toFixed(1) + ')', fill: 'none', class: 'sa-ar' }, svg);
+          grays.push([gl, mk('path', { d: 'M-7 -5 L0 0 L-7 5', transform: 'translate(' + e1[0].toFixed(1) + ' ' + e1[1].toFixed(1) + ') rotate(' + an2.toFixed(1) + ')', fill: 'none', class: 'sa-ar sa-tg' }, svg)]);
           arcs.push(mk('path', { d: d0, class: 'sa-arc' }, svg));
         }
         /* Nebenprodukte genau an der Stelle, an der sie entstehen */
         function wd(l) { return Math.round(T(l[0]).length * 6 + 14); }
         CF.forEach(function (c, k) {
           if (!c) { cofs.push(null); return; }
-          var o = { e: [], x: null }, A, B, C, my, ex = [];
-          if (k >= 2 && k <= 3) { /* rechte Spalte, Fluss abwärts */
-            my = TOP + (k - 0.5) * S; C = [AXR + 4, my];
-            A = [360 - MG - wd(c.i[0]) / 2, my - 15]; B = [360 - MG - wd(c.o[0]) / 2, my + 15];
-            if (c.i[1]) ex.push([c.i[1], [360 - MG - wd(c.i[1]) / 2, my - 36], false]);
-            if (c.x) o.x = gcof(svg, [AXR + 10, my + 3], [AXR + 18, my + 30], [360 - MG - wd(c.x) / 2, my + 37], null, c.x);
-          } else if (k >= 5) { /* linke Spalte, Fluss aufwärts */
-            my = TOP + (7.5 - k) * S; C = [AXL - 4, my];
-            A = c.i.length ? [MG + wd(c.i[0]) / 2, my + 15] : [AXL - 4, my];
-            B = c.o.length ? [MG + wd(c.o[0]) / 2, my - 15] : [AXL - 4, my];
-            if (!c.o.length) { C = [AXL - 22, my + 4]; B = [AXL - 3, my - 2]; }
-          } else if (k === 0) { /* oben: Acetyl-CoA kommt dazu */
-            C = [180, YT + 4]; A = [180 - 56, YT - 30]; B = [180 + 60, YT - 30];
-            if (c.i[1]) ex.push([c.i[1], [180 - 56 - wd(c.i[0]) / 2 - 8 - wd(c.i[1]) / 2, YT - 30], false]);
-          } else { /* unten */
-            C = [180, YB - 4]; A = [180 - 60, YB + 30]; B = [180 + 50, YB + 30];
-            if (c.o[1]) ex.push([c.o[1], [180 + 50 + wd(c.o[0]) / 2 + 8 + wd(c.o[1]) / 2, YB + 30], true]);
+          var o = { e: [], x: null }, A = null, B = null, Cp, my, ax, ex = [], R = function (l) { return 360 - MG - wd(l) / 2; }, Lx = function (l) { return MG + wd(l) / 2; };
+          if (k >= 2 && k <= 3) { /* rechte Spalte, Fluss abwärts: rein oben, raus unten */
+            my = TOP + (k - 0.5) * S; Cp = [AXR + 4, my]; ax = 'v';
+            A = [R(c.i[0]), my - 17]; B = [R(c.o[0]), my + (c.x ? 10 : 17)];
+            if (c.x) o.x = gcof(svg, null, Cp, [R(c.x), my + 31], null, c.x, 'v');
+          } else if (k >= 5) { /* linke Spalte, Fluss aufwärts: rein unten, raus oben */
+            my = TOP + (7.5 - k) * S; Cp = [AXL - 4, my]; ax = 'v';
+            if (c.i.length) A = [Lx(c.i[0]), my + 17];
+            if (c.o.length) B = [Lx(c.o[0]), my - 17];
+          } else if (k === 0) { /* oben, Fluss nach rechts */
+            Cp = [MX, YT - 4]; ax = 'h'; A = [MX - 58, YT - 34]; B = [MX + 58, YT - 34];
+            if (c.i[1]) ex.push([c.i[1], [A[0] - wd(c.i[0]) / 2 - 8 - wd(c.i[1]) / 2, YT - 34], false]);
+          } else { /* unten, Fluss nach links (wie der Zyklus) */
+            Cp = [MX, YB + 4]; ax = 'h'; A = [MX + 62, YB + 34]; B = [MX - 46, YB + 34];
+            if (c.o[1]) ex.push([c.o[1], [B[0] - wd(c.o[0]) / 2 - 8 - wd(c.o[1]) / 2, YB + 34], true]);
           }
-          o.c = gcof(svg, A, C, B, c.i[0] || null, c.o[0] || null);
+          o.c = gcof(svg, A, Cp, B, c.i[0] || null, c.o[0] || null, ax);
           ex.forEach(function (q) { var p = pill(svg, q[1], q[0]); p.out = q[2]; o.e.push(p); });
           o.set = function (st, ph) { o.c.set(st, ph); o.e.forEach(function (p) { p.set(st, p.out ? (ph >= 2 ? 1 : 0) : ph); }); if (o.x) o.x.set(st, ph); };
           cofs.push(o);
@@ -674,8 +682,8 @@
           var s2 = T(en), l1 = s2, l2 = '', c = -1;
           if (s2.length > 15) { c = s2.lastIndexOf('-', 16); if (c < 5) c = s2.lastIndexOf(' ', 16); if (c > 4) { l1 = s2.slice(0, c + 1); l2 = s2.slice(c + 1); if (l1.slice(-1) === ' ') l1 = l1.slice(0, -1); } }
           var lines = l2 ? [l1, l2] : [l1], w = Math.round(Math.max.apply(null, lines.map(function (l) { return l.length; })) * 5.6 + 14), hh = lines.length > 1 ? 26 : 19, x, y, rx;
-          if (k === 0) { x = 180; y = YT + 22; rx = x - w / 2; }
-          else if (k === 4) { x = 180; y = YB - 22; rx = x - w / 2; }
+          if (k === 0) { x = MX; y = TOP + 40; rx = x - w / 2; }
+          else if (k === 4) { x = MX; y = TOP + 3 * S - 44; rx = x - w / 2; }
           else if (k < 4) { x = AXR - 9; y = TOP + (k - 0.5) * S; rx = x - w; }
           else { x = AXL + 9; y = TOP + (7.5 - k) * S; rx = x; }
           var g = mk('g', { class: 'sa-e hid' }, svg);
@@ -700,7 +708,7 @@
           a.setAttribute('class', 'sa-n ' + st);
           setDots(a.firstChild, k === 0 ? ((bil || (i === 7 && ph === 2)) ? 'ddbb' : 'dddd') : (st !== 'f' ? TCOMP[k] : ''));
         });
-        arcs.forEach(function (p, k) { p.setAttribute('class', 'sa-arc' + (!bil && k === i && ph >= 1 ? ' on' : '')); });
+        arcs.forEach(function (p, k) { var on = !bil && k === i && ph >= 1; p.setAttribute('class', 'sa-arc' + (on ? ' on' : '')); grays[k].forEach(function (e) { e.style.opacity = on ? 0 : 1; }); });
         cofs.forEach(function (o, k) { if (o) o.set(bil || k < i ? 'p' : k === i ? 'h' : 'f', ph); });
         tags.forEach(function (g, k) { g.setAttribute('class', 'sa-e ' + (!bil && k === i && ph >= 1 ? 'on' : 'hid')); });
         if (tags[i] && !bil && ph === 1 && tags[i].animate) tags[i].animate([{ transform: 'scale(1)' }, { transform: 'scale(1)', offset: 0.4 }, { transform: 'scale(1.1)', offset: 0.5 }, { transform: 'scale(1)', offset: 0.65 }, { transform: 'scale(1)' }], { duration: DT(i) });
