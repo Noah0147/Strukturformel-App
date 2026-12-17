@@ -568,7 +568,7 @@
       function f(q) { return q[0].toFixed(1) + ' ' + q[1].toFixed(1); }
       if (s0 && s1) { k2 = ctl(s1); d = 'M' + f(s0) + ' Q' + f(ctl(s0)) + ' ' + f(Cp) + ' Q' + f(k2) + ' ' + f(s1); tip = s1; }
       else if (s1) { k2 = ctl(s1); d = 'M' + f(Cp) + ' Q' + f(k2) + ' ' + f(s1); tip = s1; }
-      else { k2 = ctl(s0); d = 'M' + f(s0) + ' Q' + f(k2) + ' ' + f(Cp); tip = Cp; }
+      else { k2 = [(s0[0] + Cp[0]) / 2, (s0[1] + Cp[1]) / 2]; d = 'M' + f(s0) + ' Q' + f(k2) + ' ' + f(Cp); tip = Cp; }
       o.path = mk('path', { d: d, class: 'sa-cfp', pathLength: 1 }, g);
       var vx = tip[0] - k2[0], vy = tip[1] - k2[1], vl = Math.sqrt(vx * vx + vy * vy) || 1; vx /= vl; vy /= vl;
       function barb(sg) { var an = sg * 2.62, c = Math.cos(an), sn = Math.sin(an); return [tip[0] + 8 * (vx * c - vy * sn), tip[1] + 8 * (vx * sn + vy * c)]; }
@@ -655,21 +655,21 @@
         function wd(l) { return Math.round(T(l[0]).length * 6 + 14); }
         CF.forEach(function (c, k) {
           if (!c) { cofs.push(null); return; }
-          var o = { e: [], x: null }, A = null, B = null, Cp, my, ax, ex = [], R = function (l) { return 360 - MG - wd(l) / 2; }, Lx = function (l) { return MG + wd(l) / 2; };
+          var o = { e: [], x: null }, A = null, B = null, Cp, my, ax, ex = [], R = function (l) { return AXR + 24 + wd(l) / 2; }, Lx = function (l) { return AXL - 24 - wd(l) / 2; }, q = S / 110;
           if (k >= 2 && k <= 3) { /* rechte Spalte, Fluss abwärts: rein oben, raus unten */
             my = TOP + (k - 0.5) * S; Cp = [AXR + 4, my]; ax = 'v';
-            A = [R(c.i[0]), my - 17]; B = [R(c.o[0]), my + (c.x ? 10 : 17)];
-            if (c.x) o.x = gcof(svg, null, Cp, [R(c.x), my + 31], null, c.x, 'v');
+            A = [R(c.i[0]), my - (c.x ? 21 * q : 15)]; B = [R(c.o[0]), my + (c.x ? 2 * q : 15)];
+            if (c.x) o.x = gcof(svg, null, Cp, [R(c.x), my + 24 * q], null, c.x, 'v');
           } else if (k >= 5) { /* linke Spalte, Fluss aufwärts: rein unten, raus oben */
             my = TOP + (7.5 - k) * S; Cp = [AXL - 4, my]; ax = 'v';
-            if (c.i.length) A = [Lx(c.i[0]), my + 17];
-            if (c.o.length) B = [Lx(c.o[0]), my - 17];
+            if (c.i.length) A = [Lx(c.i[0]), c.o.length ? my + 15 : my];
+            if (c.o.length) B = [Lx(c.o[0]), my - 14];
           } else if (k === 0) { /* oben, Fluss nach rechts */
-            Cp = [MX, YT - 4]; ax = 'h'; A = [MX - 58, YT - 34]; B = [MX + 58, YT - 34];
-            if (c.i[1]) ex.push([c.i[1], [A[0] - wd(c.i[0]) / 2 - 8 - wd(c.i[1]) / 2, YT - 34], false]);
+            Cp = [MX, YT - 4]; ax = 'h'; A = [MX - 46, YT - 26]; B = [MX + 42, YT - 26];
+            if (c.i[1]) ex.push([c.i[1], [A[0] - wd(c.i[0]) / 2 - 8 - wd(c.i[1]) / 2, YT - 26], false]);
           } else { /* unten, Fluss nach links (wie der Zyklus) */
-            Cp = [MX, YB + 4]; ax = 'h'; A = [MX + 62, YB + 34]; B = [MX - 46, YB + 34];
-            if (c.o[1]) ex.push([c.o[1], [B[0] - wd(c.o[0]) / 2 - 8 - wd(c.o[1]) / 2, YB + 34], true]);
+            Cp = [MX, YB + 4]; ax = 'h'; A = [MX + 48, YB + 26]; B = [MX - 40, YB + 26];
+            if (c.o[1]) ex.push([c.o[1], [B[0] - wd(c.o[0]) / 2 - 8 - wd(c.o[1]) / 2, YB + 26], true]);
           }
           o.c = gcof(svg, A, Cp, B, c.i[0] || null, c.o[0] || null, ax);
           ex.forEach(function (q) { var p = pill(svg, q[1], q[0]); p.out = q[2]; o.e.push(p); });
