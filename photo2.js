@@ -469,8 +469,12 @@
   function emount(box) {
     var dur = ES.T;
     box._onFull = function (f) {
-      var S = box._S; if (!S) return; S.full = f; S.jump = true; S.hdF.setAttribute('opacity', f ? 1 : 0); S.hdN.setAttribute('opacity', f ? 0 : 1);
-      if (!f) S.svg.setAttribute('viewBox', '0 ' + Y0 + ' ' + W + ' ' + (H + 36)); else S.svg.setAttribute('viewBox', Math.max(0, S.fx - 166) + ' ' + Y0 + ' 333 592');
+      var S = box._S; if (!S) return; S.full = f; S.jump = true;
+      /* Vollbild 9:16: volle Breite wie vorher, oben mehr Intermembranraum, unten mehr Matrix; Kopfzeile wandert nach oben */
+      var hh = W * 16 / 9, top = Y0 + (H + 36) / 2 - hh / 2;
+      S.svg.setAttribute('viewBox', f ? '0 ' + top.toFixed(1) + ' ' + W + ' ' + hh.toFixed(1) : '0 ' + Y0 + ' ' + W + ' ' + (H + 36));
+      S.hdN.setAttribute('transform', f ? 'translate(0 ' + (top - Y0).toFixed(1) + ')' : '');
+      S.svg.appendChild(S.hdN);
       var r = box.querySelector('#pa-r'); if (r) r.dispatchEvent(new Event('input', { bubbles: true })), r.dispatchEvent(new Event('change', { bubbles: true }));
     };
     shell(box, {
@@ -585,7 +589,7 @@
         var np = 0, nw = (tt >= ES.w1) + (tt >= ES.w2), na = (tt >= ES.g1[0]) + (tt >= ES.g1[1]) + 0.5 * (tt >= ES.g1[2]) + (tt >= ES.g2[0]) + 0.5 * (tt >= ES.g2[1]);
         EDOT.pe.forEach(function (e) { if (tt >= e) np++; });
         /* 9:16-Vollbild: Kamera folgt den Elektronen, bei der ATP-Synthase dorthin, zur Bilanz ganz heraus */
-        if (S.full) {
+        if (S.full && S.pan) {
           var SF = [80, 300, 420, 593, 190, 593, 360], tgt = ep ? ep[0] : SF[Math.min(6, (function () { var j; for (j = ES.gs.length - 1; j >= 0; j--) if (tt >= ES.gs[j]) return j; return 0; })())], fl = false;
           if (S.lt == null || Math.abs(tt - S.lt) > 0.4) S.jump = true; S.lt = tt;
           EDOT.fl.forEach(function (f) { if (tt >= f + 0.2 && tt < f + 2.6) fl = true; });
