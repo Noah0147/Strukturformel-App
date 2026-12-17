@@ -470,11 +470,20 @@
     var dur = ES.T;
     box._onFull = function (f) {
       var S = box._S; if (!S) return; S.full = f; S.jump = true;
-      /* Vollbild 9:16: volle Breite wie vorher, oben mehr Intermembranraum, unten mehr Matrix; Kopfzeile wandert nach oben */
-      var hh = W * 16 / 9, top = Y0 + (H + 36) / 2 - hh / 2;
-      S.svg.setAttribute('viewBox', f ? '0 ' + top.toFixed(1) + ' ' + W + ' ' + hh.toFixed(1) : '0 ' + Y0 + ' ' + W + ' ' + (H + 36));
-      S.hdN.setAttribute('transform', f ? 'translate(0 ' + (top - Y0).toFixed(1) + ')' : '');
-      S.svg.appendChild(S.hdN);
+      /* Vollbild 9:16: volle Breite wie vorher; das Bild wird nur in die Höhe gezogen (Komplexe, Membran, Wege werden höher),
+         Schrift, Kugeln und Kapseln bleiben unverzerrt (Gegenskalierung per CSS) */
+      var KV = 1.75, hh = W * 16 / 9, top = Y0 - 6, svg2 = S.svg;
+      if (!S.vsg) {
+        S.vsg = document.createElementNS('http://www.w3.org/2000/svg', 'g'); S.vsg.setAttribute('class', 'vsg');
+        [].slice.call(svg2.childNodes).forEach(function (n) { if (n !== S.hdN) S.vsg.appendChild(n); });
+        svg2.insertBefore(S.vsg, S.hdN);
+        [S.q, S.cc].concat(S.tk).forEach(function (g) { if (g && g._r) g._r.classList.add('tkr'); });
+        S.bil.classList.add('nvs');
+      }
+      svg2.classList.toggle('vs', f); svg2.style.setProperty('--iv', (1 / KV).toFixed(4));
+      S.vsg.setAttribute('transform', f ? 'translate(0 ' + (Y0 + 40 - Y0 * KV).toFixed(1) + ') scale(1 ' + KV + ')' : '');
+      svg2.setAttribute('viewBox', f ? '0 ' + top + ' ' + W + ' ' + hh.toFixed(1) : '0 ' + Y0 + ' ' + W + ' ' + (H + 36));
+      S.hdN.setAttribute('transform', f ? 'translate(0 ' + (top - Y0 + 2) + ')' : '');
       var r = box.querySelector('#pa-r'); if (r) r.dispatchEvent(new Event('input', { bubbles: true })), r.dispatchEvent(new Event('change', { bubbles: true }));
     };
     shell(box, {
@@ -509,15 +518,16 @@
         ctext(svg, 593, 222, 'F_0', 18, '#fff', 800);
         S.cs = []; for (i = 0; i < 8; i++) S.cs.push(el('circle', { cy: 254, r: 5, fill: '#7A3E08' }, svg));
         el('rect', { x: 589, y: 270, width: 8, height: 12, fill: '#7A3E08' }, svg);
-        el('circle', { cx: 593, cy: 322, r: 42, fill: '#F7E6CC', stroke: 'rgba(0,0,0,.2)', 'stroke-width': 1.5 }, svg);
-        el('circle', { cx: 593, cy: 322, r: 6, fill: '#7A3E08' }, svg);
+        var F1g = el('g', { class: 'f1g' }, svg);
+        el('circle', { cx: 593, cy: 322, r: 42, fill: '#F7E6CC', stroke: 'rgba(0,0,0,.2)', 'stroke-width': 1.5 }, F1g);
+        el('circle', { cx: 593, cy: 322, r: 6, fill: '#7A3E08' }, F1g);
         S.site = [[611, 332.5, 30], [593, 301, -90], [575, 332.5, 150]].map(function (p) {
-          var g = { c: p, body: el('path', { fill: K.BETA[0], stroke: 'rgba(0,0,0,.28)', 'stroke-width': 1.5, 'stroke-linejoin': 'round' }, svg) };
-          g.adp = el('g', { opacity: 0 }, svg); el('circle', { cx: 0, cy: 0, r: 4.5, fill: '#7F8E95', stroke: '#fff', 'stroke-width': 1 }, g.adp); el('circle', { cx: 7, cy: 0, r: 3.3, fill: '#C9D2D6', stroke: '#fff', 'stroke-width': 1 }, g.adp);
-          g.atp = el('circle', { r: 6.2, fill: ATPC, stroke: '#fff', 'stroke-width': 1.2, opacity: 0 }, svg);
+          var g = { c: p, body: el('path', { fill: K.BETA[0], stroke: 'rgba(0,0,0,.28)', 'stroke-width': 1.5, 'stroke-linejoin': 'round' }, F1g) };
+          g.adp = el('g', { opacity: 0 }, F1g); el('circle', { cx: 0, cy: 0, r: 4.5, fill: '#7F8E95', stroke: '#fff', 'stroke-width': 1 }, g.adp); el('circle', { cx: 7, cy: 0, r: 3.3, fill: '#C9D2D6', stroke: '#fff', 'stroke-width': 1 }, g.adp);
+          g.atp = el('circle', { r: 6.2, fill: ATPC, stroke: '#fff', 'stroke-width': 1.2, opacity: 0 }, F1g);
           return g;
         });
-        ctext(svg, 593, 380, 'F_1', 15, '#7A400A', 800);
+        ctext(F1g, 593, 380, 'F_1', 15, '#7A400A', 800);
         /* Umgebung für den 9:16-Vollbildmodus (Kamera zoomt am Ende heraus) */
         el('rect', { x: -400, y: -1200, width: W + 800, height: 1220, fill: '#F6CF9C' }, svg);
         el('rect', { x: -400, y: 612, width: W + 800, height: 1200, fill: '#FFF4E4' }, svg);

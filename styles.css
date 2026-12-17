@@ -841,3 +841,8 @@ body.pa-fs-open { overflow: hidden; }
 .sa-mi { font-weight: 900; font-size: 21px; fill: #0F6E64; }
 .sa-mt { font: 700 13px system-ui, sans-serif; fill: #64748B; }
 svg.nt .sa-mn, svg.nt .sa-mn .sa-mr { transition: none !important; }
+
+/* Atmungskette im 9:16-Vollbild: nur in die Höhe gezogen, Schrift und runde Formen bleiben unverzerrt */
+svg.vs .vsg text, svg.vs .vsg circle, svg.vs .vsg ellipse, svg.vs .vsg .tkr, svg.vs .vsg .nvs { transform-box: fill-box; transform-origin: center; transform: scale(1, var(--iv)); }
+svg.vs .vsg .nvs text, svg.vs .vsg .nvs circle, svg.vs .vsg .f1g circle, svg.vs .vsg .f1g text { transform: none; }
+svg.vs .vsg .f1g { transform-box: view-box; transform-origin: 593px 322px; transform: translateY(-16px) scale(1, var(--iv)); }
