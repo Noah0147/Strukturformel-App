@@ -242,7 +242,7 @@
         else tmr = setTimeout(function () {
           if (!box.isConnected || !zooming) return;
           /* 0,8 s Ruhe: der erste Schritt ist schon zu sehen, bevor die Animation losläuft */
-          if (box._startDelayed) { var wait = box._vo && box._vo.on() ? Math.max(800, box._vo.left(0) + 250) : 800; leave(false); box._startDelayed(wait); if (box._sync) box._sync(); }
+          if (box._startDelayed) { var wait = box._vo && box._vo.on() ? Math.max(800, box._vo.left(0) + 250) + 500 : 800; leave(false); box._startDelayed(wait); if (box._sync) box._sync(); }
           else { leave(false); tmr = setTimeout(function () { if (box.isConnected) anim.set(true); if (box._sync) box._sync(); }, 800); }
         }, 250);
       }
