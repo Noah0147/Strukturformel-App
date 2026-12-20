@@ -161,7 +161,7 @@
     return n;
   }
 
-  window.DATA_VERSION = '2026-12-20b';
+  window.DATA_VERSION = '2026-12-20c';
   window.CATEGORIES = ['Alkohole & Carbonyle', 'Säuren & Ester', 'Aromaten', 'Aminosäuren', 'Nucleobasen & Purine', 'Wirkstoffe & Aromastoffe', 'Stoffwechsel & Pflanzen', 'Vitamine', 'Zucker & Nucleotide', 'Steroide & Botenstoffe', 'Kleine Moleküle'];
 
 

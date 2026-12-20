@@ -379,7 +379,7 @@
   }
 
   PA.mountGly = function (box) {
-    if (PA.voice && !(window.I18N && I18N.lang === 'en')) box._vo = PA.voice('gly-de', [6.87, 4.18, 4.01, 5.94, 7.35, 8.4, 4.95, 3.13, 4.53, 6.24, 6.82, 7.7]);
+    if (PA.voice && !(window.I18N && I18N.lang === 'en')) box._vo = PA.voice('gly-de', [6.87, 4.18, 4.01, 5.88, 6.84, 8.4, 4.95, 3.13, 4.53, 6.24, 6.82, 7.7]);
     var AXL = 88, AXR = 252, pop, cd, ho, rows, tags, cofs, POS, LY, S, TOP, fx, anims = [];
     /* Phosphat-Markierungen pro Zwischenprodukt (Glucose … Pyruvat) */
     var NP = [0, 1, 1, 2, 1, 2, 1, 1, 1, 0];
