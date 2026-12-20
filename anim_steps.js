@@ -279,7 +279,7 @@
     }
     /* Ziele in Weltkoordinaten: Pyruvat in die Matrix, NADH an die Membran, ATP und H₂O bleiben im Cytosol */
     var CL = tca ? [[120, 292], [190, 292], [262, 292], [236, 332], [150, 332]]   /* Citratzyklus: Sammelpunkte in der Matrix (CO₂, NADH, FADH₂, GTP, CoA-SH) */
-      : [[92, 156], [226, 156], [110, 118], [300, 150]];         /* Glykolyse: Sammelpunkte im Cytosol: Pyruvat, NADH, ATP, H₂O */
+      : [[92, 156], [226, 156], [110, 94], [300, 158]];         /* Glykolyse: Sammelpunkte im Cytosol: Pyruvat, NADH, ATP, H₂O */
     var PYR = tca ? [92, 296] : [92, 280], NAD = [232, 246], EL = [232, 246];
     var tOx = tag('Oxidative Decarboxylierung', [PYR[0] + 12, PYR[1] + 28]), tEtc = tag('Atmungskette', tca ? [234, 276] : [EL[0], EL[1] + 30]);
     var C = O.map(function (o) {
