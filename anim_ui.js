@@ -5,7 +5,7 @@
   'use strict';
   var PA = window.PhotoAnim; if (!PA) return;
   var NS = 'http://www.w3.org/2000/svg';
-  var tr = { 'Vollbild': 'Full screen', 'Zeitleiste': 'Timeline', 'Abspielen': 'Play', 'Vollbild beenden': 'Exit full screen', 'Animation abspielen': 'Play animation', 'Ort des Prozesses': 'Location of the process', 'Wo findet das statt?': 'Where does this happen?',
+  var tr = { 'Vollbild': 'Full screen', 'Ton aus': 'Sound off', 'Ton an': 'Sound on', 'Zeitleiste': 'Timeline', 'Abspielen': 'Play', 'Vollbild beenden': 'Exit full screen', 'Animation abspielen': 'Play animation', 'Ort des Prozesses': 'Location of the process', 'Wo findet das statt?': 'Where does this happen?',
     'Die Glykolyse läuft im <b>Cytosol</b> ab, außerhalb des Mitochondriums. Die Kamera zoomt dorthin.': 'Glycolysis takes place in the <b>cytosol</b>, outside the mitochondrion. The camera zooms there.',
     'Die Pyruvat-Dehydrogenase sitzt in der <b>Matrix</b>, dem Innenraum des Mitochondriums. Die Kamera zoomt dorthin.': 'Pyruvate dehydrogenase sits in the <b>matrix</b>, the interior of the mitochondrion. The camera zooms there.',
     'Der Citratzyklus läuft in der <b>Matrix</b> des Mitochondriums ab. Die Kamera zoomt dorthin.': 'The citric acid cycle takes place in the <b>matrix</b> of the mitochondrion. The camera zooms there.',
@@ -13,6 +13,7 @@
   if (window.I18N && I18N.add) I18N.add(tr);
 
   function attach(box, api) {
+    var s0 = api.set; api.set = function (p) { s0(p); if (!p && box._vo) box._vo.stop(); };
     var stage = box.querySelector('.pa-stage'); if (!stage) return;
     var old = stage.querySelector('.pa-big'); if (old) old.remove();
     var big = document.createElement('button');
@@ -27,6 +28,31 @@
     box.addEventListener('input', function () { setTimeout(sync, 0); });
     sync(); box._sync = sync;
   }
+  /* Sprecher-Erklärung: eine Audiodatei pro Abschnitt (0 = Einleitung beim Zoom, dann je Schritt) */
+  var SKEY = 'biomotion-sound-v1';
+  function soundOn() { try { return localStorage.getItem(SKEY) !== '0'; } catch (e) { return true; } }
+  PA.voice = function (base, durs) {
+    var els = [], cur = null, tmr = null, t0 = 0;
+    function el(k) { if (!els[k]) { els[k] = new Audio('audio/' + base + '-' + (k < 10 ? '0' : '') + k + '.mp3'); els[k].preload = 'auto'; } return els[k]; }
+    var vo = {
+      d: durs,
+      on: soundOn,
+      play: function (k, delay) {
+        vo.stop(); if (!soundOn() || !durs[k]) return;
+        tmr = setTimeout(function () {
+          var a = el(k); cur = a; t0 = performance.now();
+          try { a.currentTime = 0; var pr = a.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
+          (window.__voLog = window.__voLog || []).push([k, performance.timeOrigin + performance.now()]);
+        }, delay || 0);
+      },
+      left: function (k) { return cur ? Math.max(0, durs[k] * 1000 - (performance.now() - t0)) : durs[k] * 1000; },
+      stop: function () { clearTimeout(tmr); if (cur) { try { cur.pause(); } catch (e) {} } cur = null; }
+    };
+    for (var k = 0; k < durs.length; k++) el(k);
+    return vo;
+  };
+  var IC_SON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
+  var IC_SOFF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
   /* Zeitleiste wie bei Videos: direkt unter dem Bild, mit Abspielknopf, Kapitelmarken (Schritte) und Vollbild.
      Sie ersetzt die Schritt-Knöpfe. Jede Engine liefert box._tl (Sekunden) oder einen Regler #pa-r. */
   var IC_PL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13L18.5 12z"/></svg>';
@@ -61,6 +87,12 @@
     var bar = document.createElement('div'); bar.className = 'pa-bar';
     bar.innerHTML = '<button type="button" class="pa-bp"></button><div class="pa-tl" role="slider" tabindex="0" aria-label="' + T('Zeitleiste') + '"><div class="pa-tr"><div class="pa-tf"></div></div><div class="pa-tk"></div></div>';
     stage.parentNode.insertBefore(bar, stage.nextSibling);
+    if (box._vo) {
+      var sb = document.createElement('button'); sb.type = 'button'; sb.className = 'pa-snd';
+      var paint = function () { var on = soundOn(); sb.innerHTML = on ? IC_SON : IC_SOFF; sb.setAttribute('aria-label', T(on ? 'Ton aus' : 'Ton an')); };
+      paint(); bar.appendChild(sb);
+      sb.addEventListener('click', function (e) { e.stopPropagation(); var on = !soundOn(); try { localStorage.setItem(SKEY, on ? '1' : '0'); } catch (x) {} if (!on) box._vo.stop(); paint(); });
+    }
     var bp = bar.querySelector('.pa-bp'), tlEl = bar.querySelector('.pa-tl'), tr2 = bar.querySelector('.pa-tr'), tf = bar.querySelector('.pa-tf'), tk = bar.querySelector('.pa-tk'), drag = false, df = 0;
     function marks() {
       [].forEach.call(tr2.querySelectorAll('.pa-tm'), function (m) { m.remove(); });
@@ -198,7 +230,7 @@
     }
     var zt0 = 0;
     function zoom() {
-      if (zooming) return; zooming = true; cams(); zt0 = performance.now();
+      if (zooming) return; zooming = true; cams(); zt0 = performance.now(); if (box._vo) box._vo.play(0, 0);
       var t0 = null, ms = 2200, go = false;
       function fr(ts) {
         if (!box.isConnected || !zooming) return; if (t0 == null) t0 = ts + 500; /* kurzer Moment Ruhe vor dem Zoom */
@@ -210,7 +242,7 @@
         else tmr = setTimeout(function () {
           if (!box.isConnected || !zooming) return;
           /* 0,8 s Ruhe: der erste Schritt ist schon zu sehen, bevor die Animation losläuft */
-          if (box._startDelayed) { leave(false); box._startDelayed(800); if (box._sync) box._sync(); }
+          if (box._startDelayed) { var wait = box._vo && box._vo.on() ? Math.max(800, box._vo.left(0) + 250) : 800; leave(false); box._startDelayed(wait); if (box._sync) box._sync(); }
           else { leave(false); tmr = setTimeout(function () { if (box.isConnected) anim.set(true); if (box._sync) box._sync(); }, 800); }
         }, 250);
       }

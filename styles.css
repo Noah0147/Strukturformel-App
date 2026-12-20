@@ -846,3 +846,9 @@ svg.nt .sa-mn, svg.nt .sa-mn .sa-mr { transition: none !important; }
 svg.vs .vsg text, svg.vs .vsg circle, svg.vs .vsg ellipse, svg.vs .vsg .tkr, svg.vs .vsg .nvs { transform-box: fill-box; transform-origin: center; transform: scale(1, var(--iv)); }
 svg.vs .vsg .nvs text, svg.vs .vsg .nvs circle, svg.vs .vsg .f1g circle, svg.vs .vsg .f1g text { transform: none; }
 svg.vs .vsg .f1g { transform-box: view-box; transform-origin: 593px 322px; transform: translateY(-16px) scale(1, var(--iv)); }
+
+.pa-bar .pa-snd { flex: none; width: 40px; height: 40px; min-width: 40px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ink, #1E293B); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.pa-bar .pa-snd svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* Aufnahme fürs Video: nur das Bild */
+body.rec .pa-bar, body.rec .pa-fso, body.rec .pa-big { display: none !important; }
+body.rec .pa.pa-full { padding: 0 !important; }

@@ -105,6 +105,13 @@
 
   /* ---------- gemeinsamer Ablauf ---------- */
   function engine(box, cfg) {
+    var bd = cfg.dur;
+    cfg.dur = function (i) {
+      var v = box._vo && box._vo.on() ? box._vo.d[i + 1] : 0, d = bd(i);
+      if (!v) return d;
+      var t2 = typeof cfg.t2 === 'function' ? cfg.t2(i) : cfg.t2 || 1500;
+      return cfg.voDur ? cfg.voDur(i, v * 1000) : Math.max(t2 + 500, v * 1000 + 500);
+    };
     var n = cfg.steps.length, cur = 0, play = true, timers = [], t0 = 0, frozen = 0;
     function mark(i) { return cfg.marks && cfg.marks[i] != null ? cfg.marks[i] : i === n - 1 ? '✓' : i + 1; }
     box.innerHTML = '<div class="pa sa">' +
@@ -126,8 +133,9 @@
       later(off + 450, function () { cfg.apply(i, 1); });
       later(off + (typeof cfg.t2 === 'function' ? cfg.t2(i) : cfg.t2 || 1500), function () { cfg.apply(i, 2); });
       if (play && i < n - 1) later(off + cfg.dur(i), function () { show(i + 1); });
+      if (box._vo) { if (play && !fin) box._vo.play(i + 1, off); else box._vo.stop(); }
     }
-    function setPlay(p) { if (!p && play) frozen = Math.min(performance.now() - t0, cfg.dur(cur)); play = p; $('pa-play').textContent = p ? T('Pause') : T('Weiter'); if (p) show(cur >= n - 1 && frozen >= cfg.dur(cur) - 50 ? 0 : cur); else { clear(); cfg.apply(cur, 1); cfg.apply(cur, 2); } }
+    function setPlay(p) { if (!p && play) frozen = Math.min(performance.now() - t0, cfg.dur(cur)); play = p; $('pa-play').textContent = p ? T('Pause') : T('Weiter'); if (p) show(cur >= n - 1 && frozen >= cfg.dur(cur) - 50 ? 0 : cur); else { clear(); if (box._vo) box._vo.stop(); cfg.apply(cur, 1); cfg.apply(cur, 2); } }
     /* Zeitleiste (anim_ui): Gesamtdauer, Position und Springen in Sekunden */
     function D(i) { return cfg.dur(i) / 1000; }
     function st(i) { var s = 0, k; for (k = 0; k < i; k++) s += D(k); return s; }
@@ -371,6 +379,7 @@
   }
 
   PA.mountGly = function (box) {
+    if (PA.voice && !(window.I18N && I18N.lang === 'en')) box._vo = PA.voice('gly-de', [6.87, 4.18, 4.01, 5.94, 7.35, 8.4, 4.95, 3.13, 4.53, 6.24, 6.82, 7.7]);
     var AXL = 88, AXR = 252, pop, cd, ho, rows, tags, cofs, POS, LY, S, TOP, fx, anims = [];
     /* Phosphat-Markierungen pro Zwischenprodukt (Glucose … Pyruvat) */
     var NP = [0, 1, 1, 2, 1, 2, 1, 1, 1, 0];
@@ -455,6 +464,7 @@
       leg: function () { return T('Punkte = C-Atome pro Molekül · ab der Spaltung läuft alles doppelt (2 ×)'); },
       dur: function (i) { return i === 10 ? 13500 : i === 9 ? 7000 : T2(i) + 1500; }, marks: { 9: '✓', 10: '→' },
       t2: function (i) { return T2(i); },
+      voDur: function (i, a) { return i === 10 ? Math.max(12800, a + 600) : Math.max(T2(i) + 450, a + 450); },
       build: function (svg, full) {
         stopFx(); geo(full); rows = []; tags = []; cofs = [];
         var HH = full ? 640 : 500, half = S / 2, dy = full ? 17 : 13;
