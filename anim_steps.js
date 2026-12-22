@@ -560,9 +560,10 @@
   _('Der PDH-Komplex', 'The PDH complex'); _('Drei Enzyme arbeiten als ein Komplex zusammen: <b>E1</b>, <b>E2</b> und <b>E3</b>. Jedes nutzt eigene Coenzyme.', 'Three enzymes work together as one complex: <b>E1</b>, <b>E2</b> and <b>E3</b>. Each uses its own coenzymes.');
   _('<b>Acetyl-CoA</b> geht in den Citratzyklus. <b>NADH</b> gibt seine Elektronen an die Atmungskette. <b>CO₂</b> wird ausgeatmet.', '<b>Acetyl-CoA</b> enters the citric acid cycle. <b>NADH</b> passes its electrons to the respiratory chain. <b>CO₂</b> is exhaled.');
   _('Punkte = C-Atome · blau: wird zur Acetylgruppe', 'Dots = C atoms · blue: becomes the acetyl group'); _('Citratzyklus', 'Citric acid cycle');
+  _('Oxidative Decarboxylierung', 'Oxidative decarboxylation');
   PA.mountPdh = function (box) {
     var AX = 180, pkL, arr = [], POS, S, TOP, Y4, pop, cd, ho, rows, tags, cofs, fx, intro, flow, anims = [], r4 = [], r4a;
-    if (PA.voice && !(window.I18N && I18N.lang === 'en')) box._vo = PA.voice('pdh-de', [7.91, 21.95, 5.58, 7.09, 6.81, 7.40, 7.75, 12.74]);
+    if (PA.voice && !(window.I18N && I18N.lang === 'en')) box._vo = PA.voice('pdh-de', [7.68, 21.95, 5.58, 7.09, 6.81, 7.40, 7.75, 12.74]);
     var TF = 1, VLD = [3.58, 10.33, 16.43], VHT = [3200, 6700, 10700];
     function von() { return !!(box._vo && box._vo.on()); }
     /* Dauer der Wanderung folgt der Erklärung, damit Bild und Ton zusammenpassen */
@@ -581,8 +582,8 @@
     var RW = [['Pyruvat', 'pyr', 'dbb'], ['Hydroxyethyl-TPP', 'mid', 'bb'], ['Acetyl-Liponamid', 'mid', 'bb'], ['Acetyl-CoA', 'ac', 'bb']];
     function rowChip(p, m) { var r = RW[m]; return chip(p, T(r[0]), r[1], r[2]); }
     /* Kofaktor-Bogen für einen abwärts laufenden Pfeil, links (sg −1) oder rechts (sg 1): oben rein, unten raus, Kapseln am Rand */
-    function dcof(sg, my, inp, out, dy) {
-      var g = mk('g', { class: 'sa-cf f' }, flow), o = { g: g, i: null, o: null }, MG = 16, d, ex, ey, cx, cy;
+    function dcof(sg, my, inp, out, dy, par) {
+      var g = mk('g', { class: 'sa-cf f' }, par || flow), o = { g: g, i: null, o: null }, MG = 16, d, ex, ey, cx, cy;
       var wi = inp ? Math.round(T(inp[0]).length * 6 + 14) : 0, wo = out ? Math.round(T(out[0]).length * 6 + 14) : 0;
       function px(w) { return AX + sg * (40 + w / 2); } /* wie in der Glykolyse: Kapseln 40 vom Pfeil */
       var pi = [px(wi), my - dy], po = [px(wo), my + dy], ei = pi[0] - sg * (wi / 2 + 2), eo = po[0] - sg * (wo / 2 + 4);
@@ -620,7 +621,16 @@
     /* Schema des Komplexes: E2-Kern, außen E1 und E3, dazu die Coenzyme ausgeschrieben */
     function drawIntro(full) {
       intro = mk('g', { class: 'sa-pdhi' }, flow.parentNode);
-      var cy = full ? 268 : 218, sc = full ? 1.15 : 0.86, cg = mk('g', { transform: 'translate(180 ' + cy + ') scale(' + sc + ')' }, intro), k, parts = [];
+      /* Kurzes Schema vorweg: Pyruvat wird zu Acetyl-CoA (während der Einleitung) */
+      var sch = mk('g', { class: 'sa-fd' }, intro), cxg = mk('g', { class: 'sa-fd' }, intro);
+      var y1 = full ? 236 : 200, y2 = full ? 404 : 336, ym = (y1 + y2) / 2, dyS = full ? 24 : 19, sa = mk('g', {}, sch), sb = mk('g', {}, sch);
+      mk('path', { d: 'M180 ' + (y1 + 15) + 'V' + (y2 - 16) + 'm-5 -7 5 7 5 -7', fill: 'none', class: 'sa-ar' }, sch);
+      sch.cf = [dcof(-1, ym, ['NAD⁺', 'nad'], ['NADH', 'nadh'], dyS, sch), dcof(1, ym, ['CoA-SH', 'coa'], ['CO₂', 'co2'], dyS, sch)];
+      sch.cf.forEach(function (c) { c.set('p', 2); });
+      var ca = mk('g', { transform: 'translate(180 ' + y1 + ')' }, sch), cb = mk('g', { transform: 'translate(180 ' + y2 + ')' }, sch);
+      rowChip(ca, 0); rowChip(cb, 3); sch.b = cb; sch.an = [];
+      intro.sch = sch; intro.cx = cxg;
+      var cy = full ? 268 : 218, sc = full ? 1.15 : 0.86, cg = mk('g', { transform: 'translate(180 ' + cy + ') scale(' + sc + ')' }, cxg), k, parts = [];
       function unit(n, x, y, r, lab) {
         var c = EC[n], u0 = mk('g', { transform: 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')' }, cg), u = mk('g', { class: 'sa-pu' }, u0), a = mk('g', {}, u);
         mk('circle', { r: r, fill: c[0], stroke: c[1], 'stroke-width': 2.2 }, a); if (lab) tx(a, 0, 4.5, lab, 'sa-pul').setAttribute('fill', c[2]);
@@ -639,7 +649,7 @@
       var ly = full ? 452 : 372, L = [[1, 'Pyruvat-Dehydrogenase', 'Coenzym:', 'TPP = Thiaminpyrophosphat (Vitamin B₁)'], [2, 'Dihydrolipoyl-Transacetylase', 'Coenzyme:', 'Liponamid (Liponsäure) und Coenzym A'], [3, 'Dihydrolipoyl-Dehydrogenase', 'Coenzyme:', 'FAD (Vitamin B₂) und NAD⁺ (Vitamin B₃)']];
       var leg = [];
       L.forEach(function (e, j) {
-        var c = EC[e[0]], y = ly + j * (full ? 46 : 38), g = mk('g', { class: 'sa-pl' }, intro);
+        var c = EC[e[0]], y = ly + j * (full ? 46 : 38), g = mk('g', { class: 'sa-pl' }, cxg);
         mk('rect', { x: 20, y: y - 12, width: 30, height: 20, rx: 10, fill: c[1] }, g); tx(g, 35, y + 2.5, 'E' + e[0], 'sa-pll').setAttribute('fill', '#fff');
         tx(g, 60, y + 2, T(e[1]), 'sa-plt', 'start').setAttribute('fill', c[2]);
         tx(g, 60, y + 17, T(e[2]) + ' ' + T(e[3]), 'sa-pls', 'start');
@@ -650,7 +660,15 @@
     var LD = [1.2, 5.0, 8.8]; /* Zeitpunkte, zu denen E1, E2, E3 vorgestellt werden */
     function introSet(on, ph) {
       intro.style.opacity = on ? 1 : 0; flow.style.opacity = on ? 0 : 1;
-      var show = on;
+      var sch = intro.sch, show = on && ph >= 1;
+      sch.style.opacity = on && ph === 0 ? 1 : 0; intro.cx.style.opacity = show ? 1 : 0;
+      sch.an.forEach(function (a) { try { a.cancel(); } catch (e) {} }); sch.an = [];
+      if (on && ph === 0 && sch.animate) {
+        /* Bögen zeichnen sich, dann erscheint Acetyl-CoA */
+        var A2 = function (el, kf, d, t) { sch.an.push(el.animate(kf, { delay: d, duration: t, fill: 'both', easing: 'ease-in-out' })); };
+        sch.cf.forEach(function (c) { A2(c.i, [{ opacity: 0 }, { opacity: 1 }], 300, 500); A2(c.path, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], 600, 1100); A2(c.head, [{ opacity: 0 }, { opacity: 1 }], 1550, 250); A2(c.o, [{ opacity: 0 }, { opacity: 1 }], 1500, 500); });
+        A2(sch.b, [{ opacity: 0 }, { opacity: 1 }], 1300, 700);
+      }
       intro.parts.forEach(function (p, j) { var o = p[0]; o.style.transitionDelay = show ? (p[1] === 2 ? 0.2 + j * 0.02 : p[1] === 1 ? 0.9 + j * 0.05 : 1.8) + 's' : '0s'; o.classList.toggle('on', show); });
       var ld = von() ? VLD.map(function (t) { return t - 0.45; }) : LD;
       if (!show || ph === 0) { intro.leg.forEach(function (g) { g.style.transition = 'none'; g.classList.remove('on'); void g.getBoundingClientRect(); g.style.transition = ''; }); intro.parts.forEach(function (p) { p[0].style.animation = 'none'; }); return; }
@@ -698,6 +716,7 @@
       if (k === 2) { onArc(c, 0, 0.38, 'CoA', BA, 100, 1300); onArc(c, 0.62, 1, 'Lip', B2, 2900, 1100); draw(c, 100, 4000); }
       if (k === 3) { onArc(c, 0.6, 1, 'e⁻', BE, 2400, 1300); onArc(c, 0.6, 1, 'e⁻', BE, 2650, 1300); draw(c, 100, 3800); }
     }
+    box._rest = 2200; box._zd = function () { return von() ? 3350 : 500; };
     engine(box, {
       H: function (full) { return full ? 640 : 540; }, label: 'Animation der oxidativen Decarboxylierung in der Matrix',
       steps: [['Der PDH-Komplex', 'Drei Enzyme arbeiten als ein Komplex zusammen: <b>E1</b>, <b>E2</b> und <b>E3</b>. Jedes nutzt eigene Coenzyme.'],
@@ -755,7 +774,7 @@
         if (i === 6 && ph >= 1) cd.dim(); else cd.undim();
         if (k >= 0 && !bil && ph === 1) travel(k); else stopFx();
         if (bil) pop.hide();
-        else if (i === 0) pop.set('Pyruvat-Dehydrogenase-Komplex', '', ph === 0);
+        else if (i === 0) { if (ph === 0) pop.set('Oxidative Decarboxylierung', '', true); else pop.set('Pyruvat-Dehydrogenase-Komplex', '', false); }
         else if (ph < 2) pop.set(PDF[k === 3 ? 4 : k][0], PDF[k === 3 ? 4 : k][1], false);
         else pop.set(PDF[k === 3 ? 5 : k + 1][0], PDF[k === 3 ? 5 : k + 1][1], true);
       }

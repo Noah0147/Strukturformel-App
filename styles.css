@@ -875,3 +875,4 @@ body.rec .pa.pa-full { padding: 0 !important; }
 .sa-e.sa-ex.off { opacity: .4; }
 .sa-arx { transition: stroke .5s ease, stroke-width .5s ease; }
 .sa-ecn { fill: none; stroke-width: 1.8; stroke-dasharray: 3 3; stroke-linecap: round; opacity: 0; transition: opacity .5s ease; }
+.sa-fd { transition: opacity .7s ease; }

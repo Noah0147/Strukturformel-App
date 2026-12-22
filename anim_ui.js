@@ -230,11 +230,12 @@
       if (box._sync) box._sync();
     }
     var zt0 = 0;
+    function zdel() { return typeof box._zd === 'function' ? box._zd() : 500; }
     function zoom() {
       if (zooming) return; zooming = true; cams(); zt0 = performance.now(); if (box._vo) box._vo.play(0, 0);
       var t0 = null, ms = 2200, go = false;
       function fr(ts) {
-        if (!box.isConnected || !zooming) return; if (t0 == null) t0 = ts + 500; /* kurzer Moment Ruhe vor dem Zoom */
+        if (!box.isConnected || !zooming) return; if (t0 == null) t0 = ts + zdel(); /* kurzer Moment Ruhe vor dem Zoom (mit Sprecher: bis „In der Matrix“) */
         if (!go && ts >= t0) { go = true; wl.lab.classList.remove('on'); z.classList.add('zoomed'); }
         var k = Math.max(0, Math.min(1, (ts - t0) / ms)), q = ease(k), v = [], j;
         for (j = 0; j < 4; j++) v[j] = C0[j] + (C1[j] - C0[j]) * q;
@@ -243,7 +244,7 @@
         else tmr = setTimeout(function () {
           if (!box.isConnected || !zooming) return;
           /* 0,8 s Ruhe: der erste Schritt ist schon zu sehen, bevor die Animation losläuft */
-          if (box._startDelayed) { var wait = box._vo && box._vo.on() ? Math.max(800, box._vo.left(0) + 250) + 500 : 800; leave(false); box._startDelayed(wait); if (box._sync) box._sync(); }
+          if (box._startDelayed) { var rest = box._rest || 800, wait = box._vo && box._vo.on() ? Math.max(rest, box._vo.left(0) + 250) + 500 : rest; leave(false); box._startDelayed(wait); if (box._sync) box._sync(); }
           else { leave(false); tmr = setTimeout(function () { if (box.isConnected) anim.set(true); if (box._sync) box._sync(); }, 800); }
         }, 250);
       }
@@ -263,7 +264,7 @@
     }, true);
     box.addEventListener('input', function () { if (on) leave(false); }, true);
     enter();
-    box._tlZ = { len: 2.95, on: function () { return on; }, el: function () { return zooming ? (performance.now() - zt0) / 1000 : 0; },
+    box._tlZ = { get len() { return (zdel() + 2450) / 1000; }, on: function () { return on; }, el: function () { return zooming ? (performance.now() - zt0) / 1000 : 0; },
       enter: enter, play: function () { zoom(); }, leave: function () { leave(false); }, resume: function () { anim.set(true); } };
     box._zoomRefit = function () { if (on && !zooming) enter(); else { cams(); if (on) setVB(C1); } };
     return {
