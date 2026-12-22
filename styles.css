@@ -852,3 +852,20 @@ svg.vs .vsg .f1g { transform-box: view-box; transform-origin: 593px 322px; trans
 /* Aufnahme fürs Video: nur das Bild */
 body.rec .pa-bar, body.rec .pa-fso, body.rec .pa-big { display: none !important; }
 body.rec .pa.pa-full { padding: 0 !important; }
+/* Oxidative Decarboxylierung: Untereinheiten E1–E3 in eigenen Farben */
+.sa-e.sa-ex rect { fill: var(--ecl); stroke: var(--ec); }
+.sa-e.sa-ex text { fill: var(--ect); }
+.sa-e.sa-ex.on rect { fill: var(--ec); } .sa-e.sa-ex.on text { fill: #fff; }
+.sa-pdhi, .sa-pdhf { transition: opacity .8s ease; }
+.sa-pu { opacity: 0; transform: scale(.6); transform-box: fill-box; transform-origin: center; transition: opacity .6s ease, transform .7s cubic-bezier(.3,1.4,.5,1); }
+.sa-pu.on { opacity: 1; transform: none; }
+.sa-pl { opacity: 0; transform: translateY(6px); transition: opacity .7s ease, transform .7s ease; }
+.sa-pl.on { opacity: 1; transform: none; }
+.sa-pul { font: 800 11px system-ui, sans-serif; }
+.sa-pul2 { font: 800 17px system-ui, sans-serif; }
+.sa-pll { font: 800 10.5px system-ui, sans-serif; }
+.sa-plt { font: 800 12px system-ui, sans-serif; }
+.sa-pls { font: 600 10px system-ui, sans-serif; fill: #475569; }
+/* Zoom-Ziel beschriften (z. B. „Matrix“) */
+.pa-zl { opacity: 0; font-weight: 800; fill: #7A4E00; paint-order: stroke; stroke: rgba(255,255,255,.75); stroke-linejoin: round; transition: opacity .9s ease 1.1s; }
+.pa-zoom.zoomed .pa-zl { opacity: 1; }

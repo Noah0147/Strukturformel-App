@@ -166,8 +166,8 @@
   /* ---------- Zoom-Schritt für die Zellatmung ---------- */
   var INTRO = {
     mountGly: { cx: 290, cy: 104, w: 110, glc: true, d: 'Die Glykolyse läuft im <b>Cytosol</b> ab, außerhalb des Mitochondriums. Die Kamera zoomt dorthin.' },
-    mountPdh: { cx: 64, cy: 290, w: 40, d: 'Die Pyruvat-Dehydrogenase sitzt in der <b>Matrix</b>, dem Innenraum des Mitochondriums. Die Kamera zoomt dorthin.' },
-    mountTca: { cx: 60, cy: 292, w: 36, d: 'Der Citratzyklus läuft in der <b>Matrix</b> des Mitochondriums ab. Die Kamera zoomt dorthin.' },
+    mountPdh: { cx: 64, cy: 290, w: 40, lab: [64, 280, 'Matrix'], d: 'Die Pyruvat-Dehydrogenase sitzt in der <b>Matrix</b>, dem Innenraum des Mitochondriums. Die Kamera zoomt dorthin.' },
+    mountTca: { cx: 60, cy: 292, w: 36, lab: [60, 283, 'Matrix'], d: 'Der Citratzyklus läuft in der <b>Matrix</b> des Mitochondriums ab. Die Kamera zoomt dorthin.' },
     mountEtc: { cx: 200, cy: 220.3, w: 28, d: 'Die Atmungskette sitzt in der <b>inneren Membran</b>, vor allem in den Cristae. Die Kamera zoomt auf die Membran.' }
   };
   function mk(tag, a, p) { var e = document.createElementNS(NS, tag), k; for (k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
@@ -192,6 +192,7 @@
       var t = mk('text', { y: 0, 'text-anchor': 'middle', class: 'ov3c', fill: '#17506F' }, g); t.textContent = T('Glucose');
       for (var i = 0; i < 6; i++) mk('circle', { cx: -12.5 + i * 5, cy: 8, r: 2, fill: '#1E293B' }, g);
     }
+    if (cfg.lab) { var zl = mk('text', { x: cfg.lab[0], y: cfg.lab[1], 'text-anchor': 'middle', class: 'pa-zl', 'font-size': (cfg.w / 17).toFixed(2), 'stroke-width': (cfg.w / 160).toFixed(2) }, z); zl.textContent = T(cfg.lab[2]); zl.style.fontSize = (cfg.w / 17).toFixed(2) + 'px'; }
     /* Schritt-Knopf „Ort“ vor Schritt 1 */
     var zb = document.createElement('button');
     zb.type = 'button'; zb.className = 'pa-zb'; zb.setAttribute('aria-label', T('Ort des Prozesses'));
