@@ -872,3 +872,4 @@ body.rec .pa.pa-full { padding: 0 !important; }
 @keyframes saBlink1 { 50% { filter: drop-shadow(0 0 9px rgba(124,77,255,1)) drop-shadow(0 0 3px rgba(124,77,255,.9)); } }
 @keyframes saBlink2 { 50% { filter: drop-shadow(0 0 10px rgba(214,64,159,1)) drop-shadow(0 0 4px rgba(214,64,159,.9)); } }
 @keyframes saBlink3 { 50% { filter: drop-shadow(0 0 9px rgba(15,157,138,1)) drop-shadow(0 0 3px rgba(15,157,138,.9)); } }
+.sa-e.sa-ex.off { opacity: .4; }

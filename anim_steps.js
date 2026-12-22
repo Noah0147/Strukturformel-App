@@ -13,7 +13,8 @@
   var MS = { glc: ['#D6ECFA', '#2B7BB0', '#17506F'], pyr: ['#F6C35B', '#B7791F', '#4A3300'], ac: ['#A68AEE', '#6B46C1', '#fff'], co2: ['#E8590C', '#B3440A', '#fff'],
     nadh: ['#1F9D55', '#157A41', '#fff'], nad: ['#fff', '#1F9D55', '#157A41'], fadh: ['#7C4DFF', '#5B32D6', '#fff'], fad: ['#fff', '#7C4DFF', '#5B32D6'],
     atp: ['#F2B01E', '#B7791F', '#3A2900'], adp: ['#fff', '#D19A0F', '#7A5600'], h2o: ['#14A5C8', '#0E7F9B', '#fff'], coa: ['#fff', '#64748B', '#334155'],
-    mid: ['#F8FAFC', '#64748B', '#1E293B'], cof: ['#E2E8F0', '#64748B', '#1E293B'] };
+    mid: ['#F8FAFC', '#64748B', '#1E293B'], cof: ['#E2E8F0', '#64748B', '#1E293B'],
+    e1: ['#F1EBFF', '#7C4DFF', '#5B32D6'], e2: ['#FDE8F3', '#D6409F', '#A8287A'], e3: ['#E0F5F1', '#0F9D8A', '#0B7466'] };
   var DOT = { d: '#1E293B', b: '#2F6FDE' };
   function chip(p, label, k, dots) {
     var g = mk('g', {}, p), s = MS[k], d = typeof dots === 'number' ? new Array(dots + 1).join('d') : (dots || ''), w = Math.round(label.length * 6.3 + 18 + (d.length ? d.length * 6 + 2 : 0)), i;
@@ -570,7 +571,7 @@
       tx(g, 0, 3, lab, 'sa-flt').setAttribute('fill', cl[2]); g.style.opacity = 0;
       an(g, [{ transform: trp(from), opacity: 0 }, { transform: trp(from), opacity: 1, offset: 0.15 }, { transform: trp(to), opacity: 1, offset: 0.85 }, { transform: trp(to), opacity: 0 }], { duration: dur, delay: t0, easing: 'ease-in-out', fill: 'both' });
     }
-    var BE = ['#2563EB', '#1E40AF', '#fff'], BC = ['#E8590C', '#B3440A', '#fff'], BG = ['#E2E8F0', '#64748B', '#1E293B'], BA = ['#fff', '#64748B', '#334155'];
+    var BE = ['#2563EB', '#1E40AF', '#fff'], BC = ['#E8590C', '#B3440A', '#fff'], BG = ['#E2E8F0', '#64748B', '#1E293B'], BA = ['#fff', '#64748B', '#334155'], B1 = EC[1], B2 = EC[2];
     var RW = [['Pyruvat', 'pyr', 'dbb'], ['Hydroxyethyl-TPP', 'mid', 'bb'], ['Acetyl-Liponamid', 'mid', 'bb'], ['Acetyl-CoA', 'ac', 'bb']];
     function rowChip(p, m) { var r = RW[m]; return chip(p, T(r[0]), r[1], r[2]); }
     /* Kofaktor-Bogen für einen abwärts laufenden Pfeil, links (sg −1) oder rechts (sg 1): oben rein, unten raus, Kapseln am Rand */
@@ -600,12 +601,12 @@
       return o;
     }
     function multi(list) { return { set: function (a, b) { list.forEach(function (c) { c.set(a, b); }); }, l: list }; }
-    var EN3 = { 1: ['E1', _('Pyruvat-', 'Pyruvate'), _('Dehydrogenase', 'dehydrogenase')], 2: ['E2', _('Dihydrolipoyl-', 'Dihydrolipoyl'), _('Transacetylase', 'transacetylase')], 3: ['E3', _('Dihydrolipoyl-', 'Dihydrolipoyl'), _('Dehydrogenase', 'dehydrogenase')] };
+    var EN3 = { 1: ['E1', _('Dehydrogenase', 'Dehydrogenase')], 2: ['E2', _('Transacetylase', 'Transacetylase')], 3: ['E3', _('Dehydrogenase', 'Dehydrogenase')] };
     function etag(n, x, y, anchor) {
       var c = EC[n], g = mk('g', { class: 'sa-e sa-ex hid' }, flow), L = EN3[n].map(function (l) { return T(l); });
-      var w = Math.round(Math.max(L[1].length, L[2].length) * 5.6 + 16), h = 40, rx = anchor === 'start' ? x : anchor === 'end' ? x - w : x - w / 2;
+      var w = Math.round(L[1].length * 5.6 + 18), h = 30, rx = anchor === 'start' ? x : anchor === 'end' ? x - w : x - w / 2;
       g.style.setProperty('--ec', c[1]); g.style.setProperty('--ecl', c[0]); g.style.setProperty('--ect', c[2]);
-      mk('rect', { x: rx, y: y - h / 2, width: w, height: h, rx: 10 }, g); tx(g, rx + w / 2, y - 7, L[0]).style.fontSize = '11.5px'; tx(g, rx + w / 2, y + 5, L[1]); tx(g, rx + w / 2, y + 16, L[2]);
+      mk('rect', { x: rx, y: y - h / 2, width: w, height: h, rx: 10 }, g); tx(g, rx + w / 2, y - 2.5, L[0]).style.fontSize = '11.5px'; tx(g, rx + w / 2, y + 9.5, L[1]);
       return g;
     }
     /* Schema des Komplexes: E2-Kern, außen E1 und E3, dazu die Coenzyme ausgeschrieben */
@@ -638,14 +639,14 @@
       });
       intro.parts = parts; intro.leg = leg;
     }
-    var LD = [1.4, 3.0, 4.6]; /* Zeitpunkte, zu denen E1, E2, E3 vorgestellt werden */
+    var LD = [1.2, 5.0, 8.8]; /* Zeitpunkte, zu denen E1, E2, E3 vorgestellt werden */
     function introSet(on, ph) {
       intro.style.opacity = on ? 1 : 0; flow.style.opacity = on ? 0 : 1;
       var show = on;
       intro.parts.forEach(function (p, j) { var o = p[0]; o.style.transitionDelay = show ? (p[1] === 2 ? 0.2 + j * 0.02 : p[1] === 1 ? 0.9 + j * 0.05 : 1.8) + 's' : '0s'; o.classList.toggle('on', show); });
       if (show && ph === 0) intro.leg.forEach(function (g) { g.style.transition = 'none'; g.classList.remove('on'); void g.getBoundingClientRect(); g.style.transition = ''; });
       intro.leg.forEach(function (g, j) { g.style.transitionDelay = show ? LD[j] + 's' : '0s'; g.classList.toggle('on', show); });
-      intro.parts.forEach(function (p) { var e = p[0]; if (show && ph > 0) return; e.style.animation = 'none'; if (show && ph === 0) { void e.getBoundingClientRect(); e.style.animation = 'saBlink' + p[1] + ' .55s ease-in-out ' + (LD[p[1] - 1] + 0.1) + 's 3'; } });
+      intro.parts.forEach(function (p) { var e = p[0]; if (show && ph > 0) return; e.style.animation = 'none'; if (show && ph === 0) { void e.getBoundingClientRect(); e.style.animation = 'saBlink' + p[1] + ' 1.2s ease-in-out ' + (LD[p[1] - 1] + 0.1) + 's 3'; } });
     }
     function geo(full) { S = full ? 100 : 84; TOP = full ? 168 : 128; POS = []; for (var r = 0; r < 4; r++) POS.push([AX, TOP + r * S]); Y4 = Math.round(TOP + 3 * S + (full ? 86 : 72)); }
     function travel(k) {
@@ -653,16 +654,16 @@
       if (!fx || !fx.animate || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
       var D = 4200, tv = mk('g', {}, fx), ga = mk('g', {}, tv), gb = mk('g', {}, tv), a, b, mid;
       if (k < 3) { a = POS[k]; b = POS[k + 1]; rowChip(ga, k); rowChip(gb, k + 1); }
-      else { a = [r4[0].x, Y4]; b = [r4[1].x, Y4]; chip(ga, T('Liponamid-(SH)₂'), 'cof'); chip(gb, T('Liponamid'), 'cof'); }
+      else { a = [r4[0].x, Y4]; b = [r4[1].x, Y4]; chip(ga, T('Liponamid-(SH)₂'), 'e2'); chip(gb, T('Liponamid'), 'e2'); }
       mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
       an(tv, [{ transform: trp(a) }, { transform: trp(b) }], { duration: D, easing: 'ease-in-out', fill: 'both' });
       an(ga, [{ opacity: 1 }, { opacity: 1, offset: 0.42 }, { opacity: 0, offset: 0.58 }, { opacity: 0 }], { duration: D, fill: 'both' });
       an(gb, [{ opacity: 0 }, { opacity: 0, offset: 0.42 }, { opacity: 1, offset: 0.58 }, { opacity: 1 }], { duration: D, fill: 'both' });
       if (tags[k]) an(tags[k], [{ transform: 'scale(1)' }, { transform: 'scale(1)', offset: 0.35 }, { transform: 'scale(1.15)', offset: 0.5 }, { transform: 'scale(1)', offset: 0.7 }, { transform: 'scale(1)' }], { duration: D });
       var c = cofs[k];
-      if (k === 0) { fly(c.l[0].pi, mid, 'TPP', BG, 100, 1900); fly(mid, c.l[1].po, 'CO₂', BC, 1700, 1900); }
-      if (k === 1) { fly(c.pi, mid, 'Lip', BG, 100, 1900); fly(mid, c.po, 'TPP', BG, 1700, 1900); fly([mid[0] + 3, mid[1]], [c.pi[0] - 8, c.pi[1] + 2], 'e⁻', BE, 1500, 1700); fly([mid[0] - 3, mid[1] + 4], [c.pi[0] + 8, c.pi[1] + 4], 'e⁻', BE, 1650, 1700); }
-      if (k === 2) { fly(c.pi, mid, 'CoA', BA, 100, 1900); fly(mid, c.po, 'Lip', BG, 1700, 1900); }
+      if (k === 0) { fly(c.l[0].pi, mid, 'TPP', B1, 100, 1900); fly(mid, c.l[1].po, 'CO₂', BC, 1700, 1900); }
+      if (k === 1) { fly(c.pi, mid, 'Lip', B2, 100, 1900); fly(mid, c.po, 'TPP', B1, 1700, 1900); fly([mid[0] + 3, mid[1]], [c.pi[0] - 8, c.pi[1] + 2], 'e⁻', BE, 1500, 1700); fly([mid[0] - 3, mid[1] + 4], [c.pi[0] + 8, c.pi[1] + 4], 'e⁻', BE, 1650, 1700); }
+      if (k === 2) { fly(c.pi, mid, 'CoA', BA, 100, 1900); fly(mid, c.po, 'Lip', B2, 1700, 1900); }
       if (k === 3) { fly(mid, c.po, 'e⁻', BE, 1500, 1900); fly([mid[0] + 4, mid[1] + 3], [c.po[0] + 6, c.po[1] - 3], 'e⁻', BE, 1700, 1900); }
     }
     engine(box, {
@@ -676,7 +677,7 @@
         ['Wie geht es weiter?', '<b>Acetyl-CoA</b> geht in den Citratzyklus. <b>NADH</b> gibt seine Elektronen an die Atmungskette. <b>CO₂</b> wird ausgeatmet.']],
       marks: { 5: '✓', 6: '→' },
       leg: function () { return T('Punkte = C-Atome · blau: wird zur Acetylgruppe'); },
-      dur: function (i) { return i === 0 ? 7500 : i === 6 ? 12500 : i === 5 ? 7000 : T2(i) + 1500; },
+      dur: function (i) { return i === 0 ? 13000 : i === 6 ? 12500 : i === 5 ? 7000 : T2(i) + 1500; },
       t2: function (i) { return T2(i); },
       build: function (svg, full) {
         stopFx(); geo(full); rows = []; tags = []; cofs = []; r4 = [];
@@ -688,14 +689,14 @@
         RW.forEach(function (r, m) { var o = mk('g', { transform: 'translate(' + POS[m][0] + ' ' + POS[m][1] + ')' }, flow), a = mk('g', { class: 'sa-n' }, o); rowChip(a, m); rows.push(a); });
         /* Regeneration des Liponamids (E3) als eigene Zeile unten */
         var w4a = Math.round(T('Liponamid-(SH)₂').length * 6.3 + 18), w4b = Math.round(T('Liponamid').length * 6.3 + 18), xa = 30 + w4a / 2, xb = 330 - w4b / 2;
-        [[xa, 'Liponamid-(SH)₂'], [xb, 'Liponamid']].forEach(function (q) { var o = mk('g', { transform: 'translate(' + q[0] + ' ' + Y4 + ')' }, flow), a = mk('g', { class: 'sa-n' }, o); chip(a, T(q[1]), 'cof'); a.x = q[0]; r4.push(a); });
+        [[xa, 'Liponamid-(SH)₂'], [xb, 'Liponamid']].forEach(function (q) { var o = mk('g', { transform: 'translate(' + q[0] + ' ' + Y4 + ')' }, flow), a = mk('g', { class: 'sa-n' }, o); chip(a, T(q[1]), 'e2'); a.x = q[0]; r4.push(a); });
         r4a = mk('path', { d: 'M' + (xa + w4a / 2 + 6) + ' ' + Y4 + 'H' + (xb - w4b / 2 - 6) + 'm-7 -5 7 5 -7 5', fill: 'none', class: 'sa-ar' }, flow);
         var mids = [0, 1, 2].map(function (j) { return (POS[j][1] + POS[j + 1][1]) / 2; });
-        cofs.push(multi([dcof(-1, mids[0], ['TPP', 'cof'], null, dy), dcof(1, mids[0], null, ['CO₂', 'co2'], dy)]));
-        cofs.push(dcof(1, mids[1], ['Liponamid', 'cof'], ['TPP', 'cof'], dy));
-        cofs.push(dcof(-1, mids[2], ['CoA-SH', 'coa'], ['Liponamid-(SH)₂', 'cof'], dy));
+        cofs.push(multi([dcof(-1, mids[0], ['TPP', 'e1'], null, dy), dcof(1, mids[0], null, ['CO₂', 'co2'], dy)]));
+        cofs.push(dcof(1, mids[1], ['Liponamid', 'e2'], ['TPP', 'e1'], dy));
+        cofs.push(dcof(-1, mids[2], ['CoA-SH', 'coa'], ['Liponamid-(SH)₂', 'e2'], dy));
         var cb = cof(flow, 'B', 180, Y4, ['NAD⁺', 'nad'], ['NADH', 'nadh']); cofs.push(cb);
-        tags.push(etag(1, AX + 72, mids[0] - 20, 'start'), etag(2, AX - 72, mids[1], 'end'), etag(2, AX + 72, mids[2], 'start'), etag(3, 180, Y4 - 32, 'middle'));
+        tags.push(etag(1, AX + 72, mids[0] - 20, 'start'), etag(2, AX - 72, mids[1], 'end'), etag(2, AX + 72, mids[2], 'start'), etag(3, 180, Y4 - 28, 'middle'));
         fx = mk('g', { class: 'sa-fx' }, flow);
         drawIntro(full);
         cd = card(svg, full ? 110 : 84, HH - 14, 'Bilanz pro Pyruvat', [['Pyruvat', 'pyr', 3], ['NAD⁺', 'nad'], ['CoA-SH', 'coa']], [['Acetyl-CoA', 'ac', 2], ['CO₂', 'co2', 1], ['NADH', 'nadh']], 'pro Glucose läuft das 2-mal ab');
@@ -713,7 +714,7 @@
         r4[0].setAttribute('class', 'sa-n ' + (bil ? 'p' : k === 3 ? (ph < 2 ? 'h' : 'p') : k === 2 && ph >= 2 ? 'h' : 'f'));
         r4[1].setAttribute('class', 'sa-n ' + (bil ? 'p' : k === 3 ? (ph < 2 ? 'f' : 'h') : 'f'));
         r4a.style.opacity = bil || k === 3 ? 1 : 0.35;
-        tags.forEach(function (g, j) { g.setAttribute('class', 'sa-e sa-ex ' + (!bil && j === k && ph >= 1 ? 'on' : 'hid')); });
+        tags.forEach(function (g, j) { g.setAttribute('class', 'sa-e sa-ex ' + (!bil && j === k && ph >= 1 ? 'on' : 'off')); });
         cofs.forEach(function (c, j) { c.set(bil || j < k ? 'p' : j === k ? 'h' : 'f', ph); });
         cd.set(bil, i === 6 ? 2 : ph);
         if (i === 6 && ph >= 1) cd.dim(); else cd.undim();
