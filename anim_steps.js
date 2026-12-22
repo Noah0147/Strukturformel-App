@@ -296,7 +296,7 @@
       return { el: w, from: [o.x, o.y] };
     });
     var a0 = S(CL[2]), nA = tx(top, a0[0] + 60, a0[1] + 4, T('→ Energie für die Zelle'), 'sa-hl2'); nA.style.textAnchor = 'start'; nA.style.opacity = 0;
-    if (pdh) { nA.style.display = 'none'; var cq2 = S([150, 124]); var nC2 = tx(top, cq2[0] + 24, cq2[1] + 4, T('→ wird ausgeatmet'), 'sa-hl2'); nC2.style.textAnchor = 'start'; nC2.style.opacity = 0; }
+    if (pdh) { nA.style.display = 'none'; var cq2 = S([150, 124]); var nC2 = tx(top, cq2[0] + 36, cq2[1] + 4.5, T('→ wird ausgeatmet'), 'sa-hl2'); nC2.style.textAnchor = 'start'; nC2.style.fontSize = '13px'; nC2.style.opacity = 0; }
     if (tca) { nA.style.display = 'none';
       var gq = S(CL[3]); var nG = tx(top, gq[0] + 22, gq[1] + 4, T('→ wird zu ATP'), 'sa-hl2'); nG.style.textAnchor = 'start'; nG.style.opacity = 0;
       var cq = S([300, 172]); var nC = tx(top, cq[0], cq[1], T('→ wird ausgeatmet'), 'sa-hl2'); nC.style.opacity = 0; }
@@ -661,10 +661,26 @@
       an(gb, [{ opacity: 0 }, { opacity: 0, offset: 0.42 }, { opacity: 1, offset: 0.58 }, { opacity: 1 }], { duration: D, fill: 'both' });
       if (tags[k]) an(tags[k], [{ transform: 'scale(1)' }, { transform: 'scale(1)', offset: 0.35 }, { transform: 'scale(1.15)', offset: 0.5 }, { transform: 'scale(1)', offset: 0.7 }, { transform: 'scale(1)' }], { duration: D });
       var c = cofs[k];
-      if (k === 0) { fly(c.l[0].pi, mid, 'TPP', B1, 100, 1900); fly(mid, c.l[1].po, 'CO₂', BC, 1700, 1900); }
-      if (k === 1) { fly(c.pi, mid, 'Lip', B2, 100, 1900); fly(mid, c.po, 'TPP', B1, 1700, 1900); fly([mid[0] + 3, mid[1]], [c.pi[0] - 8, c.pi[1] + 2], 'e⁻', BE, 1500, 1700); fly([mid[0] - 3, mid[1] + 4], [c.pi[0] + 8, c.pi[1] + 4], 'e⁻', BE, 1650, 1700); }
-      if (k === 2) { fly(c.pi, mid, 'CoA', BA, 100, 1900); fly(mid, c.po, 'Lip', B2, 1700, 1900); }
-      if (k === 3) { fly(mid, c.po, 'e⁻', BE, 1500, 1900); fly([mid[0] + 4, mid[1] + 3], [c.po[0] + 6, c.po[1] - 3], 'e⁻', BE, 1700, 1900); }
+      /* Kugel läuft genau auf dem Kofaktor-Bogen; der Bogen zeichnet sich dabei mit, die Kapsel erscheint, wenn die Kugel ankommt */
+      function onArc(o, f0, f1, lab, cl, t0, dur) {
+        var P = o.path, L = P.getTotalLength ? P.getTotalLength() : 0, kf = [], n = 14, j;
+        if (!L) return;
+        for (j = 0; j <= n; j++) { var q = P.getPointAtLength(L * (f0 + (f1 - f0) * j / n)); kf.push({ transform: trp([q.x, q.y]), offset: j / n }); }
+        var g = mk('g', { class: 'sa-fl' }, fx), r = lab.length > 2 ? 12 : 8;
+        mk('circle', { r: r, fill: cl[0], stroke: cl[1], 'stroke-width': 1.3 }, g);
+        tx(g, 0, 3, lab, 'sa-flt').setAttribute('fill', cl[2]); g.style.opacity = 0;
+        an(g, kf, { duration: dur, delay: t0, easing: 'ease-in-out', fill: 'both' });
+        an(g, [{ opacity: 0 }, { opacity: 1, offset: 0.12 }, { opacity: 1, offset: 0.88 }, { opacity: 0 }], { duration: dur, delay: t0, fill: 'both' });
+      }
+      function draw(o, t0, t1) {
+        an(o.path, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { delay: t0, duration: t1 - t0, easing: 'ease-in-out', fill: 'both' });
+        an(o.head, [{ opacity: 0 }, { opacity: 1 }], { delay: t1 - 150, duration: 250, fill: 'both' });
+        if (o.o) an(o.o, [{ opacity: 0 }, { opacity: 1 }], { delay: t1 - 250, duration: 400, fill: 'both' });
+      }
+      if (k === 0) { onArc(c.l[0], 0, 1, 'TPP', B1, 100, 1500); onArc(c.l[1], 0, 1, 'CO₂', BC, 1800, 1600); draw(c.l[1], 1800, 3400); }
+      if (k === 1) { onArc(c, 0, 0.5, 'Lip', B2, 100, 1500); onArc(c, 0.5, 1, 'TPP', B1, 1800, 1600); draw(c, 100, 3400); }
+      if (k === 2) { onArc(c, 0, 0.5, 'CoA', BA, 100, 1500); onArc(c, 0.5, 1, 'Lip', B2, 1800, 1600); draw(c, 100, 3400); }
+      if (k === 3) { fly(mid, [180, Y4 + 10], 'e⁻', BE, 1100, 900); onArc(c, 0.5, 1, 'e⁻', BE, 1800, 1600); onArc(c, 0.5, 1, 'e⁻', BE, 2000, 1600); draw(c, 100, 3600); }
     }
     engine(box, {
       H: function (full) { return full ? 640 : 540; }, label: 'Animation der oxidativen Decarboxylierung in der Matrix',
