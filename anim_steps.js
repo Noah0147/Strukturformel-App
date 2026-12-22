@@ -560,9 +560,9 @@
   _('<b>Acetyl-CoA</b> geht in den Citratzyklus. <b>NADH</b> gibt seine Elektronen an die Atmungskette. <b>CO₂</b> wird ausgeatmet.', '<b>Acetyl-CoA</b> enters the citric acid cycle. <b>NADH</b> passes its electrons to the respiratory chain. <b>CO₂</b> is exhaled.');
   _('Punkte = C-Atome · blau: wird zur Acetylgruppe', 'Dots = C atoms · blue: becomes the acetyl group'); _('Citratzyklus', 'Citric acid cycle');
   PA.mountPdh = function (box) {
-    var AX = 180, POS, S, TOP, Y4, pop, cd, ho, rows, tags, cofs, fx, intro, flow, anims = [], r4 = [], r4a;
+    var AX = 180, pkL, POS, S, TOP, Y4, pop, cd, ho, rows, tags, cofs, fx, intro, flow, anims = [], r4 = [], r4a;
     function T2(i) { return i === 0 ? 1500 : i >= 5 ? 2150 : 450 + 4200 + 50; }
-    function stopFx() { anims.forEach(function (a) { try { a.cancel(); } catch (e) {} }); anims = []; if (fx) while (fx.firstChild) fx.removeChild(fx.firstChild); }
+    function stopFx() { anims.forEach(function (a) { try { a.cancel(); } catch (e) {} }); anims = []; if (fx) while (fx.firstChild) fx.removeChild(fx.firstChild); if (pkL) while (pkL.firstChild) pkL.removeChild(pkL.firstChild); }
     function an(el, kf, o) { if (!el.animate) return; anims.push(el.animate(kf, o)); }
     function trp(p) { return 'translate(' + p[0].toFixed(1) + 'px,' + p[1].toFixed(1) + 'px)'; }
     function fly(from, to, lab, cl, t0, dur) {
@@ -652,14 +652,26 @@
     function travel(k) {
       stopFx();
       if (!fx || !fx.animate || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
-      var D = 4200, tv = mk('g', {}, fx), ga = mk('g', {}, tv), gb = mk('g', {}, tv), a, b, mid;
-      if (k < 3) { a = POS[k]; b = POS[k + 1]; rowChip(ga, k); rowChip(gb, k + 1); }
-      else { a = [r4[0].x, Y4]; b = [r4[1].x, Y4]; chip(ga, T('Liponamid-(SH)₂'), 'e2'); chip(gb, T('Liponamid'), 'e2'); }
+      var D = 4200, pk = pkL, tv = mk('g', {}, fx), ga = mk('g', {}, tv), gb = mk('g', {}, tv), a, b, mid, ca, cb2;
+      if (k < 3) { a = POS[k]; b = POS[k + 1]; ca = rowChip(ga, k); cb2 = rowChip(gb, k + 1); }
+      else { a = [r4[0].x, Y4]; b = [r4[1].x, Y4]; ca = chip(ga, T('Liponamid-(SH)₂'), 'e2'); cb2 = chip(gb, T('Liponamid'), 'e2'); }
       mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-      an(tv, [{ transform: trp(a) }, { transform: trp(b) }], { duration: D, easing: 'ease-in-out', fill: 'both' });
-      an(ga, [{ opacity: 1 }, { opacity: 1, offset: 0.42 }, { opacity: 0, offset: 0.58 }, { opacity: 0 }], { duration: D, fill: 'both' });
-      an(gb, [{ opacity: 0 }, { opacity: 0, offset: 0.42 }, { opacity: 1, offset: 0.58 }, { opacity: 1 }], { duration: D, fill: 'both' });
-      if (tags[k]) an(tags[k], [{ transform: 'scale(1)' }, { transform: 'scale(1)', offset: 0.35 }, { transform: 'scale(1.15)', offset: 0.5 }, { transform: 'scale(1)', offset: 0.7 }, { transform: 'scale(1)' }], { duration: D });
+      /* Das Substrat bleibt im Enzym stehen: das Enzym rückt heran, beide leuchten in der Enzymfarbe, das Produkt entsteht dort */
+      var n = [1, 2, 2, 3][k], hw = Math.max(ca.w, cb2.w) / 2, ease = 'cubic-bezier(.45,0,.3,1)';
+      an(tv, [{ transform: trp(a), offset: 0, easing: ease }, { transform: trp(mid), offset: 0.3 }, { transform: trp(mid), offset: 0.64, easing: ease }, { transform: trp(b), offset: 1 }], { duration: D, fill: 'both' });
+      an(ga, [{ opacity: 1 }, { opacity: 1, offset: 0.42 }, { opacity: 0, offset: 0.52 }, { opacity: 0 }], { duration: D, fill: 'both' });
+      an(gb, [{ opacity: 0 }, { opacity: 0, offset: 0.42 }, { opacity: 1, offset: 0.52 }, { opacity: 1 }], { duration: D, fill: 'both' });
+      var pw = 2 * hw + 18, pr = mk('rect', { x: mid[0] - pw / 2, y: mid[1] - 20, width: pw, height: 40, rx: 20, fill: EC[n][0], stroke: EC[n][1], 'stroke-width': 1.8 }, pk);
+      pr.style.opacity = 0;
+      an(pr, [{ opacity: 0 }, { opacity: 0, offset: 0.24 }, { opacity: 1, offset: 0.32 }, { opacity: 1, offset: 0.6 }, { opacity: 0, offset: 0.7 }, { opacity: 0 }], { duration: D, fill: 'both' });
+      var tg = tags[k];
+      if (tg) {
+        var rr = tg.querySelector('rect'), rx = +rr.getAttribute('x'), rw = +rr.getAttribute('width'), ry = +rr.getAttribute('y'), rh = +rr.getAttribute('height'), dx, dy;
+        if (k < 3) { dx = rx > AX ? mid[0] + hw + 14 - rx : mid[0] - hw - 14 - (rx + rw); dy = mid[1] - (ry + rh / 2); }
+        else { dx = mid[0] - (rx + rw / 2); dy = mid[1] - 21 - (ry + rh); }
+        var t0 = 'translate(0px,0px)', t1 = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px)';
+        an(tg, [{ transform: t0, offset: 0, easing: ease }, { transform: t0, offset: 0.08, easing: ease }, { transform: t1, offset: 0.3 }, { transform: t1 + ' scale(1.06)', offset: 0.46 }, { transform: t1, offset: 0.6, easing: ease }, { transform: t0, offset: 0.86 }, { transform: t0 }], { duration: D, fill: 'both' });
+      }
       var c = cofs[k];
       /* Kugel läuft genau auf dem Kofaktor-Bogen; der Bogen zeichnet sich dabei mit, die Kapsel erscheint, wenn die Kugel ankommt */
       function onArc(o, f0, f1, lab, cl, t0, dur) {
@@ -702,6 +714,7 @@
         pop = popup(svg, full ? 84 : 58);
         flow = mk('g', { class: 'sa-pdhf' }, svg);
         for (k = 0; k < 3; k++) mk('path', { d: 'M' + AX + ' ' + (POS[k][1] + 14) + 'V' + (POS[k + 1][1] - 15) + 'm-5 -7 5 7 5 -7', fill: 'none', class: 'sa-ar' }, flow);
+        pkL = mk('g', {}, flow); /* Leuchten des Enzyms liegt hinter Pfeilen und Kapseln */
         RW.forEach(function (r, m) { var o = mk('g', { transform: 'translate(' + POS[m][0] + ' ' + POS[m][1] + ')' }, flow), a = mk('g', { class: 'sa-n' }, o); rowChip(a, m); rows.push(a); });
         /* Regeneration des Liponamids (E3) als eigene Zeile unten */
         var w4a = Math.round(T('Liponamid-(SH)₂').length * 6.3 + 18), w4b = Math.round(T('Liponamid').length * 6.3 + 18), xa = 30 + w4a / 2, xb = 330 - w4b / 2;
