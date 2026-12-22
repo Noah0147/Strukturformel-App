@@ -279,7 +279,7 @@
     function S(p) { return [ox + p[0] * sc, oy + p[1] * sc]; } /* Welt → Bühne */
     var top = mk('g', {}, g); /* Schilder und Kapseln in Bühnenkoordinaten, gleich groß wie in der Bilanz */
     function lbl(t, p, a) { var c = S(p), e = tx(top, c[0], c[1], T(t), 'sa-hl3'); e.style.textAnchor = a || 'middle'; e.style.opacity = 0; return e; }
-    var lC = lbl('Cytosol', [338, 208], 'end'), lM = lbl('Mitochondrium', [180, 396]);
+    var lC = pdh ? lbl('Cytosol', [36, 64], 'start') : lbl('Cytosol', [338, 208], 'end'), lM = lbl('Mitochondrium', [180, 396]);
     function tag(t, p) {
       var q = mk('g', { class: 'sa-hot' }, top), s2 = T(t), w = s2.length * 5.9 + 14, c = S(p);
       mk('rect', { x: c[0] - w / 2, y: c[1] - 10, width: w, height: 20, rx: 10, fill: '#fff', stroke: '#0F6E64', 'stroke-width': 1.4 }, q); tx(q, c[0], c[1] + 3.5, s2, 'ov3t');
@@ -295,7 +295,7 @@
       return { el: w, from: [o.x, o.y] };
     });
     var a0 = S(CL[2]), nA = tx(top, a0[0] + 60, a0[1] + 4, T('→ Energie für die Zelle'), 'sa-hl2'); nA.style.textAnchor = 'start'; nA.style.opacity = 0;
-    if (pdh) { nA.style.display = 'none'; var cq2 = S([300, 172]); var nC2 = tx(top, cq2[0], cq2[1], T('→ wird ausgeatmet'), 'sa-hl2'); nC2.style.opacity = 0; }
+    if (pdh) { nA.style.display = 'none'; var cq2 = S([150, 124]); var nC2 = tx(top, cq2[0] + 24, cq2[1] + 4, T('→ wird ausgeatmet'), 'sa-hl2'); nC2.style.textAnchor = 'start'; nC2.style.opacity = 0; }
     if (tca) { nA.style.display = 'none';
       var gq = S(CL[3]); var nG = tx(top, gq[0] + 22, gq[1] + 4, T('→ wird zu ATP'), 'sa-hl2'); nG.style.textAnchor = 'start'; nG.style.opacity = 0;
       var cq = S([300, 172]); var nC = tx(top, cq[0], cq[1], T('→ wird ausgeatmet'), 'sa-hl2'); nC.style.opacity = 0; }
@@ -344,7 +344,7 @@
       A(C[2].el, [{ filter: 'none' }, { filter: 'drop-shadow(0 0 6px rgba(31,157,85,.85))' }], 7700, 600, { fw: 1 });
       fade(tEtc, 7600);
       /* 3) CO₂ verlässt Mitochondrium und Zelle */
-      A(C[1].el, [{ transform: P(S(CL[1])) }, { transform: P(S([170, 214])), offset: 0.45 }, { transform: P(S([300, 150])) }], 8600, 2600, { fw: 1 });
+      A(C[1].el, [{ transform: P(S(CL[1])) }, { transform: P(S([170, 214])), offset: 0.5 }, { transform: P(S([150, 124])) }], 8600, 2600, { fw: 1 });
       fade(nC2, 11000);
     }
     function start() {
@@ -550,7 +550,7 @@
   /* Farben der drei Untereinheiten, im Schema und im Fließschema gleich */
   var EC = { 1: ['#F1EBFF', '#7C4DFF', '#5B32D6'], 2: ['#FDE8F3', '#D6409F', '#A8287A'], 3: ['#E0F5F1', '#0F9D8A', '#0B7466'] };
   var PDF = [[_('Pyruvat', 'Pyruvate'), 'C₃'], [_('Hydroxyethyl-TPP', 'Hydroxyethyl-TPP'), 'C₂'], [_('Acetyl-Liponamid', 'Acetyl-lipoamide'), 'C₂'], [_('Acetyl-CoA', 'Acetyl-CoA'), 'C₂'],
-    [_('Liponamid-(SH)₂', 'Lipoamide-(SH)₂'), _('reduziert', 'reduced')], [_('Liponamid', 'Lipoamide'), _('wieder bereit', 'ready again')]];
+    [_('Liponamid-(SH)₂', 'Lipoamide-(SH)₂'), ''], [_('Liponamid', 'Lipoamide'), '']];
   _('Pyruvat-Dehydrogenase-Komplex', 'Pyruvate dehydrogenase complex'); _('drei Enzyme, ein Komplex', 'three enzymes, one complex');
   _('Pyruvat-Dehydrogenase', 'Pyruvate dehydrogenase'); _('Dihydrolipoyl-Transacetylase', 'Dihydrolipoyl transacetylase'); _('Dihydrolipoyl-Dehydrogenase', 'Dihydrolipoyl dehydrogenase');
   _('TPP = Thiaminpyrophosphat (Vitamin B₁)', 'TPP = thiamine pyrophosphate (vitamin B₁)'); _('Liponamid (Liponsäure) und Coenzym A', 'Lipoamide (lipoic acid) and coenzyme A');
@@ -600,10 +600,12 @@
       return o;
     }
     function multi(list) { return { set: function (a, b) { list.forEach(function (c) { c.set(a, b); }); }, l: list }; }
+    var EN3 = { 1: ['E1', _('Pyruvat-', 'Pyruvate'), _('Dehydrogenase', 'dehydrogenase')], 2: ['E2', _('Dihydrolipoyl-', 'Dihydrolipoyl'), _('Transacetylase', 'transacetylase')], 3: ['E3', _('Dihydrolipoyl-', 'Dihydrolipoyl'), _('Dehydrogenase', 'dehydrogenase')] };
     function etag(n, x, y, anchor) {
-      var c = EC[n], g = mk('g', { class: 'sa-e sa-ex hid' }, flow), w = 30, rx = anchor === 'start' ? x : anchor === 'end' ? x - w : x - w / 2;
+      var c = EC[n], g = mk('g', { class: 'sa-e sa-ex hid' }, flow), L = EN3[n].map(function (l) { return T(l); });
+      var w = Math.round(Math.max(L[1].length, L[2].length) * 5.6 + 16), h = 40, rx = anchor === 'start' ? x : anchor === 'end' ? x - w : x - w / 2;
       g.style.setProperty('--ec', c[1]); g.style.setProperty('--ecl', c[0]); g.style.setProperty('--ect', c[2]);
-      mk('rect', { x: rx, y: y - 9.5, width: w, height: 19, rx: 9.5 }, g); tx(g, rx + w / 2, y + 3.8, 'E' + n);
+      mk('rect', { x: rx, y: y - h / 2, width: w, height: h, rx: 10 }, g); tx(g, rx + w / 2, y - 7, L[0]).style.fontSize = '11.5px'; tx(g, rx + w / 2, y + 5, L[1]); tx(g, rx + w / 2, y + 16, L[2]);
       return g;
     }
     /* Schema des Komplexes: E2-Kern, außen E1 und E3, dazu die Coenzyme ausgeschrieben */
@@ -625,10 +627,10 @@
       for (k = 0; k < 6; k++) { var a2 = (k * 60 - 90) * Math.PI / 180; unit(1, 92 * Math.cos(a2), 92 * Math.sin(a2), 21, 'E1'); }
       [[0], [180]].forEach(function (q) { var a3 = q[0] * Math.PI / 180; unit(3, 98 * Math.cos(a3), 98 * Math.sin(a3), 15, 'E3'); });
       /* Legende: Name und Coenzyme */
-      var ly = full ? 410 : 350, L = [[1, 'Pyruvat-Dehydrogenase', 'Coenzym:', 'TPP = Thiaminpyrophosphat (Vitamin B₁)'], [2, 'Dihydrolipoyl-Transacetylase', 'Coenzyme:', 'Liponamid (Liponsäure) und Coenzym A'], [3, 'Dihydrolipoyl-Dehydrogenase', 'Coenzyme:', 'FAD (Vitamin B₂) und NAD⁺ (Vitamin B₃)']];
+      var ly = full ? 452 : 372, L = [[1, 'Pyruvat-Dehydrogenase', 'Coenzym:', 'TPP = Thiaminpyrophosphat (Vitamin B₁)'], [2, 'Dihydrolipoyl-Transacetylase', 'Coenzyme:', 'Liponamid (Liponsäure) und Coenzym A'], [3, 'Dihydrolipoyl-Dehydrogenase', 'Coenzyme:', 'FAD (Vitamin B₂) und NAD⁺ (Vitamin B₃)']];
       var leg = [];
       L.forEach(function (e, j) {
-        var c = EC[e[0]], y = ly + j * (full ? 46 : 40), g = mk('g', { class: 'sa-pl' }, intro);
+        var c = EC[e[0]], y = ly + j * (full ? 46 : 38), g = mk('g', { class: 'sa-pl' }, intro);
         mk('rect', { x: 20, y: y - 12, width: 30, height: 20, rx: 10, fill: c[1] }, g); tx(g, 35, y + 2.5, 'E' + e[0], 'sa-pll').setAttribute('fill', '#fff');
         tx(g, 60, y + 2, T(e[1]), 'sa-plt', 'start').setAttribute('fill', c[2]);
         tx(g, 60, y + 17, T(e[2]) + ' ' + T(e[3]), 'sa-pls', 'start');
@@ -636,11 +638,14 @@
       });
       intro.parts = parts; intro.leg = leg;
     }
+    var LD = [1.4, 3.0, 4.6]; /* Zeitpunkte, zu denen E1, E2, E3 vorgestellt werden */
     function introSet(on, ph) {
       intro.style.opacity = on ? 1 : 0; flow.style.opacity = on ? 0 : 1;
       var show = on;
       intro.parts.forEach(function (p, j) { var o = p[0]; o.style.transitionDelay = show ? (p[1] === 2 ? 0.2 + j * 0.02 : p[1] === 1 ? 0.9 + j * 0.05 : 1.8) + 's' : '0s'; o.classList.toggle('on', show); });
-      intro.leg.forEach(function (g, j) { g.style.transitionDelay = show ? (1.2 + j * 1.1) + 's' : '0s'; g.classList.toggle('on', show); });
+      if (show && ph === 0) intro.leg.forEach(function (g) { g.style.transition = 'none'; g.classList.remove('on'); void g.getBoundingClientRect(); g.style.transition = ''; });
+      intro.leg.forEach(function (g, j) { g.style.transitionDelay = show ? LD[j] + 's' : '0s'; g.classList.toggle('on', show); });
+      intro.parts.forEach(function (p) { var e = p[0]; if (show && ph > 0) return; e.style.animation = 'none'; if (show && ph === 0) { void e.getBoundingClientRect(); e.style.animation = 'saBlink' + p[1] + ' .55s ease-in-out ' + (LD[p[1] - 1] + 0.1) + 's 3'; } });
     }
     function geo(full) { S = full ? 100 : 84; TOP = full ? 168 : 128; POS = []; for (var r = 0; r < 4; r++) POS.push([AX, TOP + r * S]); Y4 = Math.round(TOP + 3 * S + (full ? 86 : 72)); }
     function travel(k) {
@@ -690,7 +695,7 @@
         cofs.push(dcof(1, mids[1], ['Liponamid', 'cof'], ['TPP', 'cof'], dy));
         cofs.push(dcof(-1, mids[2], ['CoA-SH', 'coa'], ['Liponamid-(SH)₂', 'cof'], dy));
         var cb = cof(flow, 'B', 180, Y4, ['NAD⁺', 'nad'], ['NADH', 'nadh']); cofs.push(cb);
-        tags.push(etag(1, AX - 9, mids[0] + 12, 'end'), etag(2, AX - 9, mids[1], 'end'), etag(2, AX + 9, mids[2], 'start'), etag(3, 180, Y4 - 17, 'middle'));
+        tags.push(etag(1, AX + 72, mids[0] - 20, 'start'), etag(2, AX - 72, mids[1], 'end'), etag(2, AX + 72, mids[2], 'start'), etag(3, 180, Y4 - 32, 'middle'));
         fx = mk('g', { class: 'sa-fx' }, flow);
         drawIntro(full);
         cd = card(svg, full ? 110 : 84, HH - 14, 'Bilanz pro Pyruvat', [['Pyruvat', 'pyr', 3], ['NAD⁺', 'nad'], ['CoA-SH', 'coa']], [['Acetyl-CoA', 'ac', 2], ['CO₂', 'co2', 1], ['NADH', 'nadh']], 'pro Glucose läuft das 2-mal ab');
@@ -714,7 +719,7 @@
         if (i === 6 && ph >= 1) cd.dim(); else cd.undim();
         if (k >= 0 && !bil && ph === 1) travel(k); else stopFx();
         if (bil) pop.hide();
-        else if (i === 0) pop.set('Pyruvat-Dehydrogenase-Komplex', 'drei Enzyme, ein Komplex', ph === 0);
+        else if (i === 0) pop.set('Pyruvat-Dehydrogenase-Komplex', '', ph === 0);
         else if (ph < 2) pop.set(PDF[k === 3 ? 4 : k][0], PDF[k === 3 ? 4 : k][1], false);
         else pop.set(PDF[k === 3 ? 5 : k + 1][0], PDF[k === 3 ? 5 : k + 1][1], true);
       }
