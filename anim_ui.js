@@ -202,6 +202,7 @@
 
     function setVB(v) { z.setAttribute('viewBox', v.join(' ')); }
     function enter() {
+      if (box._capG && box._capG.parentNode) box._capG.parentNode.removeChild(box._capG); box._capG = null;
       cancelAnimationFrame(raf); clearTimeout(tmr); zooming = false;
       anim.set(false);
       var first = steps.querySelector('[data-s="0"]'); if (first) first.click();
@@ -233,6 +234,23 @@
     function zdel() { return typeof box._zd === 'function' ? box._zd() : 500; }
     function zoom() {
       if (zooming) return; zooming = true; cams(); zt0 = performance.now(); if (box._vo) box._vo.play(0, 0);
+      /* Einleitungsfrage Wort für Wort einblenden, solange die Übersicht noch steht */
+      var cp = typeof box._cap === 'function' ? box._cap() : null, capG = null;
+      if (cp && z.animate) {
+        var vb = z.getAttribute('viewBox').split(/[ ,]+/).map(Number), uu = vb[2] / 360, fs = 31 * uu, lh = 39 * uu, maxW = 300 * uu, sp = 8 * uu;
+        capG = mk('g', { class: 'pa-zcap' }, z); var ws = [], lines = [[]], lw = [0];
+        cp.w.forEach(function (w, j) {
+          var t = mk('text', { 'font-size': fs.toFixed(2), 'stroke-width': (4 * uu).toFixed(2), class: j >= cp.hi ? 'hi' : '' }, capG); t.textContent = w;
+          var wl = t.getComputedTextLength ? t.getComputedTextLength() : w.length * fs * 0.55, L = lines.length - 1;
+          if (lw[L] > 0 && lw[L] + sp + wl > maxW) { lines.push([]); lw.push(0); L++; }
+          lines[L].push([t, wl]); lw[L] += (lw[L] > 0 ? sp : 0) + wl; ws.push(t);
+        });
+        var y0 = vb[1] + vb[3] * 0.165;
+        lines.forEach(function (ln, L) { var x = vb[0] + vb[2] / 2 - lw[L] / 2; ln.forEach(function (q) { q[0].setAttribute('x', x.toFixed(2)); q[0].setAttribute('y', (y0 + L * lh).toFixed(2)); x += q[1] + sp; }); });
+        ws.forEach(function (t, j) { t.style.opacity = 0; t.animate([{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'scale(1.12)', offset: 0.6 }, { opacity: 1, transform: 'scale(1)' }], { delay: Math.max(0, cp.t[j] * 1000 - 60), duration: 340, easing: 'cubic-bezier(.3,1.3,.5,1)', fill: 'both' }); });
+        capG.animate([{ opacity: 1 }, { opacity: 0 }], { delay: zdel() + 150, duration: 400, fill: 'both' });
+      }
+      box._capG = capG;
       var t0 = null, ms = 2200, go = false;
       function fr(ts) {
         if (!box.isConnected || !zooming) return; if (t0 == null) t0 = ts + zdel(); /* kurzer Moment Ruhe vor dem Zoom (mit Sprecher: bis „In der Matrix“) */

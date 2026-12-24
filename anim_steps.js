@@ -716,6 +716,7 @@
       if (k === 2) { onArc(c, 0, 0.38, 'CoA', BA, 100, 1300); onArc(c, 0.62, 1, 'Lip', B2, 2900, 1100); draw(c, 100, 4000); }
       if (k === 3) { onArc(c, 0.6, 1, 'e⁻', BE, 2400, 1300); onArc(c, 0.6, 1, 'e⁻', BE, 2650, 1300); draw(c, 100, 3800); }
     }
+    box._cap = function () { return von() ? { w: ['Was', 'passiert', 'eigentlich', 'bei', 'der', 'oxidativen', 'Decarboxylierung?'], t: [0.06, 0.26, 0.6, 1.03, 1.18, 1.36, 1.9], hi: 5 } : null; };
     box._rest = 2200; box._zd = function () { return von() ? 3350 : 500; };
     engine(box, {
       H: function (full) { return full ? 640 : 540; }, label: 'Animation der oxidativen Decarboxylierung in der Matrix',
