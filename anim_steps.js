@@ -561,6 +561,7 @@
   _('<b>Acetyl-CoA</b> geht in den Citratzyklus. <b>NADH</b> gibt seine Elektronen an die Atmungskette. <b>CO₂</b> wird ausgeatmet.', '<b>Acetyl-CoA</b> enters the citric acid cycle. <b>NADH</b> passes its electrons to the respiratory chain. <b>CO₂</b> is exhaled.');
   _('Punkte = C-Atome · blau: wird zur Acetylgruppe', 'Dots = C atoms · blue: becomes the acetyl group'); _('Citratzyklus', 'Citric acid cycle');
   _('Oxidative Decarboxylierung', 'Oxidative decarboxylation');
+  _('→ wird ausgeatmet', '→ exhaled');
   PA.mountPdh = function (box) {
     var AX = 180, pkL, arr = [], POS, S, TOP, Y4, pop, cd, ho, rows, tags, cofs, fx, intro, flow, anims = [], r4 = [], r4a;
     var EN = !!(window.I18N && I18N.lang === 'en');
