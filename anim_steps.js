@@ -563,8 +563,9 @@
   _('Oxidative Decarboxylierung', 'Oxidative decarboxylation');
   PA.mountPdh = function (box) {
     var AX = 180, pkL, arr = [], POS, S, TOP, Y4, pop, cd, ho, rows, tags, cofs, fx, intro, flow, anims = [], r4 = [], r4a;
-    if (PA.voice && !(window.I18N && I18N.lang === 'en')) box._vo = PA.voice('pdh-de', [7.68, 21.95, 5.58, 7.09, 6.81, 7.40, 7.75, 12.74]);
-    var TF = 1, VLD = [3.58, 10.33, 16.43], VHT = [3200, 6700, 10700];
+    var EN = !!(window.I18N && I18N.lang === 'en');
+    if (PA.voice) box._vo = EN ? PA.voice('pdh-en', [7.86, 22.14, 6.24, 6.52, 6.79, 7.58, 8.04, 12.67]) : PA.voice('pdh-de', [7.68, 21.95, 5.58, 7.09, 6.81, 7.40, 7.75, 12.74]);
+    var TF = 1, VLD = EN ? [3.86, 10.29, 16.16] : [3.58, 10.33, 16.43], VHT = EN ? [3200, 7100, 10800] : [3200, 6700, 10700];
     function von() { return !!(box._vo && box._vo.on()); }
     /* Dauer der Wanderung folgt der Erklärung, damit Bild und Ton zusammenpassen */
     function DD(k) { return von() ? Math.max(4200, Math.min(6000, box._vo.d[k + 2] * 750)) : 4200; }
@@ -716,7 +717,7 @@
       if (k === 2) { onArc(c, 0, 0.38, 'CoA', BA, 100, 1300); onArc(c, 0.62, 1, 'Lip', B2, 2900, 1100); draw(c, 100, 4000); }
       if (k === 3) { onArc(c, 0.6, 1, 'e⁻', BE, 2400, 1300); onArc(c, 0.6, 1, 'e⁻', BE, 2650, 1300); draw(c, 100, 3800); }
     }
-    box._cap = function () { return von() ? { w: ['Was', 'passiert', 'eigentlich', 'bei', 'der', 'oxidativen', 'Decarboxylierung?'], t: [0.06, 0.26, 0.6, 1.03, 1.18, 1.36, 1.9], hi: 5 } : null; };
+    box._cap = function () { return !von() ? null : EN ? { w: ['What', 'actually', 'happens', 'during', 'oxidative', 'decarboxylation?'], t: [0.03, 0.25, 0.51, 0.95, 1.24, 1.63], hi: 4 } : { w: ['Was', 'passiert', 'eigentlich', 'bei', 'der', 'oxidativen', 'Decarboxylierung?'], t: [0.06, 0.26, 0.6, 1.03, 1.18, 1.36, 1.9], hi: 5 }; };
     box._rest = 2200; box._zd = function () { return von() ? 3350 : 500; };
     engine(box, {
       H: function (full) { return full ? 640 : 540; }, label: 'Animation der oxidativen Decarboxylierung in der Matrix',
