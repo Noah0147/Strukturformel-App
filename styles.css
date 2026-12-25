@@ -880,3 +880,8 @@ body.rec .pa.pa-full { padding: 0 !important; }
 .pa-zcap text.hi { fill: #6D28D9; }
 .sa-schl { font: 800 13px system-ui, sans-serif; fill: #334155; }
 .sa-arc.sa-arcz.on { stroke: #7C4DFF; }
+.sa-n.mk .sa-l1 { fill: #D97706; font-weight: 900; }
+.sa-mnl text { font-weight: 800; fill: #1E293B; transition: opacity .5s ease; }
+.sa-mnl text .sa-l1 { fill: #D97706; }
+.sa-mnl text.f { opacity: .35; }
+.sa-mnl text.cur { fill: #B45309; }
