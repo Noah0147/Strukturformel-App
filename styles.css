@@ -878,3 +878,5 @@ body.rec .pa.pa-full { padding: 0 !important; }
 .sa-fd { transition: opacity .7s ease; }
 .pa-zcap text { font-weight: 800; fill: #1E293B; paint-order: stroke; stroke: rgba(255,255,255,.9); stroke-linejoin: round; transform-box: fill-box; transform-origin: center; }
 .pa-zcap text.hi { fill: #6D28D9; }
+.sa-schl { font: 800 13px system-ui, sans-serif; fill: #334155; }
+.sa-arc.sa-arcz.on { stroke: #7C4DFF; }
