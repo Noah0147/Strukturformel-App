@@ -881,10 +881,10 @@
       { i: [['NAD⁺', 'nad']], o: [['NADH', 'nadh']], x: ['CO₂', 'co2'] }, { i: [['NAD⁺ + CoA', 'nad']], o: [['NADH', 'nadh']], x: ['CO₂', 'co2'] },
       { i: [['GDP + Pᵢ', 'adp']], o: [['GTP', 'atp'], ['CoA-SH', 'coa']] }, { i: [['FAD', 'fad']], o: [['FADH₂', 'fadh']] }, { i: [['H₂O', 'h2o']], o: [] }, { i: [['NAD⁺', 'nad']], o: [['NADH', 'nadh']] }];
     var EN = !!(window.I18N && I18N.lang === 'en');
-    if (PA.voice && !EN) box._vo = PA.voice('tca-de', [30.45, 7.24, 3.39, 7.13, 8.59, 6.03, 8.24, 3.28, 7.73, 9.76, 17.55]);
+    if (PA.voice && !EN) box._vo = PA.voice('tca-de', [33.25, 7.24, 3.39, 7.13, 8.59, 6.03, 8.24, 3.28, 7.73, 9.76, 18.53]);
     function von() { return !!(box._vo && box._vo.on()); }
     /* Zeitpunkte im Schema (s nach Ende des Zooms), passend zur Einleitung */
-    var SCHT = { out: [3.28, 4.48, 5.88, 7.48], oaa: 9.78, w0: 13.89, wd: [0, 0.45, 0.8, 1.26, 1.46, 1.8, 2.01, 2.3], p1: 15.9, rows: [16.91, 17.78, 18.85, 20.36, 21.58, 22.66, 23.45, 24.31] };
+    var SCHT = { out: [5.68, 7.08, 8.48, 10.08], oaa: 3.38, w0: 16.69, wd: [0, 0.45, 0.8, 1.26, 1.46, 1.8, 2.01, 2.3], p1: 19.4, rows: [19.71, 20.58, 21.65, 23.16, 24.38, 25.46, 26.25, 27.11] };
     var HTT = [3200, 8300, 10870, 15360];
     function DT(k) { var b = k === 0 || k === 4 ? 4200 : 3600; return von() ? Math.max(b, Math.min(6000, box._vo.d[k + 1] * 700)) : b; }
     var OFF0 = 1700; /* Schema aus (0,5 s), Zyklus ein (0,7 s), dann 0,5 s Ruhe vor dem ersten Schritt */
