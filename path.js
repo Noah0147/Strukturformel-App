@@ -507,7 +507,12 @@
   ];
   var view = 'root', grp = null;
   function pIndex(id) { for (var i = 0; i < P.length; i++) if (P[i].id === id) return i; return -1; }
-  function tile(attr, thumb, name, sub) { return '<button type="button" class="ptile" ' + attr + '>' + (THUMB[thumb] || '') + '<span class="pt-txt"><span class="pt-n">' + esc(name) + '</span></span></button>'; }
+  /* Vorschaubilder wie die Video-Thumbnails (Titel steht schon im Bild) */
+  var IMG = { glykolyse: 1, pdh: 1, citratzyklus: 1, atmungskette: 1, ueberblick: 1 };
+  function tile(attr, thumb, name, sub) {
+    if (IMG[thumb]) return '<button type="button" class="ptile pimg" aria-label="' + esc(name) + '" ' + attr + '><img src="thumbs/' + thumb + '-' + (I18N.lang === 'en' ? 'en' : 'de') + '.jpg" alt="" width="360" height="640" loading="lazy" decoding="async"></button>';
+    return '<button type="button" class="ptile" ' + attr + '>' + (THUMB[thumb] || '') + '<span class="pt-txt"><span class="pt-n">' + esc(name) + '</span></span></button>';
+  }
   function showHub(level) {
     view = level; bar.hidden = true; body.hidden = true; hub.hidden = false;
     if (level === 'root') {
