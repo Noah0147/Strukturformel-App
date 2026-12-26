@@ -940,7 +940,7 @@
         sch.rows.push(row);
       });
     }
-    var schDone = false, schT0 = 0;
+    var schDone = false, schT0 = 0, popT = 0;
     function schSet(on, ph) {
       if (on && ph === 0) schT0 = performance.now();
       var pb = document.getElementById('pa-play'); if (on && ph >= 1 && pb && pb.textContent === T('Pause') && performance.now() - schT0 > 150) schDone = true; /* nur beim echten Abspielen */
@@ -948,14 +948,16 @@
       /* erst das Schema ausblenden, dann den Zyklus einblenden */
       flow.style.transitionDelay = show ? '0s' : '.5s'; sch.style.transition = 'opacity .5s ease';
       mnw.forEach(function (w) { w.style.opacity = ''; }); sch.style.opacity = show ? 1 : 0; flow.style.opacity = show ? 0 : 1;
-      if (!show) return; /* beim Ausblenden den letzten Stand stehen lassen */
+      if (!show) { (sch.wan || []).forEach(function (a) { try { a.cancel(); } catch (e) {} }); sch.wan = []; return; } /* Schema behält beim Ausblenden seinen Stand, die Merkwörter folgen wieder ihrem Zustand */
       sch.an.forEach(function (a) { try { a.cancel(); } catch (e) {} }); sch.an = [];
       if (!sch.animate || ph !== 0) return;
       function A2(el, kf, d, t) { sch.an.push(el.animate(kf, { delay: d, duration: t, fill: 'both', easing: 'ease-in-out' })); }
+      (sch.wan || []).forEach(function (a) { try { a.cancel(); } catch (e) {} }); sch.wan = [];
+      function A2w(el, kf, d, t) { var x = el.animate(kf, { delay: d, duration: t, fill: 'both', easing: 'ease-in-out' }); sch.wan.push(x); sch.an.push(x); }
       A2(sch.a, [{ opacity: 0, transform: 'translateY(-10px)' }, { opacity: 1, transform: 'none' }], 100, 600);
       A2(sch.ain, [{ opacity: 0 }, { opacity: 1 }], 500, 400);
       A2(sch.cyc, [{ opacity: 0 }, { opacity: 1 }], 500, 600);
-      mnw.forEach(function (w, k) { A2(w, [{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'scale(1.12)', offset: 0.6 }, { opacity: 1, transform: 'scale(1)' }], 3000 + k * 260, 340); });
+      mnw.forEach(function (w, k) { A2w(w, [{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'scale(1.12)', offset: 0.6 }, { opacity: 1, transform: 'scale(1)' }], 3000 + k * 260, 340); });
       A2(sch.lab, [{ opacity: 0 }, { opacity: 1 }], 900, 500);
       sch.outs.forEach(function (q, k) { A2(q, [{ opacity: 0, transform: 'translateX(-8px)' }, { opacity: 1, transform: 'none' }], 1400 + k * 280, 450); });
       A2(sch.o, [{ opacity: 0 }, { opacity: 1 }], 2600, 500);
@@ -1111,11 +1113,13 @@
         ho.set(i >= 9, ph);
         cd.set(bil, i >= 9 ? 2 : ph);
         if (i >= 9 && ph >= 1) cd.dim(); else cd.undim();
+        /* bis die Bilanzkarte deckt, bleibt der Zyklus im Endzustand stehen */
+        var keep = i === 8 && ph < 2; if (keep) { bil = false; i = 7; ph = 2; }
         if (!bil && ph === 1) travel(i); else stopFx();
         function reached(k) { return bil || (k >= 1 ? (i > k - 1 || (i === k - 1 && ph >= 2)) : (i === 7 && ph >= 2)); }
         var curK = bil ? -1 : ph >= 2 ? (i + 1) % 8 : -1;
-        mnw.forEach(function (w, j) { var k = (j + 1) % 8; w.setAttribute('class', i === 0 && ph === 0 ? '' : reached(k) ? (k === curK ? 'on cur' : 'on') : 'f'); });
-        if (curK >= 0 && mnw[(curK + 7) % 8] && mnw[(curK + 7) % 8].animate) mnw[(curK + 7) % 8].animate([{ transform: 'scale(1)' }, { transform: 'scale(1.25)' }, { transform: 'scale(1)' }], { duration: 600, easing: 'ease-out' });
+        mnw.forEach(function (w, j) { var k = (j + 1) % 8; w.setAttribute('class', i === 0 && ph === 0 ? 'sch' : reached(k) ? (k === curK ? 'on cur' : 'on') : 'f'); });
+        if (!keep && curK >= 0 && mnw[(curK + 7) % 8] && mnw[(curK + 7) % 8].animate) mnw[(curK + 7) % 8].animate([{ transform: 'scale(1)' }, { transform: 'scale(1.25)' }, { transform: 'scale(1)' }], { duration: 600, easing: 'ease-out' });
         nodes.forEach(function (a, k) {
           var st;
           if (bil) st = 'p';
@@ -1129,7 +1133,10 @@
         cofs.forEach(function (o, k) { if (o) o.set(bil || k < i ? 'p' : k === i ? 'h' : 'f', ph); });
         tags.forEach(function (g, k) { g.setAttribute('class', 'sa-e ' + (!bil && k === i && ph >= 1 ? 'on' : 'hid')); });
         if (tags[i] && !bil && ph === 1 && tags[i].animate) { var rr = tags[i].querySelector('rect'); rr.animate([{ filter: 'none' }, { filter: 'drop-shadow(0 0 7px #7C4DFF)' }, { filter: 'none' }], { duration: 1100, delay: 250, iterations: 3, easing: 'ease-in-out' }); }
-        if (bil) pop.hide(); else if (i === 0 && ph === 0) pop.set('Citratzyklus', '', true); else if (ph < 2) pop.set(TN[i], TC[i], false); else pop.set(TN[(i + 1) % 8], TC[(i + 1) % 8], true);
+        clearTimeout(popT);
+        if (bil) pop.hide(); else if (i === 0 && ph === 0) pop.set('Citratzyklus', '', true);
+        else if (i === 0 && ph === 1) { pop.hide(); popT = setTimeout(function () { pop.set(TN[0], TC[0], false); }, OFF0 - 250); } /* Oxalacetat ploppt erst mit dem Start der Reaktion */
+        else if (ph < 2) pop.set(TN[i], TC[i], false); else pop.set(TN[(i + 1) % 8], TC[(i + 1) % 8], true);
       }
     });
   };
