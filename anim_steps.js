@@ -933,6 +933,10 @@
         mk('path', { d: 'M' + x0 + ' ' + y + 'H' + (xp - 30) + 'm-7 -5 7 5 -7 5', fill: 'none', class: 'sa-ar' }, q);
         var m = mk('g', { transform: 'translate(' + (xp + 4) + ' ' + y + ')' }, q); mini(m, T(o[0]), o[1]); return q;
       });
+      /* Zum Satz „Acetyl-CoA wird vollständig abgebaut“: Acetyl-CoA erscheint und zerfällt in 2 CO₂ */
+      sch.p0 = mk('g', {}, sch);
+      var a0 = mk('g', { transform: 'translate(180 ' + cy + ') scale(1.6)' }, sch.p0), a1 = mk('g', {}, a0); chip(a1, T('Acetyl-CoA'), 'ac', 'bb'); sch.a0 = a1;
+      sch.co = [-1, 1].map(function (d) { var m0 = mk('g', { transform: 'translate(' + (180 + d * 70) + ' ' + (cy + 56) + ') scale(1.6)' }, sch.p0), m = mk('g', {}, m0); mini(m, T('CO₂'), 'co2'); return m; });
       /* Zweite Phase: jedes Merkwort neben seinem Zwischenprodukt (Citronen → Citrat …) */
       var EN = window.I18N && I18N.lang === 'en', W2 = EN ? ['Can', 'I', 'Keep', 'Selling', 'Substances', 'For', 'Money,', 'Officer?'] : ['Citronen', 'im', 'Koma', 'sind', 'super', 'für', 'meine', 'Oma'];
       sch.p2 = mk('g', {}, sch); sch.rows = [];
@@ -961,6 +965,10 @@
       function A2(el, kf, d, t) { sch.an.push(el.animate(kf, { delay: d, duration: t, fill: 'both', easing: 'ease-in-out' })); }
       (sch.wan || []).forEach(function (a) { try { a.cancel(); } catch (e) {} }); sch.wan = [];
       function A2w(el, kf, d, t) { var x = el.animate(kf, { delay: d, duration: t, fill: 'both', easing: 'ease-in-out' }); sch.wan.push(x); sch.an.push(x); }
+      var V0 = von(), t0 = V0 ? 150 : 100;
+      A2(sch.a0, [{ opacity: 0, transform: 'scale(.5)' }, { opacity: 1, transform: 'scale(1.1)', offset: 0.16 }, { opacity: 1, transform: 'scale(1)', offset: 0.26 }, { opacity: 1, transform: 'scale(1)', offset: 0.59 }, { opacity: 1, transform: 'scale(1.06) rotate(-3deg)', offset: 0.69 }, { opacity: 1, transform: 'scale(1.06) rotate(3deg)', offset: 0.79 }, { opacity: 0, transform: 'scale(.3)' }], t0, 1700);
+      var tc = t0 + 1350, te = V0 ? SCHT.w0 * 1000 - 100 : 2800, Dc = Math.max(1200, te - tc), f1 = 600 / Dc, f2 = 1 - 400 / Dc;
+      sch.co.forEach(function (q, k) { var d = k ? 1 : -1; A2(q, [{ opacity: 0, transform: 'translate(' + (-d * 44) + 'px,-35px) scale(.4)' }, { opacity: 1, transform: 'none', offset: f1 }, { opacity: 1, transform: 'none', offset: f2 }, { opacity: 0, transform: 'none' }], tc, Dc); });
       mnw.forEach(function (w, k) { A2w(w, [{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'scale(1.12)', offset: 0.6 }, { opacity: 1, transform: 'scale(1)' }], von() ? (SCHT.w0 + SCHT.wd[k]) * 1000 - 60 : 300 + k * 260, 340); });
       var V = von();
       /* nach dem Merkspruch: Übersicht ausblenden, Zuordnung Wort für Wort einblenden */
