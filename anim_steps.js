@@ -306,6 +306,7 @@
     function fade(el, delay, dur) { A(el, [{ opacity: 0 }, { opacity: 1 }], delay, dur || 700); }
     function startTca() {
       run = true;
+      var H = ht || [3600, 5600, 8000, 9900];
       var z = 2.0, f = [190, 300], m = [180, (y0 + y1) / 2], ez = 'cubic-bezier(.45,0,.25,1)';
       A(scene, [{ opacity: 0 }, { opacity: 1 }], 0, 900, { e: 'ease' }); A(cov, [{ opacity: 0 }, { opacity: 1 }], 950, 150);
       A(W, [{ transform: 'translate(' + (m[0] - f[0] * z) + 'px,' + (m[1] - f[1] * z) + 'px) scale(' + z + ')' }, { transform: 'translate(' + ox + 'px,' + oy + 'px) scale(' + sc + ')' }], 700, 2400, { e: ez });
@@ -314,19 +315,19 @@
       /* Produkte gleiten von der Bilanz an ihre Plätze in der Matrix */
       C.forEach(function (c, k) { A(c.el, [{ transform: P(c.from), opacity: 1 }, { transform: P(S(CL[k])), opacity: 1 }], 900 + k * 80, 2200, { e: ez }); });
       /* 1) NADH und FADH₂ → Atmungskette in der inneren Membran */
-      A(C[1].el, [{ transform: P(S(CL[1])) }, { transform: P(S([198, 246])) }], 3200, 1700, { fw: 1 });
-      A(C[2].el, [{ transform: P(S(CL[2])) }, { transform: P(S([272, 246])) }], 3350, 1700, { fw: 1 });
-      A(C[1].el, [{ filter: 'none' }, { filter: 'drop-shadow(0 0 6px rgba(31,157,85,.85))' }], 4900, 600, { fw: 1 });
-      A(C[2].el, [{ filter: 'none' }, { filter: 'drop-shadow(0 0 6px rgba(124,77,255,.85))' }], 4900, 600, { fw: 1 });
-      fade(tEtc, 4900);
+      A(C[1].el, [{ transform: P(S(CL[1])) }, { transform: P(S([198, 246])) }], H[0], 1700, { fw: 1 });
+      A(C[2].el, [{ transform: P(S(CL[2])) }, { transform: P(S([272, 246])) }], H[0] + 150, 1700, { fw: 1 });
+      A(C[1].el, [{ filter: 'none' }, { filter: 'drop-shadow(0 0 6px rgba(31,157,85,.85))' }], H[0] + 1700, 600, { fw: 1 });
+      A(C[2].el, [{ filter: 'none' }, { filter: 'drop-shadow(0 0 6px rgba(124,77,255,.85))' }], H[0] + 1700, 600, { fw: 1 });
+      fade(tEtc, H[0] + 1700);
       /* 2) CO₂ verlässt Mitochondrium und Zelle */
-      A(C[0].el, [{ transform: P(S(CL[0])) }, { transform: P(S([170, 214])), offset: 0.5 }, { transform: P(S([150, 124])) }], 5600, 2200, { fw: 1 });
-      fade(nC, 7600);
+      A(C[0].el, [{ transform: P(S(CL[0])) }, { transform: P(S([170, 214])), offset: 0.5 }, { transform: P(S([150, 124])) }], H[1], 2200, { fw: 1 });
+      fade(nC, H[1] + 2000);
       /* 3) CoA-SH wird wieder bei der oxidativen Decarboxylierung gebraucht */
-      A(C[4].el, [{ transform: P(S(CL[4])) }, { transform: P(S(PYR)) }], 8000, 1400, { fw: 1 });
-      fade(tOx, 9300);
+      A(C[4].el, [{ transform: P(S(CL[4])) }, { transform: P(S(PYR)) }], H[2], 1400, { fw: 1 });
+      fade(tOx, H[2] + 1300);
       /* 4) GTP liefert Energie (wird zu ATP) */
-      fade(nG, 9900);
+      fade(nG, H[3]);
     }
     function startPdh() {
       run = true;
@@ -879,7 +880,13 @@
     var CF = [{ i: [['Acetyl-CoA', 'ac'], ['H₂O', 'h2o']], o: [['CoA-SH', 'coa']] }, null,
       { i: [['NAD⁺', 'nad']], o: [['NADH', 'nadh']], x: ['CO₂', 'co2'] }, { i: [['NAD⁺ + CoA', 'nad']], o: [['NADH', 'nadh']], x: ['CO₂', 'co2'] },
       { i: [['GDP + Pᵢ', 'adp']], o: [['GTP', 'atp'], ['CoA-SH', 'coa']] }, { i: [['FAD', 'fad']], o: [['FADH₂', 'fadh']] }, { i: [['H₂O', 'h2o']], o: [] }, { i: [['NAD⁺', 'nad']], o: [['NADH', 'nadh']] }];
-    function DT(k) { return k === 0 || k === 4 ? 4200 : 3600; }
+    var EN = !!(window.I18N && I18N.lang === 'en');
+    if (PA.voice && !EN) box._vo = PA.voice('tca-de', [30.45, 7.24, 3.39, 7.13, 8.59, 6.03, 8.24, 3.28, 7.73, 9.76, 17.55]);
+    function von() { return !!(box._vo && box._vo.on()); }
+    /* Zeitpunkte im Schema (s nach Ende des Zooms), passend zur Einleitung */
+    var SCHT = { out: [3.28, 4.48, 5.88, 7.48], oaa: 9.78, w0: 13.89, wd: [0, 0.45, 0.8, 1.26, 1.46, 1.8, 2.01, 2.3], p1: 15.9, rows: [16.91, 17.78, 18.85, 20.36, 21.58, 22.66, 23.45, 24.31] };
+    var HTT = [3200, 8300, 10870, 15360];
+    function DT(k) { var b = k === 0 || k === 4 ? 4200 : 3600; return von() ? Math.max(b, Math.min(6000, box._vo.d[k + 1] * 700)) : b; }
     var OFF0 = 1700; /* Schema aus (0,5 s), Zyklus ein (0,7 s), dann 0,5 s Ruhe vor dem ersten Schritt */
     function T2(i) { return i >= 8 ? 1500 : 450 + DT(i) + 50 + (i === 0 ? OFF0 : 0); }
     function stopFx() { anims.forEach(function (a) { try { a.cancel(); } catch (e) {} }); anims = []; if (fx) while (fx.firstChild) fx.removeChild(fx.firstChild); }
@@ -957,13 +964,14 @@
       A2(sch.a, [{ opacity: 0, transform: 'translateY(-10px)' }, { opacity: 1, transform: 'none' }], 100, 600);
       A2(sch.ain, [{ opacity: 0 }, { opacity: 1 }], 500, 400);
       A2(sch.cyc, [{ opacity: 0 }, { opacity: 1 }], 500, 600);
-      mnw.forEach(function (w, k) { A2w(w, [{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'scale(1.12)', offset: 0.6 }, { opacity: 1, transform: 'scale(1)' }], 3000 + k * 260, 340); });
+      mnw.forEach(function (w, k) { A2w(w, [{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'scale(1.12)', offset: 0.6 }, { opacity: 1, transform: 'scale(1)' }], von() ? (SCHT.w0 + SCHT.wd[k]) * 1000 - 60 : 3000 + k * 260, 340); });
       A2(sch.lab, [{ opacity: 0 }, { opacity: 1 }], 900, 500);
-      sch.outs.forEach(function (q, k) { A2(q, [{ opacity: 0, transform: 'translateX(-8px)' }, { opacity: 1, transform: 'none' }], 1400 + k * 280, 450); });
-      A2(sch.o, [{ opacity: 0 }, { opacity: 1 }], 2600, 500);
+      var V = von();
+      sch.outs.forEach(function (q, k) { A2(q, [{ opacity: 0, transform: 'translateX(-8px)' }, { opacity: 1, transform: 'none' }], V ? SCHT.out[k] * 1000 : 1400 + k * 280, 450); });
+      A2(sch.o, [{ opacity: 0 }, { opacity: 1 }], V ? SCHT.oaa * 1000 : 2600, 500);
       /* nach dem Merkspruch: Übersicht ausblenden, Zuordnung Wort für Wort einblenden */
-      A2(sch.p1, [{ opacity: 1 }, { opacity: 1, offset: 0.5 }, { opacity: 0 }], 5600, 1400);
-      sch.rows.forEach(function (q, k) { A2(q, [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], 7000 + k * 380, 400); });
+      A2(sch.p1, [{ opacity: 1 }, { opacity: 1, offset: 0.5 }, { opacity: 0 }], V ? SCHT.p1 * 1000 - 700 : 5600, 1400);
+      sch.rows.forEach(function (q, k) { A2(q, [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], V ? SCHT.rows[k] * 1000 - 80 : 7000 + k * 380, 400); });
       if (box._zooming) sch.an.forEach(function (a) { a.pause(); a.currentTime = 0; });
     }
     function onArc(o, f0, f1, lab, cl, t0, dur) {
@@ -1003,7 +1011,8 @@
       if (k === 5) { onArc(c.c, 0.62, 1, 'e⁻', BE, b0, b1); onArc(c.c, 0.62, 1, 'e⁻', BE, b0 + 0.05 * D, b1); draw(c.c, a0, b0 + b1 + 0.05 * D); }
       if (k === 6) onArc(c.c, 0, 0.72, 'H₂O', BW, a0, a1);
     }
-    box._rest = 11500;
+    box._rest = 11500; box._zd = function () { return von() ? 2650 : 500; };
+    box._cap = function () { return !von() ? null : { w: ['Was', 'passiert', 'eigentlich', 'im', 'Citratzyklus?'], t: [0.02, 0.25, 0.62, 1.18, 1.36], hi: 4 }; };
     engine(box, {
       H: H, label: 'Animation des Citratzyklus in der Matrix',
       steps: [['Citrat-Synthase: C₂ + C₄ → C₆', '<b>Acetyl</b> (blaue C) + <b>Oxalacetat</b> (dunkle C) → <b>Citrat</b> (C₆), CoA wird frei.'],
@@ -1019,6 +1028,7 @@
       marks: { 8: '✓', 9: '→' },
       leg: function () { return '<i class="sa-dot"></i>' + T('C aus Oxalacetat') + ' <i class="sa-dot b"></i>' + T('C aus Acetyl-CoA') + '<br>' + T('Im ersten Umlauf gehen die zwei CO₂ aus dem Oxalacetat ab. Die blauen C bleiben im Zyklus und werden erst in späteren Umläufen zu CO₂.'); },
       dur: function (i) { return i === 9 ? 11500 : i >= 8 ? 5500 : T2(i) + 1500; },
+      voDur: function (i, a) { return i === 9 ? Math.max(11500, a + 800) : i === 8 ? Math.max(5500, a + 600) : Math.max(T2(i) + 450, a + 450 + (i === 0 ? OFF0 : 0)); },
       t2: function (i) { return T2(i); },
       build: function (svg, full) {
         stopFx(); nodes = []; arcs = []; cofs = []; tags = []; grays = [];
@@ -1105,7 +1115,7 @@
         svg = root; drawSch(root, full); drawMn(root, full); schDone = false; schT0 = performance.now();
         cd = card(svg, full ? 110 : 90, HH - 14, 'Bilanz pro Acetyl-CoA', [['Acetyl-CoA', 'ac', 'bb'], ['3 NAD⁺', 'nad'], ['FAD', 'fad'], ['GDP + Pᵢ', 'adp'], ['2 H₂O', 'h2o']],
           [['2 CO₂', 'co2', 'd'], ['3 NADH', 'nadh'], ['FADH₂', 'fadh'], ['GTP', 'atp'], ['CoA-SH', 'coa']], 'pro Glucose läuft der Zyklus 2-mal');
-        ho = handoff(svg, cd, full, 'tca');
+        ho = handoff(svg, cd, full, 'tca', von() ? HTT : null);
       },
       apply: function (i, ph) {
         var bil = i >= 8;
