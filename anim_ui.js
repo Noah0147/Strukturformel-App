@@ -202,6 +202,7 @@
 
     function setVB(v) { z.setAttribute('viewBox', v.join(' ')); }
     function enter() {
+      box._zooming = true;
       if (box._capG && box._capG.parentNode) box._capG.parentNode.removeChild(box._capG); box._capG = null;
       cancelAnimationFrame(raf); clearTimeout(tmr); zooming = false;
       anim.set(false);
@@ -218,6 +219,7 @@
       if (box._sync) box._sync();
     }
     function leave(playAfter) {
+      box._zooming = false;
       cancelAnimationFrame(raf); clearTimeout(tmr); zooming = false;
       if (!on) { if (playAfter) anim.set(true); return; }
       on = false;

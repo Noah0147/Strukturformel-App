@@ -885,3 +885,5 @@ body.rec .pa.pa-full { padding: 0 !important; }
 .sa-mnl text .sa-l1 { fill: #D97706; }
 .sa-mnl text.f { opacity: .35; }
 .sa-mnl text.cur { fill: #B45309; }
+.sa-pw { font: 800 15px system-ui, sans-serif; fill: #1E293B; }
+.sa-pw .sa-l1 { fill: #D97706; }

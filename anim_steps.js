@@ -880,9 +880,11 @@
       { i: [['NAD⁺', 'nad']], o: [['NADH', 'nadh']], x: ['CO₂', 'co2'] }, { i: [['NAD⁺ + CoA', 'nad']], o: [['NADH', 'nadh']], x: ['CO₂', 'co2'] },
       { i: [['GDP + Pᵢ', 'adp']], o: [['GTP', 'atp'], ['CoA-SH', 'coa']] }, { i: [['FAD', 'fad']], o: [['FADH₂', 'fadh']] }, { i: [['H₂O', 'h2o']], o: [] }, { i: [['NAD⁺', 'nad']], o: [['NADH', 'nadh']] }];
     function DT(k) { return k === 0 || k === 4 ? 4200 : 3600; }
-    function T2(i) { return i >= 8 ? 1500 : 450 + DT(i) + 50; }
+    var OFF0 = 1700; /* Schema aus (0,5 s), Zyklus ein (0,7 s), dann 0,5 s Ruhe vor dem ersten Schritt */
+    function T2(i) { return i >= 8 ? 1500 : 450 + DT(i) + 50 + (i === 0 ? OFF0 : 0); }
     function stopFx() { anims.forEach(function (a) { try { a.cancel(); } catch (e) {} }); anims = []; if (fx) while (fx.firstChild) fx.removeChild(fx.firstChild); }
-    function an(el, kf, o) { if (!el.animate) return; anims.push(el.animate(kf, o)); }
+    var aOff = 0;
+    function an(el, kf, o) { if (!el.animate) return; if (aOff) { o = Object.assign({}, o); o.delay = (o.delay || 0) + aOff; if (!o.fill) o.fill = 'both'; } anims.push(el.animate(kf, o)); }
     function trp(p) { return 'translate(' + p[0].toFixed(1) + 'px,' + p[1].toFixed(1) + 'px)'; }
     function fly(from, to, lab, cl, t0, dur) {
       var g = mk('g', { class: 'sa-fl' }, fx), r = lab.length > 2 ? 11 : 8;
@@ -908,36 +910,59 @@
     }
     function drawSch(root, full) {
       sch = mk('g', { class: 'sa-fd' }, root); sch.an = [];
-      var cx = 150, cy = full ? 330 : 300, r = full ? 62 : 54, g = mk('g', {}, sch);
+      var cx = 150, cy = full ? 330 : 300, r = full ? 62 : 54, sg1 = mk('g', {}, sch), g = mk('g', {}, sg1); sch.p1 = sg1; sch.cyc = g;
       sch.ring = mk('path', { d: 'M' + (cx + r * Math.sin(0.35)).toFixed(1) + ' ' + (cy - r * Math.cos(0.35)).toFixed(1) + ' A' + r + ' ' + r + ' 0 1 1 ' + (cx - r * Math.sin(0.35)).toFixed(1) + ' ' + (cy - r * Math.cos(0.35)).toFixed(1), fill: 'none', stroke: '#94A3B8', 'stroke-width': 2.4, 'stroke-linecap': 'round', pathLength: 1 }, g);
       /* Spitze am Ende des Bogens (oben links), zeigt im Uhrzeigersinn weiter */
       var th = -0.35, hx = cx + r * Math.sin(th), hy = cy - r * Math.cos(th), tvx = Math.cos(th), tvy = Math.sin(th);
       function bp(q) { var c = Math.cos(q), sn = Math.sin(q), bx = -tvx * c + tvy * sn, by = -tvx * sn - tvy * c; return (hx + 9 * bx).toFixed(1) + ' ' + (hy + 9 * by).toFixed(1); }
       sch.rh = mk('path', { d: 'M' + bp(0.5) + ' L' + hx.toFixed(1) + ' ' + hy.toFixed(1) + ' L' + bp(-0.5), fill: 'none', stroke: '#94A3B8', 'stroke-width': 2.4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
       var lab = tx(g, cx, cy + 5, T('Citratzyklus'), 'sa-schl'); sch.lab = lab;
-      var ga0 = mk('g', { transform: 'translate(' + cx + ' ' + (cy - r - (full ? 74 : 62)) + ')' }, sch), ga = mk('g', {}, ga0); chip(ga, T('Acetyl-CoA'), 'ac', 'bb'); sch.a = ga;
-      sch.ain = mk('path', { d: 'M' + cx + ' ' + (cy - r - (full ? 60 : 48)) + 'V' + (cy - r - 6) + 'm-5 -7 5 7 5 -7', fill: 'none', class: 'sa-ar' }, sch);
-      var go = mk('g', { transform: 'translate(' + cx + ' ' + (cy + r + 30) + ')' }, sch); nodeChip(go, 0, 'dddd'); sch.o = go;
+      var ga0 = mk('g', { transform: 'translate(' + cx + ' ' + (cy - r - (full ? 74 : 62)) + ')' }, sg1), ga = mk('g', {}, ga0); chip(ga, T('Acetyl-CoA'), 'ac', 'bb'); sch.a = ga;
+      sch.ain = mk('path', { d: 'M' + cx + ' ' + (cy - r - (full ? 60 : 48)) + 'V' + (cy - r - 6) + 'm-5 -7 5 7 5 -7', fill: 'none', class: 'sa-ar' }, sg1);
+      var go = mk('g', { transform: 'translate(' + cx + ' ' + (cy + r + 30) + ')' }, sg1); nodeChip(go, 0, 'dddd'); sch.o = go;
       var outs = [['2 CO₂', 'co2'], ['3 NADH', 'nadh'], ['FADH₂', 'fadh'], ['GTP', 'atp']], x0 = cx + r + 22, xp = cx + r + 78, sp = full ? 38 : 32;
       sch.outs = outs.map(function (o, k) {
-        var y = cy + (k - 1.5) * sp, q = mk('g', {}, sch);
+        var y = cy + (k - 1.5) * sp, q = mk('g', {}, sg1);
         mk('path', { d: 'M' + x0 + ' ' + y + 'H' + (xp - 30) + 'm-7 -5 7 5 -7 5', fill: 'none', class: 'sa-ar' }, q);
         var m = mk('g', { transform: 'translate(' + (xp + 4) + ' ' + y + ')' }, q); mini(m, T(o[0]), o[1]); return q;
       });
+      /* Zweite Phase: jedes Merkwort neben seinem Zwischenprodukt (Citronen → Citrat …) */
+      var EN = window.I18N && I18N.lang === 'en', W2 = EN ? ['Can', 'I', 'Keep', 'Selling', 'Substances', 'For', 'Money,', 'Officer?'] : ['Citronen', 'im', 'Koma', 'sind', 'super', 'für', 'meine', 'Oma'];
+      sch.p2 = mk('g', {}, sch); sch.rows = [];
+      var ry0 = full ? 196 : 170, rsp = full ? 34 : 30;
+      W2.forEach(function (w, k) {
+        var node = (k + 1) % 8, nm = T(TN[node]), li = nm.indexOf('α-') === 0 ? 2 : 0, y = ry0 + k * rsp, row = mk('g', { class: 'sa-prow' }, sch.p2);
+        var a = mk('text', { x: 168, y: y, class: 'sa-pw' }, row); a.style.textAnchor = 'end';
+        var a1 = mk('tspan', { class: 'sa-l1' }, a); a1.textContent = w.charAt(0); var a2 = mk('tspan', {}, a); a2.textContent = w.slice(1).replace(/[,?]$/, '');
+        var ar = mk('path', { d: 'M174 ' + (y - 4.5) + 'H190m-5 -4 5 4 -5 4', fill: 'none', class: 'sa-ar' }, row);
+        var b = mk('text', { x: 196, y: y, class: 'sa-pw' }, row); b.style.textAnchor = 'start';
+        [nm.slice(0, li), nm.charAt(li), nm.slice(li + 1)].forEach(function (q, n) { if (!q) return; var sp2 = mk('tspan', n === 1 ? { class: 'sa-l1' } : {}, b); sp2.textContent = q; });
+        sch.rows.push(row);
+      });
     }
+    var schDone = false, schT0 = 0;
     function schSet(on, ph) {
-      var show = on && ph === 0;
+      if (on && ph === 0) schT0 = performance.now();
+      var pb = document.getElementById('pa-play'); if (on && ph >= 1 && pb && pb.textContent === T('Pause') && performance.now() - schT0 > 150) schDone = true; /* nur beim echten Abspielen */
+      var show = on && (ph === 0 || !schDone);
+      /* erst das Schema ausblenden, dann den Zyklus einblenden */
+      flow.style.transitionDelay = show ? '0s' : '.5s'; sch.style.transition = 'opacity .5s ease';
       mnw.forEach(function (w) { w.style.opacity = ''; }); sch.style.opacity = show ? 1 : 0; flow.style.opacity = show ? 0 : 1;
+      if (!show) return; /* beim Ausblenden den letzten Stand stehen lassen */
       sch.an.forEach(function (a) { try { a.cancel(); } catch (e) {} }); sch.an = [];
-      if (!show || !sch.animate) return;
+      if (!sch.animate || ph !== 0) return;
       function A2(el, kf, d, t) { sch.an.push(el.animate(kf, { delay: d, duration: t, fill: 'both', easing: 'ease-in-out' })); }
       A2(sch.a, [{ opacity: 0, transform: 'translateY(-10px)' }, { opacity: 1, transform: 'none' }], 100, 600);
       A2(sch.ain, [{ opacity: 0 }, { opacity: 1 }], 500, 400);
-      A2(sch.ring, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], 700, 1300); A2(sch.rh, [{ opacity: 0 }, { opacity: 1 }], 1850, 150);
+      A2(sch.cyc, [{ opacity: 0 }, { opacity: 1 }], 500, 600);
       mnw.forEach(function (w, k) { A2(w, [{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'scale(1.12)', offset: 0.6 }, { opacity: 1, transform: 'scale(1)' }], 3000 + k * 260, 340); });
       A2(sch.lab, [{ opacity: 0 }, { opacity: 1 }], 900, 500);
       sch.outs.forEach(function (q, k) { A2(q, [{ opacity: 0, transform: 'translateX(-8px)' }, { opacity: 1, transform: 'none' }], 1400 + k * 280, 450); });
       A2(sch.o, [{ opacity: 0 }, { opacity: 1 }], 2600, 500);
+      /* nach dem Merkspruch: Übersicht ausblenden, Zuordnung Wort für Wort einblenden */
+      A2(sch.p1, [{ opacity: 1 }, { opacity: 1, offset: 0.5 }, { opacity: 0 }], 5600, 1400);
+      sch.rows.forEach(function (q, k) { A2(q, [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], 7000 + k * 380, 400); });
+      if (box._zooming) sch.an.forEach(function (a) { a.pause(); a.currentTime = 0; });
     }
     function onArc(o, f0, f1, lab, cl, t0, dur) {
       var P = o.path, L = P && P.getTotalLength ? P.getTotalLength() : 0, kf = [], n = 14, j2;
@@ -957,6 +982,7 @@
     function travel(k) {
       stopFx();
       if (!fx || !fx.animate || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+      aOff = k === 0 ? OFF0 : 0;
       var D = DT(k), pts = seg(k), kf = [], n = 16, j;
       for (j = 0; j <= n; j++) kf.push({ transform: trp(along(pts, j / n)), offset: j / n });
       var tv = mk('g', {}, fx), ga = nodeChip(tv, k, compOf(k, true)), gb = nodeChip(tv, (k + 1) % 8, compOf((k + 1) % 8, false));
@@ -975,7 +1001,7 @@
       if (k === 5) { onArc(c.c, 0.62, 1, 'e⁻', BE, b0, b1); onArc(c.c, 0.62, 1, 'e⁻', BE, b0 + 0.05 * D, b1); draw(c.c, a0, b0 + b1 + 0.05 * D); }
       if (k === 6) onArc(c.c, 0, 0.72, 'H₂O', BW, a0, a1);
     }
-    box._rest = 5200;
+    box._rest = 11500;
     engine(box, {
       H: H, label: 'Animation des Citratzyklus in der Matrix',
       steps: [['Citrat-Synthase: C₂ + C₄ → C₆', '<b>Acetyl</b> (blaue C) + <b>Oxalacetat</b> (dunkle C) → <b>Citrat</b> (C₆), CoA wird frei.'],
@@ -1074,7 +1100,7 @@
           tags.push(g);
         });
         fx = mk('g', { class: 'sa-fx' }, svg);
-        svg = root; drawSch(root, full); drawMn(root, full);
+        svg = root; drawSch(root, full); drawMn(root, full); schDone = false; schT0 = performance.now();
         cd = card(svg, full ? 110 : 90, HH - 14, 'Bilanz pro Acetyl-CoA', [['Acetyl-CoA', 'ac', 'bb'], ['3 NAD⁺', 'nad'], ['FAD', 'fad'], ['GDP + Pᵢ', 'adp'], ['2 H₂O', 'h2o']],
           [['2 CO₂', 'co2', 'd'], ['3 NADH', 'nadh'], ['FADH₂', 'fadh'], ['GTP', 'atp'], ['CoA-SH', 'coa']], 'pro Glucose läuft der Zyklus 2-mal');
         ho = handoff(svg, cd, full, 'tca');
