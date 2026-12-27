@@ -463,8 +463,8 @@
     { from: [190, 470], to: [190, 358], a: 22.5, b: 23.5, ev: ES.eS, o0: 24.5, o1: 25.4, out: [190, 470], keep: true, s: ['Succinat', 'Fumarat'], w: [84, 84], f: [CC.c, CC.c] },
     { from: [420, 470], to: [420, 352], a: 26.4, b: 27.5, ev: ES.w2, o0: 29.0, o1: 29.9, out: [440, 505], keep: true, s: ['½ O_2', 'H_2O'], w: [66, 58], f: [OXC, WC] }
   ];
-  ES.g1.forEach(function (ev, i) { ETK.push({ from: [505, 470], to: [566, 344], a: ev - 1.6, b: ev - 0.45, ev: ev, to2: [611, 332.5], o0: ev + 0.1, o1: ev + 1.3, out: [662, 408 + 30 * i], absorb: true, stay: true, s: ['ADP + P_i', i === 2 ? '½ ATP' : 'ATP'], w: [96, i === 2 ? 66 : 50], f: ['#7F8E95', ATPC] }); });
-  ES.g2.forEach(function (ev, i) { ETK.push({ from: [505, 470], to: [566, 344], a: ev - 1.6, b: ev - 0.45, ev: ev, to2: [611, 332.5], o0: ev + 0.1, o1: ev + 1.3, out: [662, 498 + 30 * i], absorb: true, stay: true, s: ['ADP + P_i', i === 1 ? '½ ATP' : 'ATP'], w: [96, i === 1 ? 66 : 50], f: ['#7F8E95', ATPC] }); });
+  ES.g1.forEach(function (ev, i) { ETK.push({ from: [505, 470], to: [566, 344], a: ev - 1.6, b: ev - 0.45, ev: ev, to2: [611, 332.5], o0: ev + 0.1, o1: ev + 1.3, out: [662, 408 + 30 * i], absorb: true, stay: true, s: ['ADP + P_i', 'ATP'], w: [96, 50], f: ['#7F8E95', ATPC] }); });
+  ES.g2.forEach(function (ev, i) { ETK.push({ from: [505, 470], to: [566, 344], a: ev - 1.6, b: ev - 0.45, ev: ev, to2: [611, 332.5], o0: ev + 0.1, o1: ev + 1.3, out: [662, 498 + 30 * i], absorb: true, stay: true, s: ['ADP + P_i', 'ATP'], w: [96, 50], f: ['#7F8E95', ATPC] }); });
   var EGL = [[1.5, 2.6, [80, 253]], [4.8, 5.9, [300, 241]], [8.9, 10.0, [420, 241]], [23.7, 24.8, [190, 286]], [25.5, 26.6, [300, 241]], [27.7, 28.8, [420, 241]]];
   ES.g1.concat(ES.g2).forEach(function (ev) { EGL.push([ev - 0.5, ev + 0.5, [593, 322]]); });
   var EQK = [[0, EQ, QY, 1], [3.8, EQ, QY, 1], [5.0, EQ3, QY, 1], [6.0, EQ3, QY, 1], [7.1, EQ, QY, 1], [22.8, EQ, QY, 1], [23.6, EQ2, QY, 1], [24.4, EQ2, QY, 1], [25.6, EQ3, QY, 1], [26.5, EQ3, QY, 1], [27.6, EQ, QY, 1]];
@@ -555,11 +555,23 @@
         S.q = pill(dyn, 34, 22, QC, 'Q', 13); S.cc = pill(dyn, 44, 24, CCC, 'cyt c', 13);
         S.tk = ETK.map(function (q) { return pill(dyn, q.w[0], 24, q.f[0], q.s[0], 13); });
         S.el = [0, 1].map(function () { return K.ball(dyn, 10, C.e, 'e^−', 11); });
-        S.bil = bilanzCard(svg, 178, 268, 'Bilanz pro Glucose', [[['10 NADH', NADC], ['2 FADH_2', FADE], ['6 O_2', OXC]], [['≈ 28 ATP', ATPC], ['12 H_2O', WC]]], '10 × 2,5 ATP + 2 × 1,5 ATP = 28 ATP');
+        /* Bilanzkarte wie bei Glykolyse, PDH und Citratzyklus: eigene Ebene über der Animation */
+        var stg = svg.parentNode, oldO = stg && stg.querySelector('.etc-ov'); if (oldO) oldO.parentNode.removeChild(oldO);
+        S.ov = null; S.cd = null; S.cdPh = -1; S.svgEl = svg;
       },
       update: function (tt, S) {
         var i, v, bo = seg(tt, ES.gs[6], ES.gs[6] + 0.6) * (1 - seg(tt, dur - 0.9, dur - 0.3));
-        S.bil.setAttribute('opacity', bo.toFixed(2));
+        var cph = tt < ES.gs[6] || tt >= dur - 0.6 ? 0 : tt < ES.gs[6] + 1.3 ? 1 : 2;
+        if (cph && !S.cd && PA._card && S.svgEl.parentNode) {
+          var vb = (S.svgEl.getAttribute('viewBox') || '0 0 720 592').split(/[ ,]+/).map(Number), ar = vb[2] / vb[3], HH = ar < 0.75 ? 360 / ar : 560, WW = Math.max(360, HH * ar);
+          S.ov = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); S.ov.setAttribute('class', 'etc-ov'); S.ov.setAttribute('viewBox', (-(WW - 360) / 2) + ' 0 ' + WW + ' ' + HH); S.ov.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+          var bgR = document.createElementNS('http://www.w3.org/2000/svg', 'rect'); bgR.setAttribute('fill', '#FFF4E4'); bgR.setAttribute('width', 0); S.ov.appendChild(bgR);
+          S.svgEl.parentNode.appendChild(S.ov);
+          S.cd = PA._card(S.ov, ar < 0.75 ? 110 : 30, HH - 14, 'Bilanz pro Glucose', [['10 NADH', 'nadh'], ['2 FADH₂', 'fadh'], ['6 O₂', 'o2'], ['28 ADP + Pᵢ', 'adp']], [['10 NAD⁺', 'nad'], ['2 FAD', 'fad'], ['12 H₂O', 'h2o'], ['≈ 28 ATP', 'atp']], '10 × 2,5 + 2 × 1,5 = 28 ATP');
+          var wide = el('rect', { x: -2000, y: -2000, width: 5000, height: 5000, fill: S.cd.bgc }, null); S.cd.insertBefore(wide, S.cd.firstChild);
+          void S.ov.getBoundingClientRect();
+        }
+        if (S.cd && cph !== S.cdPh) { S.cdPh = cph; S.cd.set(cph > 0, cph); }
         S.dyn.setAttribute('opacity', ((1 - bo) * (1 - seg(tt, dur - 0.7, dur))).toFixed(2));
         for (i = 0; i < 10; i++) { var dp = lin(tt, EDOT.kf[i]), dp2 = lin(tt - 0.12, EDOT.kf[i]); if (Math.abs(dp[0] - dp2[0]) + Math.abs(dp[1] - dp2[1]) < 0.5) { dp = dp.slice(); dp[0] += 3.5 * Math.sin(tt * 0.5 + i * 1.3); dp[1] += 3 * Math.cos(tt * 0.42 + i * 2.1); } put(S.dots[i], dp); }
         var ql = (tt >= 2.9 && tt < 5.1) || (tt >= 24.9 && tt < 25.8), cl = (tt >= 6.1 && tt < 8.8) || (tt >= 26.6 && tt < 28.0);

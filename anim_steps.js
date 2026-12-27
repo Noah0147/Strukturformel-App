@@ -14,7 +14,7 @@
     nadh: ['#1F9D55', '#157A41', '#fff'], nad: ['#fff', '#1F9D55', '#157A41'], fadh: ['#7C4DFF', '#5B32D6', '#fff'], fad: ['#fff', '#7C4DFF', '#5B32D6'],
     atp: ['#F2B01E', '#B7791F', '#3A2900'], adp: ['#fff', '#D19A0F', '#7A5600'], h2o: ['#14A5C8', '#0E7F9B', '#fff'], coa: ['#fff', '#64748B', '#334155'],
     mid: ['#F8FAFC', '#64748B', '#1E293B'], cof: ['#E2E8F0', '#64748B', '#1E293B'],
-    e1: ['#F1EBFF', '#7C4DFF', '#5B32D6'], e2: ['#FDE8F3', '#D6409F', '#A8287A'], e3: ['#E0F5F1', '#0F9D8A', '#0B7466'] };
+    o2: ['#2F6FDE', '#1E4FB0', '#fff'], e1: ['#F1EBFF', '#7C4DFF', '#5B32D6'], e2: ['#FDE8F3', '#D6409F', '#A8287A'], e3: ['#E0F5F1', '#0F9D8A', '#0B7466'] };
   var DOT = { d: '#1E293B', b: '#2F6FDE' };
   function chip(p, label, k, dots) {
     var g = mk('g', {}, p), s = MS[k], d = typeof dots === 'number' ? new Array(dots + 1).join('d') : (dots || ''), w = Math.round(label.length * 6.3 + 18 + (d.length ? d.length * 6 + 2 : 0)), i;
@@ -94,6 +94,7 @@
     g.undim = function () { ttl.style.opacity = 1; g.style.transition = ''; g.style.opacity = ''; KL.forEach(function (e) { e.style.opacity = 1; }); };
     return g;
   }
+  PA._card = card;
   function tally(svg, y, items) {
     var n = items.length, gap = 360 / n;
     return items.map(function (it, i) {
@@ -1157,7 +1158,7 @@
     ['Animation des Citratzyklus in der Matrix', 'Animation of the citric acid cycle in the matrix'], ['Glykolyse im Cytosol', 'Glycolysis in the cytosol'], ['pro Glucose', 'per glucose'], ['pro Pyruvat', 'per pyruvate'], ['pro Acetyl-CoA', 'per acetyl-CoA'],
     ['ATP netto:', 'ATP net:'], ['NADH:', 'NADH:'], ['CO₂:', 'CO₂:'], ['Bilanz pro Glucose', 'Balance per glucose'], ['Bilanz pro Pyruvat', 'Balance per pyruvate'], ['Bilanz pro Acetyl-CoA', 'Balance per acetyl-CoA'],
     ['investiert: 2 ATP · gewonnen: 4 ATP', 'invested: 2 ATP · gained: 4 ATP'], ['pro Glucose läuft das 2-mal ab', 'this runs twice per glucose'], ['pro Glucose läuft der Zyklus 2-mal', 'the cycle runs twice per glucose'],
-    ['2 Pyruvat', '2 pyruvate'], ['2 × Pyruvat', '2 × pyruvate'], ['Wie geht es weiter?', 'What happens next?'], ['Mitochondrium', 'Mitochondrion'], ['→ Pyruvat-Dehydrogenase → Citratzyklus', '→ pyruvate dehydrogenase → TCA cycle'], ['→ Atmungskette', '→ respiratory chain'], ['→ Energie für die Zelle', '→ energy for the cell'], ['bleibt im Cytosol', 'stays in the cytosol'], ['Energie für die Zelle', 'energy for the cell'], ['Merkspruch', 'Mnemonic'], ['→ wird zu ATP', '→ becomes ATP'], ['→ wird ausgeatmet', '→ is exhaled'], ['→ Energie für die Zelle', '→ energy for the cell'], ['Oxidative Decarboxylierung', 'Oxidative decarboxylation'], ['Glykolyse', 'Glycolysis'], ['Pyruvat-Dehydrogenase', 'Pyruvate dehydrogenase'], ['→ Citratzyklus', '→ citric acid cycle'], ['Atmungskette', 'Respiratory chain'], ['Cytosol', 'Cytosol'], ['Pyruvat', 'Pyruvate'], ['2 ATP (netto)', '2 ATP (net)'], ['rein (Edukte)', 'in (substrates)'], ['raus (Produkte)', 'out (products)'],
+    ['2 Pyruvat', '2 pyruvate'], ['2 × Pyruvat', '2 × pyruvate'], ['Wie geht es weiter?', 'What happens next?'], ['Mitochondrium', 'Mitochondrion'], ['→ Pyruvat-Dehydrogenase → Citratzyklus', '→ pyruvate dehydrogenase → TCA cycle'], ['→ Atmungskette', '→ respiratory chain'], ['→ Energie für die Zelle', '→ energy for the cell'], ['bleibt im Cytosol', 'stays in the cytosol'], ['Energie für die Zelle', 'energy for the cell'], ['Merkspruch', 'Mnemonic'], ['→ wird zu ATP', '→ becomes ATP'], ['→ wird ausgeatmet', '→ is exhaled'], ['→ Energie für die Zelle', '→ energy for the cell'], ['Oxidative Decarboxylierung', 'Oxidative decarboxylation'], ['Glykolyse', 'Glycolysis'], ['Pyruvat-Dehydrogenase', 'Pyruvate dehydrogenase'], ['→ Citratzyklus', '→ citric acid cycle'], ['Atmungskette', 'Respiratory chain'], ['Cytosol', 'Cytosol'], ['Pyruvat', 'Pyruvate'], ['2 ATP (netto)', '2 ATP (net)'], ['rein (Edukte)', 'in (substrates)'], ['10 × 2,5 + 2 × 1,5 = 28 ATP', '10 × 2.5 + 2 × 1.5 = 28 ATP'], ['28 ADP + Pᵢ', '28 ADP + Pᵢ'], ['raus (Produkte)', 'out (products)'],
     ['Punkte = C-Atome pro Molekül · ab der Spaltung läuft alles doppelt (2 ×)', 'Dots = carbon atoms per molecule · after the split everything happens twice (2 ×)'], ['Punkte = C-Atome aus dem Pyruvat', 'Dots = carbon atoms from pyruvate'],
     ['C aus Oxalacetat', 'C from oxaloacetate'], ['C aus Acetyl-CoA', 'C from acetyl-CoA'],
     ['Im ersten Umlauf gehen die zwei CO₂ aus dem Oxalacetat ab. Die blauen C bleiben im Zyklus und werden erst in späteren Umläufen zu CO₂.', 'In the first turn the two CO₂ come from oxaloacetate. The blue C stay in the cycle and only become CO₂ in later turns.'],
