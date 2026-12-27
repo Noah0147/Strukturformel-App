@@ -119,6 +119,9 @@ I18N.add({
   'Pyruvat (C_3)': 'Pyruvate (C_3)',
   'C-Atom': 'C atom',
   'Bilanz pro Glucose': 'Balance per glucose',
+  'Pro Glucose liefern <b>10 NADH</b> und <b>2 FADH₂</b> ihre Elektronen: 10 × 2,5 + 2 × 1,5 ≈ <b>28 ATP</b> aus der Atmungskette (nach Transportkosten ca. 26–28). Mit Glykolyse und Citratzyklus insgesamt ca. 30–32 ATP.': 'Per glucose, <b>10 NADH</b> and <b>2 FADH₂</b> deliver their electrons: 10 × 2.5 + 2 × 1.5 ≈ <b>28 ATP</b> from the respiratory chain (about 26–28 after transport costs). Together with glycolysis and the citric acid cycle, about 30–32 ATP in total.',
+  '10 × 2,5 ATP + 2 × 1,5 ATP = 28 ATP': '10 × 2.5 ATP + 2 × 1.5 ATP = 28 ATP',
+
   'Netto: 4 ATP gebildet − 2 ATP investiert': 'Net: 4 ATP formed − 2 ATP invested',
   'Calvin-Zyklus im Stroma': 'Calvin cycle in the stroma',
   'pro 3 CO_2': 'per 3 CO_2',

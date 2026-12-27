@@ -70,7 +70,7 @@
     function frame(ts) {
       if (!box.isConnected) return;
       var vis = box.offsetParent !== null && !document.hidden;
-      if (play && vis && lastTs != null) setT(t + Math.min(0.1, (ts - lastTs) / 1000) * speed);
+      if (play && vis && lastTs != null) setT(t + Math.min(0.1, (ts - lastTs) / 1000) * speed * (cfg.rate ? cfg.rate(t) : 1));
       lastTs = vis ? ts : null;
       requestAnimationFrame(frame);
     }
@@ -404,7 +404,7 @@
     ['ATP-Synthase: ≈ 2,5 ATP pro NADH', 'H⁺ fließen durch die <b>ATP-Synthase</b> zurück: <b>ADP + Pᵢ → ATP</b>. 10 H⁺ ≈ <b>2,5 ATP</b> (ca. 4 H⁺ pro ATP).'],
     ['Komplex II: Einstieg von FADH₂', '<b>Komplex II</b> (Succinat → Fumarat, FAD → FADH₂) gibt e⁻ direkt an Q und pumpt <b>kein</b> H⁺. Nur III + IV: <b>6 H⁺</b>.'],
     ['ATP-Synthase: ≈ 1,5 ATP pro FADH₂', '6 H⁺ fließen zurück: ≈ <b>1,5 ATP</b>, weniger als bei NADH (Komplex I übersprungen).'],
-    ['Bilanz', '<b>1 NADH</b> ≈ <b>2,5 ATP</b>, <b>1 FADH₂</b> ≈ <b>1,5 ATP</b>. Pro Glucose ≈ <b>28 ATP</b> aus der Kette (nach Transport ca. 26–28), insgesamt ca. 30–32.']
+    ['Bilanz pro Glucose', 'Pro Glucose liefern <b>10 NADH</b> und <b>2 FADH₂</b> ihre Elektronen: 10 × 2,5 + 2 × 1,5 ≈ <b>28 ATP</b> aus der Atmungskette (nach Transportkosten ca. 26–28). Mit Glykolyse und Citratzyklus insgesamt ca. 30–32 ATP.']
   ];
   var ELEG = [
     ['e', 'c', C.e, '#fff', 'e^−', 'Elektron (e⁻)', 'Wird von NADH bzw. FADH₂ über die Komplexe und die beweglichen Träger Q und Cytochrom c bis zum Sauerstoff weitergereicht.', null],
@@ -447,13 +447,13 @@
   })();
   /* Träger: Flug von 'from' nach 'to', Reaktion bei ev, danach Abgang nach 'out' */
   var ETK = [
-    { from: [80, 470], to: [80, 356], a: 0.4, b: 1.3, ev: ES.e0, o0: 2.3, o1: 3.2, out: [80, 470], s: ['NADH', 'NAD^+'], w: [62, 70], f: [NADC, '#7CB894'] },
+    { from: [80, 470], to: [80, 356], a: 0.4, b: 1.3, ev: ES.e0, o0: 2.3, o1: 3.2, out: [80, 470], keep: true, s: ['NADH', 'NAD^+'], w: [62, 70], f: [NADC, '#7CB894'] },
     { from: [420, 470], to: [420, 352], a: 7.4, b: 8.5, ev: ES.w1, o0: 9.9, o1: 10.8, out: [372, 505], keep: true, s: ['½ O_2', 'H_2O'], w: [66, 58], f: [OXC, WC] },
-    { from: [190, 470], to: [190, 358], a: 22.5, b: 23.5, ev: ES.eS, o0: 24.5, o1: 25.4, out: [190, 470], s: ['Succinat', 'Fumarat'], w: [84, 84], f: [CC.c, CC.c] },
+    { from: [190, 470], to: [190, 358], a: 22.5, b: 23.5, ev: ES.eS, o0: 24.5, o1: 25.4, out: [190, 470], keep: true, s: ['Succinat', 'Fumarat'], w: [84, 84], f: [CC.c, CC.c] },
     { from: [420, 470], to: [420, 352], a: 26.4, b: 27.5, ev: ES.w2, o0: 29.0, o1: 29.9, out: [440, 505], keep: true, s: ['½ O_2', 'H_2O'], w: [66, 58], f: [OXC, WC] }
   ];
-  ES.g1.forEach(function (ev, i) { ETK.push({ from: [505, 470], to: [566, 344], a: ev - 1.6, b: ev - 0.45, ev: ev, to2: [611, 332.5], o0: ev + 0.1, o1: ev + 1.3, out: [676, 425], absorb: true, s: ['ADP + P_i', i === 2 ? '½ ATP' : 'ATP'], w: [96, i === 2 ? 66 : 50], f: ['#7F8E95', ATPC] }); });
-  ES.g2.forEach(function (ev, i) { ETK.push({ from: [505, 470], to: [566, 344], a: ev - 1.6, b: ev - 0.45, ev: ev, to2: [611, 332.5], o0: ev + 0.1, o1: ev + 1.3, out: [676, 425], absorb: true, s: ['ADP + P_i', i === 1 ? '½ ATP' : 'ATP'], w: [96, i === 1 ? 66 : 50], f: ['#7F8E95', ATPC] }); });
+  ES.g1.forEach(function (ev, i) { ETK.push({ from: [505, 470], to: [566, 344], a: ev - 1.6, b: ev - 0.45, ev: ev, to2: [611, 332.5], o0: ev + 0.1, o1: ev + 1.3, out: [662, 408 + 30 * i], absorb: true, stay: true, s: ['ADP + P_i', i === 2 ? '½ ATP' : 'ATP'], w: [96, i === 2 ? 66 : 50], f: ['#7F8E95', ATPC] }); });
+  ES.g2.forEach(function (ev, i) { ETK.push({ from: [505, 470], to: [566, 344], a: ev - 1.6, b: ev - 0.45, ev: ev, to2: [611, 332.5], o0: ev + 0.1, o1: ev + 1.3, out: [662, 498 + 30 * i], absorb: true, stay: true, s: ['ADP + P_i', i === 1 ? '½ ATP' : 'ATP'], w: [96, i === 1 ? 66 : 50], f: ['#7F8E95', ATPC] }); });
   var EGL = [[1.5, 2.6, [80, 253]], [4.8, 5.9, [300, 241]], [8.9, 10.0, [420, 241]], [23.7, 24.8, [190, 286]], [25.5, 26.6, [300, 241]], [27.7, 28.8, [420, 241]]];
   ES.g1.concat(ES.g2).forEach(function (ev) { EGL.push([ev - 0.5, ev + 0.5, [593, 322]]); });
   var EQK = [[0, EQ, QY, 1], [3.8, EQ, QY, 1], [5.0, EQ3, QY, 1], [6.0, EQ3, QY, 1], [7.1, EQ, QY, 1], [22.8, EQ, QY, 1], [23.6, EQ2, QY, 1], [24.4, EQ2, QY, 1], [25.6, EQ3, QY, 1], [26.5, EQ3, QY, 1], [27.6, EQ, QY, 1]];
@@ -477,12 +477,14 @@
     };
     shell(box, {
       label: 'Animation der Atmungskette an der inneren Mitochondrienmembran', steps: EST, gs: ES.gs, T: dur, leg: ELEG,
+      /* Ab Succinat (FADH₂-Durchlauf) passiert nichts grundlegend Neues: dort läuft die Zeit 2,5-mal so schnell */
+      rate: function (tt) { return 1 + 1.5 * ez(seg(tt, ES.gs[4] - 0.2, ES.gs[4] + 0.4)) * (1 - ez(seg(tt, ES.gs[6] - 0.5, ES.gs[6]))); },
       tip: 'Vereinfacht: Alle Zahlen gelten pro Elektronenpaar. Cytochrom c trägt immer nur ein Elektron, Komplex III arbeitet im Q-Zyklus. Die H⁺-Zahlen (4 + 4 + 2) und etwa 4 H⁺ pro ATP sind gerundete Lehrbuchwerte; die genaue ATP-Ausbeute ist nicht ganz geklärt.',
       build: function (svg, S) {
         var i;
         svg.setAttribute('viewBox', '0 ' + Y0 + ' ' + W + ' ' + (H + 36));
-        frameBg(svg, 'Atmungskette an der inneren Membran', 'pro Elektronenpaar', '#FFF4E4', 492);
-        el('rect', { x: 0, y: 20, width: W, height: 180, fill: '#F6CF9C' }, svg); S.hdN = el('g', {}, svg); K.head(S.hdN, 'Atmungskette an der inneren Membran', 'pro Elektronenpaar', '#F6CF9C');
+        frameBg(svg, 'Atmungskette an der inneren Membran', '', '#FFF4E4', 492);
+        el('rect', { x: 0, y: 20, width: W, height: 180, fill: '#F6CF9C' }, svg); S.hdN = el('g', {}, svg); K.head(S.hdN, 'Atmungskette an der inneren Membran', '', '#F6CF9C');
         el('rect', { x: 0, y: 200, width: W, height: 62, fill: '#EFC58F' }, svg);
         el('line', { x1: 0, y1: 201.5, x2: W, y2: 201.5, stroke: '#A95A16', 'stroke-width': 3 }, svg);
         el('line', { x1: 0, y1: 260.5, x2: W, y2: 260.5, stroke: '#A95A16', 'stroke-width': 3 }, svg);
@@ -530,13 +532,12 @@
         var tw2 = width(T('Atmungskette'), 16, 800) + 34;
         el('rect', { x: 12, y: 23, width: tw2, height: 30, rx: 15, fill: '#FFFFFF', stroke: '#0F6E64', 'stroke-width': 2.5 }, S.hdF);
         ctext(S.hdF, 12 + tw2 / 2, 38, 'Atmungskette', 16, '#0F6E64', 800);
-        text(S.hdF, 321, 43, 'pro Elektronenpaar', 13, '#4D5B63', 700, 'end');
         var dyn = el('g', {}, svg); S.dyn = dyn; glow(S, dyn);
         S.dots = []; for (i = 0; i < 10; i++) S.dots.push(K.ball(dyn, 11, HC, 'H^+', 11));
         S.q = pill(dyn, 34, 22, QC, 'Q', 13); S.cc = pill(dyn, 44, 24, CCC, 'cyt c', 13);
         S.tk = ETK.map(function (q) { return pill(dyn, q.w[0], 24, q.f[0], q.s[0], 13); });
         S.el = [0, 1].map(function () { return K.ball(dyn, 10, C.e, 'e^−', 11); });
-        S.bil = bilanzCard(svg, 120, 268, 'Bilanz: 1 NADH + 1 FADH_2', [[['1 NADH', NADC], ['1 FADH_2', FADE], ['1 O_2', OXC]], [['≈ 4 ATP', ATPC], ['2 H_2O', WC]]], 'NADH ≈ 2,5 ATP · FADH₂ ≈ 1,5 ATP · pro Glucose ≈ 28 ATP');
+        S.bil = bilanzCard(svg, 178, 268, 'Bilanz pro Glucose', [[['10 NADH', NADC], ['2 FADH_2', FADE], ['6 O_2', OXC]], [['≈ 28 ATP', ATPC], ['12 H_2O', WC]]], '10 × 2,5 ATP + 2 × 1,5 ATP = 28 ATP');
       },
       update: function (tt, S) {
         var i, v, bo = seg(tt, ES.gs[6], ES.gs[6] + 0.6) * (1 - seg(tt, dur - 0.9, dur - 0.3));
@@ -552,7 +553,7 @@
           if (!af) { x = q.from[0] + (q.to[0] - q.from[0]) * u; y = q.from[1] + (q.to[1] - q.from[1]) * u; }
           else { x = st[0] + (q.out[0] - st[0]) * w; y = st[1] + (q.out[1] - st[1]) * w; }
           o = q.keep ? seg(tt, q.a, q.a + 0.25) :
-              q.absorb ? (af ? seg(tt, q.ev, q.ev + 0.15) * (1 - seg(tt, q.o1 - 0.4, q.o1)) : seg(tt, q.a, q.a + 0.25) * (1 - seg(tt, q.b - 0.25, q.b)))
+              q.absorb ? (af ? seg(tt, q.ev, q.ev + 0.15) * (q.stay ? 1 : 1 - seg(tt, q.o1 - 0.4, q.o1)) : seg(tt, q.a, q.a + 0.25) * (1 - seg(tt, q.b - 0.25, q.b)))
                        : seg(tt, q.a, q.a + 0.25) * (1 - seg(tt, q.o1 - 0.4, q.o1));
           if (af && w >= 1) { x += 5 * Math.sin(tt * 0.45 + k * 1.7); y += 3.5 * Math.cos(tt * 0.38 + k * 2.3); } /* frei und langsam treibend */
           setTok(g, af ? q.s[1] : q.s[0], af ? q.w[1] : q.w[0], af ? q.f[1] : q.f[0]); put(g, [x, y, o]);
@@ -595,7 +596,7 @@
           var zo = ez(seg(tt, G[6] - 0.2, G[6] + 1.0) * (1 - seg(tt, dur - 0.8, dur - 0.1)));
           var VW = 470, vw = VW + (W - VW) * zo, vh = vw * 16 / 9, vx = (W - VW) * pan * (1 - zo), vy = 312 - vh / 2, kk = vw / VW;
           S.svg.setAttribute('viewBox', vx.toFixed(1) + ' ' + vy.toFixed(1) + ' ' + vw.toFixed(1) + ' ' + vh.toFixed(1));
-          S.hdN.setAttribute('transform', 'translate(' + vx.toFixed(1) + ' ' + (vy + 2).toFixed(1) + ') scale(' + kk.toFixed(4) + ') translate(0 ' + (-Y0) + ')');
+          S.hdN.setAttribute('transform', 'translate(' + vx.toFixed(1) + ' ' + (vy + 0.09 * vh).toFixed(1) + ') scale(' + kk.toFixed(4) + ') translate(0 ' + (-Y0) + ')');
         }
       }
     });
