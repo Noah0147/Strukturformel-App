@@ -477,8 +477,8 @@
     };
     shell(box, {
       label: 'Animation der Atmungskette an der inneren Mitochondrienmembran', steps: EST, gs: ES.gs, T: dur, leg: ELEG,
-      /* Ab Succinat (FADH₂-Durchlauf) passiert nichts grundlegend Neues: dort läuft die Zeit 2,5-mal so schnell */
-      rate: function (tt) { return 1 + 1.5 * ez(seg(tt, ES.gs[4] - 0.2, ES.gs[4] + 0.4)) * (1 - ez(seg(tt, ES.gs[6] - 0.5, ES.gs[6]))); },
+      /* Grundtempo 1,6×; ab Succinat (FADH₂-Durchlauf) passiert nichts grundlegend Neues: dort 3× */
+      rate: function (tt) { return 1.6 + 1.4 * ez(seg(tt, ES.gs[4] - 0.2, ES.gs[4] + 0.4)) * (1 - ez(seg(tt, ES.gs[6] - 0.5, ES.gs[6]))); },
       tip: 'Vereinfacht: Alle Zahlen gelten pro Elektronenpaar. Cytochrom c trägt immer nur ein Elektron, Komplex III arbeitet im Q-Zyklus. Die H⁺-Zahlen (4 + 4 + 2) und etwa 4 H⁺ pro ATP sind gerundete Lehrbuchwerte; die genaue ATP-Ausbeute ist nicht ganz geklärt.',
       build: function (svg, S) {
         var i;
