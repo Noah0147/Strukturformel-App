@@ -497,7 +497,7 @@
     var dur = ES.T, DE = !(window.I18N && I18N.lang === 'en');
     /* Sprecher (nur Deutsch): Satz 0 läuft während des Zooms, danach ein Satz pro Schritt */
     if (PA.voice && DE) {
-      box._vo = PA.voice('etc-de', [5.67, 5.68, 5.00, 6.04, 4.92, 4.98, 4.00, 3.92]);
+      box._vo = PA.voice('etc-de', [5.67, 5.68, 5.00, 6.04, 4.92, 4.98, 4.00, 4.00]);
       box._zd = function () { return box._vo.on() ? 350 : 500; };
       box._cap = function () { return box._vo.on() ? { w: ['Was', 'passiert', 'eigentlich', 'in', 'der', 'Atmungskette?'], t: [0.04, 0.3, 0.64, 0.98, 1.06, 1.12], hi: 5, end: 2.0 } : null; };
       /* Der Zoom läuft schon während der Frage: kurze Pause, Kamerafahrt bis zum Ende der Frage, Szene blendet ab 60 % ein */
