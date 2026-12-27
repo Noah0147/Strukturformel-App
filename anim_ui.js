@@ -267,6 +267,21 @@
           capG.animate([{ opacity: 1 }, { opacity: 0 }], { delay: cp.sub.end * 1000, duration: 400, fill: 'both' });
         } else capG.animate([{ opacity: 1 }, { opacity: 0 }], { delay: cp.end ? cp.end * 1000 : zdel() + 150, duration: 400, fill: 'both' });
       }
+      /* Kleine Kapseln, die zum Satz kurz aufploppen und wieder verschwinden (z. B. ATP nach dem Zoom) */
+      var pp = typeof box._pops === 'function' ? box._pops() : null;
+      if (pp && z.animate) {
+        var hl = stage.querySelector('.pa-capl'), sw2 = stage.clientWidth || 360, sh2 = stage.clientHeight || 640, VH = 360 * sh2 / sw2;
+        if (!hl) { hl = mk('svg', { class: 'pa-capl', viewBox: '0 0 360 ' + VH, preserveAspectRatio: 'xMidYMid meet', 'aria-hidden': 'true' }); stage.appendChild(hl); }
+        var pg = mk('g', {}, hl);
+        pp.pos.forEach(function (q, j) {
+          var o = mk('g', { transform: 'translate(' + (q[0] * 360).toFixed(1) + ' ' + (q[1] * VH).toFixed(1) + ')' }, pg), a2 = mk('g', {}, o);
+          mk('rect', { x: -27, y: -14, width: 54, height: 28, rx: 14, fill: pp.fill || '#F2B01E', stroke: pp.stroke || '#B7791F', 'stroke-width': 2 }, a2);
+          var tt2 = mk('text', { y: 5.5, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 800, fill: pp.ink || '#3A2900', 'font-family': 'system-ui, sans-serif' }, a2); tt2.textContent = pp.label;
+          a2.style.opacity = 0;
+          a2.animate([{ opacity: 0, transform: 'scale(.3)' }, { opacity: 1, transform: 'scale(1.15)', offset: 0.6 }, { opacity: 1, transform: 'scale(1)' }], { delay: pp.t[j] * 1000, duration: 360, easing: 'cubic-bezier(.3,1.3,.5,1)', fill: 'forwards' });
+          a2.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.6)' }], { delay: (pp.out + j * 0.05) * 1000, duration: 320, easing: 'ease-in', fill: 'forwards' });
+        });
+      }
       box._capG = capG;
       var t0 = null, ms = box._zms || 2200, go = false, xf = false;
       function fr(ts) {

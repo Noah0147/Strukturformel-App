@@ -487,11 +487,13 @@
     var dur = ES.T, DE = !(window.I18N && I18N.lang === 'en');
     /* Sprecher (nur Deutsch): Satz 0 läuft während des Zooms, danach ein Satz pro Schritt */
     if (PA.voice && DE) {
-      box._vo = PA.voice('etc-de', [4.96, 5.68, 5.00, 6.04, 8.89, 5.72, 3.97, 9.11]);
+      box._vo = PA.voice('etc-de', [4.89, 5.68, 5.00, 6.04, 8.89, 5.72, 3.97, 9.11]);
       box._zd = function () { return box._vo.on() ? 350 : 500; };
       box._cap = function () { return box._vo.on() ? { w: ['Was', 'passiert', 'eigentlich', 'in', 'der', 'Atmungskette?'], t: [0.04, 0.3, 0.64, 0.98, 1.06, 1.12], hi: 5, end: 2.0 } : null; };
       /* Der Zoom läuft schon während der Frage: kurze Pause, Kamerafahrt bis zum Ende der Frage, Szene blendet ab 60 % ein */
       box._zms = 2300; box._zx = 0.9; box._lead = 1300;
+      /* Zu „Hier entsteht fast jedes ATP.“ ploppen kurz ATP auf und verschwinden vor dem ersten Schritt */
+      box._pops = function () { return box._vo.on() ? { label: 'ATP', t: [3.05, 3.3, 3.55, 3.8, 4.05, 4.25], out: 4.95, pos: [[0.36, 0.56], [0.66, 0.53], [0.84, 0.63], [0.5, 0.67], [0.74, 0.76], [0.4, 0.8]] } : null; };
     }
     box._rest = 800;
     box._onFull = function (f) {
