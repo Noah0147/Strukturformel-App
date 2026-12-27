@@ -242,7 +242,7 @@
       if (cp && z.animate) {
         var cl = stage.querySelector('.pa-capl'); if (cl) cl.parentNode.removeChild(cl);
         var vb = z.getAttribute('viewBox').split(/[ ,]+/).map(Number), uu = vb[2] / 360, host = z;
-        if (cp.sub) { /* eigene Ebene: der Text bleibt über das Ende des Zooms hinaus stehen */
+        if (cp.sub || cp.end) { /* eigene Ebene: der Text bleibt über das Ende des Zooms hinaus stehen */
           var sw = stage.clientWidth || 360, sh = stage.clientHeight || 640; vb = [0, 0, 360, 360 * sh / sw]; uu = 1;
           host = mk('svg', { class: 'pa-capl', viewBox: vb.join(' '), preserveAspectRatio: 'xMidYMid meet', 'aria-hidden': 'true' }); stage.appendChild(host);
         }
@@ -265,7 +265,7 @@
           q1.animate([{ opacity: 1 }, { opacity: 0 }], { delay: cp.sub.t[0] * 1000 - 260, duration: 220, fill: 'both' });
           var q2 = mk('g', {}, capG); layout(cp.sub.w, cp.sub.t, 99, q2, 25, cp.sub.y);
           capG.animate([{ opacity: 1 }, { opacity: 0 }], { delay: cp.sub.end * 1000, duration: 400, fill: 'both' });
-        } else capG.animate([{ opacity: 1 }, { opacity: 0 }], { delay: zdel() + 150, duration: 400, fill: 'both' });
+        } else capG.animate([{ opacity: 1 }, { opacity: 0 }], { delay: cp.end ? cp.end * 1000 : zdel() + 150, duration: 400, fill: 'both' });
       }
       box._capG = capG;
       var t0 = null, ms = box._zms || 2200, go = false, xf = false;
