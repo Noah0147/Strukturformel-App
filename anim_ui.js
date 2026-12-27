@@ -168,7 +168,7 @@
 
   /* ---------- Zoom-Schritt für die Zellatmung ---------- */
   var INTRO = {
-    mountGly: { cx: 290, cy: 104, w: 110, glc: true, d: 'Die Glykolyse läuft im <b>Cytosol</b> ab, außerhalb des Mitochondriums. Die Kamera zoomt dorthin.' },
+    mountGly: { cx: 290, cy: 104, w: 110, ls: [290, 128, 300], glc: true, d: 'Die Glykolyse läuft im <b>Cytosol</b> ab, außerhalb des Mitochondriums. Die Kamera zoomt dorthin.' },
     mountPdh: { cx: 64, cy: 290, w: 40, lab: [64, 280, 'Matrix'], d: 'Die Pyruvat-Dehydrogenase sitzt in der <b>Matrix</b>, dem Innenraum des Mitochondriums. Die Kamera zoomt dorthin.' },
     mountTca: { cx: 60, cy: 292, w: 36, lab: [60, 283, 'Matrix'], d: 'Der Citratzyklus läuft in der <b>Matrix</b> des Mitochondriums ab. Die Kamera zoomt dorthin.' },
     mountEtc: { cx: 200, cy: 220.3, w: 28, d: 'Die Atmungskette sitzt in der <b>inneren Membran</b>, vor allem in den Cristae. Die Kamera zoomt auf die Membran.' }
@@ -183,6 +183,8 @@
     function cams() {
       var vb = (asvg.getAttribute('viewBox') || '0 0 720 592').split(/\s+/).map(Number); A = vb[2] / vb[3];
       C0 = A >= 1 ? cam(180, 262, 384) : cam(180, 250, 372); C1 = cam(cfg.cx, cfg.cy, cfg.w * (A < 0.7 ? 0.86 : 1));
+      /* Querformat (Langvideo): ganze Zelle mit Platz für die Frage oben; Ziel mittig, dort steht das Namensfeld der Szene */
+      if (window.__LS && A > 1.5) { C0 = cam(180, 226, 580); if (cfg.ls) C1 = cam(cfg.ls[0], cfg.ls[1], cfg.ls[2]); }
     }
     cams();
     /* Überlagerte Welt-Zeichnung */
@@ -249,19 +251,19 @@
         var cl = stage.querySelector('.pa-capl'); if (cl) cl.parentNode.removeChild(cl);
         var vb = z.getAttribute('viewBox').split(/[ ,]+/).map(Number), uu = vb[2] / 360, host = z;
         if (cp.sub || cp.end) { /* eigene Ebene: der Text bleibt über das Ende des Zooms hinaus stehen */
-          var sw = stage.clientWidth || 360, sh = stage.clientHeight || 640; vb = [0, 0, 360, 360 * sh / sw]; uu = 1;
+          var sw = stage.clientWidth || 360, sh = stage.clientHeight || 640, VW0 = sw > sh * 1.5 ? 640 : 360; vb = [0, 0, VW0, VW0 * sh / sw]; uu = 1;
           host = mk('svg', { class: 'pa-capl', viewBox: vb.join(' '), preserveAspectRatio: 'xMidYMid meet', 'aria-hidden': 'true' }); stage.appendChild(host);
         }
         capG = mk('g', { class: 'pa-zcap' }, host);
         var layout = function (W, T, hi, g, size, yf) {
-          var fs = size * uu, lh = fs * 1.26, maxW = 300 * uu, sp = fs * 0.26, ws = [], lines = [[]], lw = [0];
+          var fs = size * uu, lh = fs * 1.26, maxW = (vb[2] > 600 && uu === 1 ? 560 : 300) * uu, sp = fs * 0.26, ws = [], lines = [[]], lw = [0];
           W.forEach(function (w, j) {
             var t = mk('text', { 'font-size': fs.toFixed(2), 'stroke-width': (fs / 7.75).toFixed(2), class: j >= hi ? 'hi' : '' }, g); t.textContent = w;
             var wl = t.getComputedTextLength ? t.getComputedTextLength() : w.length * fs * 0.55, L = lines.length - 1;
             if (lw[L] > 0 && lw[L] + sp + wl > maxW) { lines.push([]); lw.push(0); L++; }
             lines[L].push([t, wl]); lw[L] += (lw[L] > 0 ? sp : 0) + wl; ws.push(t);
           });
-          var y0 = vb[1] + vb[3] * (yf || 0.165);
+          var y0 = vb[1] + vb[3] * (yf || (vb[2] > 600 && uu === 1 ? 0.13 : 0.165));
           lines.forEach(function (ln, L) { var x = vb[0] + vb[2] / 2 - lw[L] / 2; ln.forEach(function (q) { q[0].setAttribute('x', x.toFixed(2)); q[0].setAttribute('y', (y0 + L * lh).toFixed(2)); x += q[1] + sp; }); });
           ws.forEach(function (t, j) { t.style.opacity = 0; t.animate([{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'scale(1.12)', offset: 0.6 }, { opacity: 1, transform: 'scale(1)' }], { delay: Math.max(0, T[j] * 1000 - 60), duration: 340, easing: 'cubic-bezier(.3,1.3,.5,1)', fill: 'both' }); });
         };
