@@ -282,7 +282,7 @@
     function S(p) { return [ox + p[0] * sc, oy + p[1] * sc]; } /* Welt → Bühne */
     var top = mk('g', {}, g); /* Schilder und Kapseln in Bühnenkoordinaten, gleich groß wie in der Bilanz */
     function lbl(t, p, a) { var c = S(p), e = tx(top, c[0], c[1], T(t), 'sa-hl3'); e.style.textAnchor = a || 'middle'; e.style.opacity = 0; return e; }
-    var lC = pdh || tca ? lbl('Cytosol', [36, 64], 'start') : lbl('Cytosol', [338, 208], 'end'), lM = lbl('Mitochondrium', [180, 396]);
+    var lC = lbl('Cytosol', [36, 64], 'start'), /* überall an derselben Stelle */ lM = lbl('Mitochondrium', [180, 396]);
     function tag(t, p) {
       var q = mk('g', { class: 'sa-hot' }, top), s2 = T(t), w = s2.length * 5.9 + 14, c = S(p);
       mk('rect', { x: c[0] - w / 2, y: c[1] - 10, width: w, height: 20, rx: 10, fill: '#fff', stroke: '#0F6E64', 'stroke-width': 1.4 }, q); tx(q, c[0], c[1] + 3.5, s2, 'ov3t');
@@ -305,7 +305,7 @@
     var E = [0, 1].map(function () { var b = mk('g', {}, top); mk('circle', { r: 7, fill: '#2563EB', stroke: '#1E40AF', 'stroke-width': 1.2 }, b); tx(b, 0, 3, 'e⁻', 'sa-flt').setAttribute('fill', '#fff'); b.style.opacity = 0; return b; });
     function P(p) { return 'translate(' + p[0].toFixed(1) + 'px,' + p[1].toFixed(1) + 'px)'; }
     function A(el, kf, delay, dur, o) { if (!el.animate) return; o = o || {}; anims.push(el.animate(kf, { delay: delay, duration: dur, fill: o.fw ? 'forwards' : 'both', easing: o.e || 'ease-in-out', iterations: o.it || 1 })); }
-    function fade(el, delay, dur) { if (g._pre && (el === lC || el === lM)) return; A(el, [{ opacity: 0 }, { opacity: 1 }], delay, dur || 700); }
+    function fade(el, delay, dur) { if (!el || g._pre && (el === lC || el === lM)) return; A(el, [{ opacity: 0 }, { opacity: 1 }], delay, dur || 700); }
     function Ap(el, kf, d, t, o) { if (!g._pre) A(el, kf, d, t, o); } /* steht in der Vorschau schon */
     function startTca() {
       run = true;
@@ -353,7 +353,36 @@
       A(C[1].el, [{ transform: P(S(CL[1])) }, { transform: P(S([170, 214])), offset: 0.5 }, { transform: P(S([150, 124])) }], H[2], 2400, { fw: 1 });
       fade(nC2, H[2] + 2300);
     }
+    /* Langvideo (Querformat): Reihenfolge wie im Sprechtext, das Produkt für den nächsten Schritt zuletzt; Zeiten aus window.__HT */
+    function startLS(H) {
+      run = true;
+      var ez = 'cubic-bezier(.45,0,.25,1)';
+      C.forEach(function (c, k) { A(c.el, [{ transform: P(c.from), opacity: 1 }, { transform: P(S(CL[k])), opacity: 1 }], 150 + k * 60, 1300, { e: ez }); });
+      function glow(el, col, d) { A(el, [{ filter: 'none' }, { filter: 'drop-shadow(0 0 6px ' + col + ')' }], d, 600, { fw: 1 }); }
+      function pulse(el, p, d) { var c = S(p); A(el, [{ transform: P(c) + ' scale(1)' }, { transform: P(c) + ' scale(1.18)', offset: 0.4 }, { transform: P(c) + ' scale(1)' }], d, 900, { fw: 1 }); }
+      function out(el, p, d, lab) { A(el, [{ transform: P(S(p)) }, { transform: P(S([170, 214])), offset: 0.5 }, { transform: P(S([150, 124])) }], d, 2000, { fw: 1 }); fade(lab, d + 1800, 500); }
+      if (pdh) {
+        out(C[1].el, CL[1], H[0] + 200, nC2);
+        A(C[2].el, [{ transform: P(S(CL[2])) }, { transform: P(S([232, 246])) }], H[1] + 200, 1500, { fw: 1 }); glow(C[2].el, 'rgba(31,157,85,.85)', H[1] + 1700); fade(tEtc, H[1] + 1500, 500);
+        A(C[0].el, [{ transform: P(S(CL[0])) }, { transform: P(S([118, 330])) }], H[2] + 300, 1500, { fw: 1 }); glow(C[0].el, 'rgba(107,70,193,.85)', H[2] + 1800); fade(tOx, H[2] + 1700, 500);
+      } else if (tca) {
+        out(C[0].el, CL[0], H[0] + 200, nC);
+        A(C[4].el, [{ transform: P(S(CL[4])) }, { transform: P(S(PYR)) }], H[1] + 300, 1400, { fw: 1 }); fade(tOx, H[1] + 1500, 500);
+        pulse(C[3].el, CL[3], H[2] + 200); fade(nG, H[2] + 600, 500);
+        A(C[1].el, [{ transform: P(S(CL[1])) }, { transform: P(S([198, 246])) }], H[3] + 200, 1500, { fw: 1 });
+        A(C[2].el, [{ transform: P(S(CL[2])) }, { transform: P(S([272, 246])) }], H[3] + 350, 1500, { fw: 1 });
+        glow(C[1].el, 'rgba(31,157,85,.85)', H[3] + 1700); glow(C[2].el, 'rgba(124,77,255,.85)', H[3] + 1850); fade(tEtc, H[3] + 1700, 500);
+      } else {
+        pulse(C[2].el, CL[2], H[0] + 200); fade(nA, H[0] + 500, 500);
+        var h = CL[3], dr = [[h[0], h[1]], [h[0] + 8, h[1] - 6], [h[0] + 2, h[1] - 14], [h[0] - 9, h[1] - 8], [h[0], h[1]]];
+        A(C[3].el, dr.map(function (p) { return { transform: P(S(p)) }; }), 1500, 14000, { it: Infinity, fw: 1, e: 'linear' });
+        A(C[1].el, [{ transform: P(S(CL[1])) }, { transform: P(S([230, 205])), offset: 0.45 }, { transform: P(S(NAD)) }], H[1] + 200, 2000, { fw: 1 }); glow(C[1].el, 'rgba(31,157,85,.85)', H[1] + 2200); fade(tEtc, H[1] + 2000, 500);
+        A(C[0].el, [{ transform: P(S(CL[0])) }, { transform: P(S([96, 214])), offset: 0.5 }, { transform: P(S(PYR)) }], H[2] + 300, 2000, { fw: 1 }); glow(C[0].el, 'rgba(183,121,31,.85)', H[2] + 2300); fade(tOx, H[2] + 2200, 500);
+      }
+    }
     function start() {
+      var HL = window.__LS && window.__HT && window.__HT[pdh ? 'pdh' : tca ? 'tca' : 'gly'];
+      if (HL) return startLS(HL);
       if (pdh) return startPdh();
       if (tca) return startTca();
       run = true;
