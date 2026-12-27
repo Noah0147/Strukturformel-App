@@ -523,11 +523,14 @@
       build: function (svg, S) {
         var i;
         svg.setAttribute('viewBox', '0 ' + Y0 + ' ' + W + ' ' + (H + 36));
+        /* Querformat (Langvideo): Membran und Räume laufen über den Bildrand hinaus */
+        var XL = window.__LS ? -400 : 0, WL = window.__LS ? W + 800 : W;
+        if (window.__LS) el('rect', { x: XL, y: -200, width: WL, height: 1000, fill: '#FFF4E4' }, svg);
         frameBg(svg, 'Atmungskette an der inneren Membran', '', '#FFF4E4', 492);
-        el('rect', { x: 0, y: 20, width: W, height: 180, fill: '#F6CF9C' }, svg); S.hdN = el('g', {}, svg); K.head(S.hdN, 'Atmungskette an der inneren Membran', '', '#F6CF9C');
-        el('rect', { x: 0, y: 200, width: W, height: 62, fill: '#EFC58F' }, svg);
-        el('line', { x1: 0, y1: 201.5, x2: W, y2: 201.5, stroke: '#A95A16', 'stroke-width': 3 }, svg);
-        el('line', { x1: 0, y1: 260.5, x2: W, y2: 260.5, stroke: '#A95A16', 'stroke-width': 3 }, svg);
+        el('rect', { x: XL, y: window.__LS ? -200 : 20, width: WL, height: window.__LS ? 400 : 180, fill: '#F6CF9C' }, svg); S.hdN = el('g', {}, svg); K.head(S.hdN, 'Atmungskette an der inneren Membran', '', '#F6CF9C');
+        el('rect', { x: XL, y: 200, width: WL, height: 62, fill: '#EFC58F' }, svg);
+        el('line', { x1: XL, y1: 201.5, x2: XL + WL, y2: 201.5, stroke: '#A95A16', 'stroke-width': 3 }, svg);
+        el('line', { x1: XL, y1: 260.5, x2: XL + WL, y2: 260.5, stroke: '#A95A16', 'stroke-width': 3 }, svg);
         text(svg, 10, 74, 'Intermembranraum', 13, '#7A4310', 800);
         text(svg, 10, 540, 'Matrix', 13, '#7A4310', 800);
         function cx(x0, y0, w, h, num, nx, ny, fill) {
@@ -565,6 +568,7 @@
         el('rect', { x: -400, y: 20, width: 400, height: 180, fill: '#F6CF9C' }, svg); el('rect', { x: W, y: 20, width: 400, height: 180, fill: '#F6CF9C' }, svg);
         el('rect', { x: -400, y: 200, width: 400, height: 62, fill: '#EFC58F' }, svg); el('rect', { x: W, y: 200, width: 400, height: 62, fill: '#EFC58F' }, svg);
         el('rect', { x: -400, y: 262, width: 400, height: 350, fill: '#FFF4E4' }, svg); el('rect', { x: W, y: 262, width: 400, height: 350, fill: '#FFF4E4' }, svg);
+        if (window.__LS) [[-400, 0], [W, W + 400]].forEach(function (q) { [201.5, 260.5].forEach(function (y) { el('line', { x1: q[0], y1: y, x2: q[1], y2: y, stroke: '#A95A16', 'stroke-width': 3 }, svg); }); });
         box._S = S; S.svg = svg; S.fx = 80;
         /* kurze Kopfzeile für das schmale 9:16-Bild, wandert mit der Kamera */
         S.hdF = el('g', { opacity: 0 }, svg);
@@ -586,7 +590,7 @@
         var i, v, bo = seg(tt, ES.gs[6], ES.gs[6] + 0.6) * (1 - seg(tt, dur - 0.9, dur - 0.3));
         var cph = tt < ES.gs[6] || tt >= dur - 0.6 ? 0 : tt < ES.gs[6] + 1.3 ? 1 : 2;
         if (cph && !S.cd && PA._card && S.svgEl.parentNode) {
-          var vb = (S.svgEl.getAttribute('viewBox') || '0 0 720 592').split(/[ ,]+/).map(Number), ar = vb[2] / vb[3], HH = ar < 0.75 ? 360 / ar : 560, WW = Math.max(360, HH * ar);
+          var vb = (S.svgEl.getAttribute('viewBox') || '0 0 720 592').split(/[ ,]+/).map(Number), ar = vb[2] / vb[3], HH = ar < 0.75 ? 360 / ar : window.__LS ? 506 : 560, WW = Math.max(360, HH * ar);
           S.ov = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); S.ov.setAttribute('class', 'etc-ov'); S.ov.setAttribute('viewBox', (-(WW - 360) / 2) + ' 0 ' + WW + ' ' + HH); S.ov.setAttribute('preserveAspectRatio', 'xMidYMid slice');
           var bgR = document.createElementNS('http://www.w3.org/2000/svg', 'rect'); bgR.setAttribute('fill', '#FFF4E4'); bgR.setAttribute('width', 0); S.ov.appendChild(bgR);
           S.svgEl.parentNode.appendChild(S.ov);
@@ -644,7 +648,12 @@
         EDOT.pe.forEach(function (e) { if (tt >= e) np++; });
         /* 9:16-Vollbild: Komplex I–IV ruhig und groß; nur für die ATP-Synthase gleitet das Bild einmal nach rechts und zurück,
            zur Bilanz zoomt es auf die ganze Breite heraus. Rein zeitabhängig, damit Spulen sauber funktioniert. */
-        if (S.full) {
+        if (S.full && window.__LS) { /* Querformat: die ganze Kette samt ATP-Synthase steht ruhig im Bild */
+          var LV = [-120, 52, 960, 540];
+          S.svg.setAttribute('viewBox', LV.join(' '));
+          S.hdN.style.display = 'none'; /* oben sammeln sich die H⁺: keine Kopfzeile */
+        }
+        else if (S.full) {
           var G = ES.gs, pan = Math.max(ez(seg(tt, G[3] - 0.2, G[3] + 1.2)) * (1 - ez(seg(tt, G[4] - 1.0, G[4] + 0.4))),
                                         ez(seg(tt, G[5] - 0.2, G[5] + 1.2)) * (1 - ez(seg(tt, G[6] - 0.6, G[6] + 0.8))));
           var zo = ez(seg(tt, G[6] - 0.2, G[6] + 1.0) * (1 - seg(tt, dur - 0.8, dur - 0.1)));
