@@ -576,7 +576,7 @@
       var stg = root.parentNode, ov = mk('svg', { class: 'etc-ov', viewBox: '0 0 900 506', preserveAspectRatio: 'xMidYMid meet' }); ov.style.overflow = 'visible'; stg.appendChild(ov);
       ov.bg = mk('rect', { x: -2000, y: -2000, width: 5000, height: 5000, fill: BG }, ov); ov.bg.style.transition = 'opacity .5s ease'; ov.bg.style.opacity = 0; LSOV = ov;
       var gL = mk('g', { transform: 'translate(70 0)' }, ov); mk('rect', { width: 0, height: 0, fill: BG }, gL); gL._wide = true;
-      cd = card(gL, 28, 492, 'Bilanz pro Glucose', [['Glucose', 'glc', 6], ['2 NAD⁺', 'nad'], ['2 ADP + 2 Pᵢ', 'adp']], [['2 Pyruvat', 'pyr', 3], ['2 NADH', 'nadh'], ['2 ATP (netto)', 'atp'], ['2 H₂O', 'h2o']], 'investiert: 2 ATP · gewonnen: 4 ATP');
+      cd = card(gL, 60, 494, 'Bilanz pro Glucose', [['Glucose', 'glc', 6], ['2 NAD⁺', 'nad'], ['2 ADP + 2 Pᵢ', 'adp']], [['2 Pyruvat', 'pyr', 3], ['2 NADH', 'nadh'], ['2 ATP (netto)', 'atp'], ['2 H₂O', 'h2o']], 'investiert: 2 ATP · gewonnen: 4 ATP');
       var gR = mk('g', { transform: 'translate(470 0)' }, ov), cdp = { y0: cd.y0, y1: cd.y1, bgc: cd.bgc, outs: cd.outs.map(function (o) { return { a: o.a, x: o.x - 400, y: o.y }; }) };
       ho = handoff(gR, cdp, full);
     }
@@ -852,7 +852,7 @@
       var stg = root.parentNode, ov = mk('svg', { class: 'etc-ov', viewBox: '0 0 900 506', preserveAspectRatio: 'xMidYMid meet' }); ov.style.overflow = 'visible'; stg.appendChild(ov);
       ov.bg = mk('rect', { x: -2000, y: -2000, width: 5000, height: 5000, fill: BG }, ov); ov.bg.style.transition = 'opacity .5s ease'; ov.bg.style.opacity = 0; LSOV = ov;
       var gL = mk('g', { transform: 'translate(70 0)' }, ov); mk('rect', { width: 0, height: 0, fill: BG }, gL); gL._wide = true;
-      cd = card(gL, 28, 492, 'Bilanz pro Pyruvat', [['Pyruvat', 'pyr', 3], ['NAD⁺', 'nad'], ['CoA-SH', 'coa']], [['Acetyl-CoA', 'ac', 2], ['CO₂', 'co2', 1], ['NADH', 'nadh']], 'pro Glucose läuft das 2-mal ab');
+      cd = card(gL, 60, 494, 'Bilanz pro Pyruvat', [['Pyruvat', 'pyr', 3], ['NAD⁺', 'nad'], ['CoA-SH', 'coa']], [['Acetyl-CoA', 'ac', 2], ['CO₂', 'co2', 1], ['NADH', 'nadh']], 'pro Glucose läuft das 2-mal ab');
       var gR = mk('g', { transform: 'translate(470 0)' }, ov), cdp = { y0: cd.y0, y1: cd.y1, bgc: cd.bgc, outs: cd.outs.map(function (o) { return { a: o.a, x: o.x - 400, y: o.y }; }) };
       ho = handoff(gR, cdp, full, 'pdh', von() ? VHT : null);
     }
@@ -1293,7 +1293,7 @@
           ov.bg = mk('rect', { x: -2000, y: -2000, width: 5000, height: 5000, fill: '#FFF4E4' }, ov); ov.bg.style.transition = 'opacity .5s ease'; ov.bg.style.opacity = 0; LSOV = ov;
           var gL = mk('g', { transform: 'translate(70 0)' }, ov); mk('rect', { width: 0, height: 0, fill: '#FFF4E4' }, gL); gL._wide = true; svg = gL;
         }
-        cd = card(svg, LS ? 28 : full ? 110 : 90, LS ? 492 : HH - 14, 'Bilanz pro Acetyl-CoA', [['Acetyl-CoA', 'ac', 'bb'], ['3 NAD⁺', 'nad'], ['FAD', 'fad'], ['GDP + Pᵢ', 'adp'], ['2 H₂O', 'h2o']],
+        cd = card(svg, LS ? 60 : full ? 110 : 90, LS ? 494 : HH - 14, 'Bilanz pro Acetyl-CoA', [['Acetyl-CoA', 'ac', 'bb'], ['3 NAD⁺', 'nad'], ['FAD', 'fad'], ['GDP + Pᵢ', 'adp'], ['2 H₂O', 'h2o']],
           [['2 CO₂', 'co2', 'd'], ['3 NADH', 'nadh'], ['FADH₂', 'fadh'], ['GTP', 'atp'], ['CoA-SH', 'coa']], 'pro Glucose läuft der Zyklus 2-mal');
         if (LS) {
           var gR = mk('g', { transform: 'translate(470 0)' }, ov), cdp = { y0: cd.y0, y1: cd.y1, bgc: cd.bgc, outs: cd.outs.map(function (o) { return { a: o.a, x: o.x - 400, y: o.y }; }) };

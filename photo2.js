@@ -531,7 +531,8 @@
         el('rect', { x: XL, y: 200, width: WL, height: 62, fill: '#EFC58F' }, svg);
         el('line', { x1: XL, y1: 201.5, x2: XL + WL, y2: 201.5, stroke: '#A95A16', 'stroke-width': 3 }, svg);
         el('line', { x1: XL, y1: 260.5, x2: XL + WL, y2: 260.5, stroke: '#A95A16', 'stroke-width': 3 }, svg);
-        text(svg, 10, 74, 'Intermembranraum', 13, '#7A4310', 800);
+        if (window.__LS) text(svg, 712, 74, 'Intermembranraum', 13, '#7A4310', 800, 'end'); /* Querformat: links oben steht die Kapitelanzeige */
+        else text(svg, 10, 74, 'Intermembranraum', 13, '#7A4310', 800);
         text(svg, 10, 540, 'Matrix', 13, '#7A4310', 800);
         function cx(x0, y0, w, h, num, nx, ny, fill) {
           el('rect', { x: x0, y: y0, width: w, height: h, rx: 12, fill: fill }, svg);
@@ -594,7 +595,7 @@
           S.ov = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); S.ov.setAttribute('class', 'etc-ov'); S.ov.setAttribute('viewBox', (-(WW - 360) / 2) + ' 0 ' + WW + ' ' + HH); S.ov.setAttribute('preserveAspectRatio', 'xMidYMid slice');
           var bgR = document.createElementNS('http://www.w3.org/2000/svg', 'rect'); bgR.setAttribute('fill', '#FFF4E4'); bgR.setAttribute('width', 0); S.ov.appendChild(bgR);
           S.svgEl.parentNode.appendChild(S.ov);
-          S.cd = PA._card(S.ov, ar < 0.75 ? 110 : 30, HH - 14, 'Bilanz pro Glucose', [['10 NADH', 'nadh'], ['2 FADH₂', 'fadh'], ['6 O₂', 'o2'], ['28 ADP + Pᵢ', 'adp']], [['10 NAD⁺', 'nad'], ['2 FAD', 'fad'], ['12 H₂O', 'h2o'], ['≈ 28 ATP', 'atp']], null);
+          S.cd = PA._card(S.ov, ar < 0.75 ? 110 : window.__LS ? 60 : 30, window.__LS ? 494 : HH - 14, 'Bilanz pro Glucose', [['10 NADH', 'nadh'], ['2 FADH₂', 'fadh'], ['6 O₂', 'o2'], ['28 ADP + Pᵢ', 'adp']], [['10 NAD⁺', 'nad'], ['2 FAD', 'fad'], ['12 H₂O', 'h2o'], ['≈ 28 ATP', 'atp']], null);
           var wide = el('rect', { x: -2000, y: -2000, width: 5000, height: 5000, fill: S.cd.bgc }, null); S.cd.insertBefore(wide, S.cd.firstChild);
           void S.ov.getBoundingClientRect();
         }
