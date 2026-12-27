@@ -415,7 +415,7 @@
   var BLUEE = '#2F6FDE', FADE = '#7C4DFF', HC = '#DC2626', CXF = '#4B7BE5', CXS = '#4B7BE5', VF = '#C2410C', VS = '#C2410C', NADC = '#1F9D55', OXC = '#2F6FDE', WC = '#14A5C8', ATPC = '#B7791F', QC = '#D9A100', CCC = '#E8590C';
   var EQ = 154, EQ2 = 190, EQ3 = 222, QY = 226, CY0 = 336, CY1 = 396, CYY = 168;
   var ES = {
-    gs: [0, 3.6, 7.4, 12.0, 22.2, 29.5, 36.6],
+    gs: [0, 3.6, 7.4, 12.0, 22.2, 24.9, 36.6],
     e0: 1.8, e1: 5.1, e2: 9.2, eS: 24.0, e5: 25.8, e6: 28.0,
     w1: 9.25, w2: 28.45,
     g1: [15.6, 18.6, 20.7], g2: [33.0, 35.1], T: 36.6 + 0.2 + 0.7 + 4.4
@@ -517,7 +517,8 @@
       label: 'Animation der Atmungskette an der inneren Mitochondrienmembran', steps: EST, gs: ES.gs, T: dur, leg: ELEG, idle: true,
       /* Grundtempo 1,6×, ATP-Synthase 2,4×; ab Succinat (FADH₂-Durchlauf) passiert nichts grundlegend Neues: dort 3× */
       tail: function (s) { return s === 3 ? 1.6 : 1.7; },
-      rate: function (tt) { var G = ES.gs, a3 = ez(seg(tt, G[3] - 0.2, G[3] + 0.4)) * (1 - ez(seg(tt, G[4] - 0.2, G[4] + 0.4))), a4 = ez(seg(tt, G[4] - 0.2, G[4] + 0.4)) * (1 - ez(seg(tt, G[6] - 0.5, G[6]))); return 1.6 + 0.8 * a3 + 1.4 * a4; },
+      /* Tempo je Abschnitt: Schritt 1–3 1,6×, ATP-Synthase 5× (Protonen sollen mit dem Satz fertig sein), Succinat → II 1,4×, Rest der Kette + 2. Synthase-Runde 4,5× */
+      rate: function (tt) { var G = ES.gs; function lv(a, b) { return ez(seg(tt, a - 0.15, a + 0.15)) * (1 - ez(seg(tt, b - 0.15, b + 0.15))); } return 1.6 + 3.4 * lv(G[3], G[4]) - 0.2 * lv(G[4], G[5]) + 2.9 * lv(G[5], G[6]); },
       tip: 'Vereinfacht: Alle Zahlen gelten pro Elektronenpaar. Cytochrom c trägt immer nur ein Elektron, Komplex III arbeitet im Q-Zyklus. Die H⁺-Zahlen (4 + 4 + 2) und etwa 4 H⁺ pro ATP sind gerundete Lehrbuchwerte; die genaue ATP-Ausbeute ist nicht ganz geklärt.',
       build: function (svg, S) {
         var i;
@@ -575,6 +576,7 @@
         S.dots = []; for (i = 0; i < 10; i++) S.dots.push(K.ball(dyn, 11, HC, 'H^+', 11));
         S.q = pill(dyn, 34, 22, QC, 'Q', 13); S.cc = pill(dyn, 44, 24, CCC, 'cyt c', 13);
         S.tk = ETK.map(function (q) { return pill(dyn, q.w[0], 24, q.f[0], q.s[0], 13); });
+        S.fadh = pill(dyn, 64, 24, '#7C4DFF', 'FADH_2', 13); S.fadh._r.setAttribute('stroke', '#5B32D6'); S.fadh._r.setAttribute('stroke-width', 1.6);
         S.el = [0, 1].map(function () { return K.ball(dyn, 10, C.e, 'e^−', 11); });
         /* Bilanzkarte wie bei Glykolyse, PDH und Citratzyklus: eigene Ebene über der Animation */
         var stg = svg.parentNode, oldO = stg && stg.querySelector('.etc-ov'); if (oldO) oldO.parentNode.removeChild(oldO);
@@ -596,7 +598,8 @@
         S.dyn.setAttribute('opacity', ((1 - bo) * (1 - seg(tt, dur - 0.7, dur))).toFixed(2));
         for (i = 0; i < 10; i++) { var dp = lin(tt, EDOT.kf[i]), dp2 = lin(tt - 0.12, EDOT.kf[i]); if (Math.abs(dp[0] - dp2[0]) + Math.abs(dp[1] - dp2[1]) < 0.5) { dp = dp.slice(); dp[0] += 3.5 * Math.sin(tt * 0.5 + i * 1.3); dp[1] += 3 * Math.cos(tt * 0.42 + i * 2.1); } put(S.dots[i], dp); }
         var ql = (tt >= 2.9 && tt < 5.1) || (tt >= 24.9 && tt < 25.8), cl = (tt >= 6.1 && tt < 8.8) || (tt >= 26.6 && tt < 28.0);
-        setTok(S.q, ql ? 'QH_2' : 'Q', ql ? 46 : 34, ql ? BLUEE : QC); var bw = performance.now() / 1000, pq = lin(tt, EQK), pc = lin(tt, ECK); put(S.q, [pq[0] + 2.2 * Math.sin(bw * 1.7), pq[1] + 1.6 * Math.cos(bw * 1.3)]);
+        setTok(S.q, ql ? 'QH_2' : 'Q', ql ? 46 : 34, ql ? BLUEE : QC); if (S.fadh) { var fo = ez(seg(tt, 23.75, 24.05)) * (1 - ez(seg(tt, 24.85, 25.25))); put(S.fadh, [262, 330 - 6 * ez(seg(tt, 23.75, 24.05)), fo]); }
+        var bw = performance.now() / 1000, pq = lin(tt, EQK), pc = lin(tt, ECK); put(S.q, [pq[0] + 2.2 * Math.sin(bw * 1.7), pq[1] + 1.6 * Math.cos(bw * 1.3)]);
         setTok(S.cc, 'cyt c', 44, cl ? BLUEE : CCC); put(S.cc, [pc[0] + 2.2 * Math.sin(bw * 1.5 + 2), pc[1] + 1.6 * Math.cos(bw * 1.9 + 1)]);
         ETK.forEach(function (q, k) {
           var g = S.tk[k], af = tt >= q.ev, u = ez(seg(tt, q.a, q.b)), w = ez(seg(tt, q.o0, q.o1)), x, y, o;
