@@ -80,11 +80,17 @@
       if (!box.isConnected) return;
       var vis = box.offsetParent !== null && !document.hidden;
       if (play && vis && lastTs != null) {
-        var nt = t + Math.min(0.1, (ts - lastTs) / 1000) * speed * (cfg.rate ? cfg.rate(t) : 1), s0 = stepOf(t), V = vo();
+        var s0 = stepOf(t), V = vo(), rr = cfg.rate ? cfg.rate(t) : 1;
+        /* Ist der Satz des Schritts schon gesprochen, läuft der Rest des Schritts etwas schneller (keine langen stillen Phasen) */
+        if (V && voS === s0 && cfg.tail && V.ago(s0 + 1) > 300) rr *= cfg.tail(s0);
+        var nt = t + Math.min(0.1, (ts - lastTs) / 1000) * speed * rr;
         if (V) {
           if (voS !== s0) { voS = s0; V.play(s0 + 1, lead); lead = 0; }
           var end = s0 < n - 1 ? gs[s0 + 1] : TG;
-          if (nt >= end && V.left(s0 + 1) > 120) nt = end - 0.0005; /* Satz zu Ende sprechen lassen */
+          /* Satz zu Ende sprechen lassen, danach kurze Atempause vor dem nächsten Satz */
+          if (nt >= end && V.ago(s0 + 1) < 350) nt = end - 0.0005;
+          /* mit Sprecher: am Ende stehen bleiben (kein Sprung zurück an den Anfang) */
+          else if (nt >= TG && s0 === n - 1) { nt = TG - 0.0005; setPlay(false); }
         }
         setT(nt);
       } else if (!play && vis && cfg.idle) cfg.update(t, S); /* leichte Bewegung auch im Stand */
@@ -421,7 +427,7 @@
     ['ATP-Synthase: ≈ 2,5 ATP pro NADH', 'H⁺ fließen durch die <b>ATP-Synthase</b> zurück: <b>ADP + Pᵢ → ATP</b>. 10 H⁺ ≈ <b>2,5 ATP</b> (ca. 4 H⁺ pro ATP).'],
     ['Komplex II: Einstieg von FADH₂', '<b>Komplex II</b> (Succinat → Fumarat, FAD → FADH₂) gibt e⁻ direkt an Q und pumpt <b>kein</b> H⁺. Nur III + IV: <b>6 H⁺</b>.'],
     ['ATP-Synthase: ≈ 1,5 ATP pro FADH₂', '6 H⁺ fließen zurück: ≈ <b>1,5 ATP</b>, weniger als bei NADH (Komplex I übersprungen).'],
-    ['Bilanz pro Glucose', 'Pro Glucose liefern <b>10 NADH</b> und <b>2 FADH₂</b> ihre Elektronen: 10 × 2,5 + 2 × 1,5 ≈ <b>28 ATP</b> aus der Atmungskette (nach Transportkosten ca. 26–28). Mit Glykolyse und Citratzyklus insgesamt ca. 30–32 ATP.']
+    ['Bilanz pro Glucose', 'Pro Glucose liefern <b>10 NADH</b> und <b>2 FADH₂</b> ihre Elektronen: 10 × 2,5 + 2 × 1,5 ≈ <b>28 ATP</b> aus der Atmungskette (nach Transportkosten ca. 26–28).']
   ];
   var ELEG = [
     ['e', 'c', C.e, '#fff', 'e^−', 'Elektron (e⁻)', 'Wird von NADH bzw. FADH₂ über die Komplexe und die beweglichen Träger Q und Cytochrom c bis zum Sauerstoff weitergereicht.', null],
@@ -510,6 +516,7 @@
     shell(box, {
       label: 'Animation der Atmungskette an der inneren Mitochondrienmembran', steps: EST, gs: ES.gs, T: dur, leg: ELEG, idle: true,
       /* Grundtempo 1,6×, ATP-Synthase 2,4×; ab Succinat (FADH₂-Durchlauf) passiert nichts grundlegend Neues: dort 3× */
+      tail: function (s) { return s === 3 ? 1 : 1.7; },
       rate: function (tt) { var G = ES.gs, a3 = ez(seg(tt, G[3] - 0.2, G[3] + 0.4)) * (1 - ez(seg(tt, G[4] - 0.2, G[4] + 0.4))), a4 = ez(seg(tt, G[4] - 0.2, G[4] + 0.4)) * (1 - ez(seg(tt, G[6] - 0.5, G[6]))); return 1.6 + 0.8 * a3 + 1.4 * a4; },
       tip: 'Vereinfacht: Alle Zahlen gelten pro Elektronenpaar. Cytochrom c trägt immer nur ein Elektron, Komplex III arbeitet im Q-Zyklus. Die H⁺-Zahlen (4 + 4 + 2) und etwa 4 H⁺ pro ATP sind gerundete Lehrbuchwerte; die genaue ATP-Ausbeute ist nicht ganz geklärt.',
       build: function (svg, S) {
@@ -581,7 +588,7 @@
           S.ov = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); S.ov.setAttribute('class', 'etc-ov'); S.ov.setAttribute('viewBox', (-(WW - 360) / 2) + ' 0 ' + WW + ' ' + HH); S.ov.setAttribute('preserveAspectRatio', 'xMidYMid slice');
           var bgR = document.createElementNS('http://www.w3.org/2000/svg', 'rect'); bgR.setAttribute('fill', '#FFF4E4'); bgR.setAttribute('width', 0); S.ov.appendChild(bgR);
           S.svgEl.parentNode.appendChild(S.ov);
-          S.cd = PA._card(S.ov, ar < 0.75 ? 110 : 30, HH - 14, 'Bilanz pro Glucose', [['10 NADH', 'nadh'], ['2 FADH₂', 'fadh'], ['6 O₂', 'o2'], ['28 ADP + Pᵢ', 'adp']], [['10 NAD⁺', 'nad'], ['2 FAD', 'fad'], ['12 H₂O', 'h2o'], ['≈ 28 ATP', 'atp']], '10 × 2,5 + 2 × 1,5 = 28 ATP');
+          S.cd = PA._card(S.ov, ar < 0.75 ? 110 : 30, HH - 14, 'Bilanz pro Glucose', [['10 NADH', 'nadh'], ['2 FADH₂', 'fadh'], ['6 O₂', 'o2'], ['28 ADP + Pᵢ', 'adp']], [['10 NAD⁺', 'nad'], ['2 FAD', 'fad'], ['12 H₂O', 'h2o'], ['≈ 28 ATP', 'atp']], null);
           var wide = el('rect', { x: -2000, y: -2000, width: 5000, height: 5000, fill: S.cd.bgc }, null); S.cd.insertBefore(wide, S.cd.firstChild);
           void S.ov.getBoundingClientRect();
         }

@@ -46,6 +46,8 @@
         }, delay || 0);
       },
       left: function (k) { return cur ? Math.max(0, durs[k] * 1000 - (performance.now() - t0)) : durs[k] * 1000; },
+      /* ms seit Ende des laufenden Satzes (negativ, solange er noch läuft oder noch nicht begonnen hat) */
+      ago: function (k) { return cur ? (performance.now() - t0) - durs[k] * 1000 : -durs[k] * 1000; },
       stop: function () { clearTimeout(tmr); if (cur) { try { cur.pause(); } catch (e) {} } cur = null; }
     };
     for (var k = 0; k < durs.length; k++) el(k);
