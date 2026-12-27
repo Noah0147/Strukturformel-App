@@ -1092,7 +1092,12 @@
             var sv = side === 'T' ? -1 : 1, yy = my + sv * 34, OF = LS ? 50 : 72;
             pi = [ax - dir * OF, yy]; po = [ax + dir * OF, yy]; C = [ax, my + sv * 2];
             if (!out) { pi = [ax, yy]; s0 = [ax, yy - sv * 11]; s1 = [ax, my + sv * 5]; d = 'M' + f(s0) + ' L' + f(s1); C = s0; }
-            else { s0 = [pi[0] + dir * (wi / 2 + 3), yy]; s1 = [po[0] - dir * (wo / 2 + 4), yy]; d = 'M' + f(s0) + ' Q' + f(C) + ' ' + f(s1); }
+            else {
+              s0 = [pi[0] + dir * (wi / 2 + 3), yy]; s1 = [po[0] - dir * (wo / 2 + 4), yy];
+              /* Querformat: alle Bögen gleich lang (wie NAD⁺ → NADH); bei breiterer Edukt-Kapsel rückt das Produkt nach außen */
+              if (LS) { s1 = [s0[0] + dir * 51, yy]; po = [s1[0] + dir * (wo / 2 + 4), yy]; C = [(s0[0] + s1[0]) / 2, my + sv * 2]; }
+              d = 'M' + f(s0) + ' Q' + f(C) + ' ' + f(s1);
+            }
           }
           o.pi = pi; o.po = po;
           o.path = mk('path', { d: d, class: 'sa-cfp', pathLength: 1 }, g);
