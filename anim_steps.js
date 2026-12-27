@@ -305,14 +305,15 @@
     var E = [0, 1].map(function () { var b = mk('g', {}, top); mk('circle', { r: 7, fill: '#2563EB', stroke: '#1E40AF', 'stroke-width': 1.2 }, b); tx(b, 0, 3, 'e⁻', 'sa-flt').setAttribute('fill', '#fff'); b.style.opacity = 0; return b; });
     function P(p) { return 'translate(' + p[0].toFixed(1) + 'px,' + p[1].toFixed(1) + 'px)'; }
     function A(el, kf, delay, dur, o) { if (!el.animate) return; o = o || {}; anims.push(el.animate(kf, { delay: delay, duration: dur, fill: o.fw ? 'forwards' : 'both', easing: o.e || 'ease-in-out', iterations: o.it || 1 })); }
-    function fade(el, delay, dur) { A(el, [{ opacity: 0 }, { opacity: 1 }], delay, dur || 700); }
+    function fade(el, delay, dur) { if (g._pre && (el === lC || el === lM)) return; A(el, [{ opacity: 0 }, { opacity: 1 }], delay, dur || 700); }
+    function Ap(el, kf, d, t, o) { if (!g._pre) A(el, kf, d, t, o); } /* steht in der Vorschau schon */
     function startTca() {
       run = true;
       var H = ht || [3600, 5600, 8000, 9900];
       var z = 2.0, f = [190, 300], m = [180, (y0 + y1) / 2], ez = 'cubic-bezier(.45,0,.25,1)';
-      A(scene, [{ opacity: 0 }, { opacity: 1 }], 0, 900, { e: 'ease' }); A(cov, [{ opacity: 0 }, { opacity: 1 }], 950, 150);
-      A(W, [{ transform: 'translate(' + (m[0] - f[0] * z) + 'px,' + (m[1] - f[1] * z) + 'px) scale(' + z + ')' }, { transform: 'translate(' + ox + 'px,' + oy + 'px) scale(' + sc + ')' }], 700, 2400, { e: ez });
-      A(ttl, [{ opacity: 0 }, { opacity: 1 }], 300, 700);
+      Ap(scene, [{ opacity: 0 }, { opacity: 1 }], 0, 900, { e: 'ease' }); Ap(cov, [{ opacity: 0 }, { opacity: 1 }], 950, 150);
+      Ap(W, [{ transform: 'translate(' + (m[0] - f[0] * z) + 'px,' + (m[1] - f[1] * z) + 'px) scale(' + z + ')' }, { transform: 'translate(' + ox + 'px,' + oy + 'px) scale(' + sc + ')' }], 700, 2400, { e: ez });
+      Ap(ttl, [{ opacity: 0 }, { opacity: 1 }], 300, 700);
       fade(lC, 3000); fade(lM, 3000);
       /* Produkte gleiten von der Bilanz an ihre Plätze in der Matrix */
       C.forEach(function (c, k) { A(c.el, [{ transform: P(c.from), opacity: 1 }, { transform: P(S(CL[k])), opacity: 1 }], 900 + k * 80, 2200, { e: ez }); });
@@ -334,9 +335,9 @@
     function startPdh() {
       run = true;
       var z = 2.0, f = [150, 300], m = [180, (y0 + y1) / 2], ez = 'cubic-bezier(.45,0,.25,1)';
-      A(scene, [{ opacity: 0 }, { opacity: 1 }], 0, 900, { e: 'ease' }); A(cov, [{ opacity: 0 }, { opacity: 1 }], 950, 150);
-      A(W, [{ transform: 'translate(' + (m[0] - f[0] * z) + 'px,' + (m[1] - f[1] * z) + 'px) scale(' + z + ')' }, { transform: 'translate(' + ox + 'px,' + oy + 'px) scale(' + sc + ')' }], 700, 2400, { e: ez });
-      A(ttl, [{ opacity: 0 }, { opacity: 1 }], 300, 700);
+      Ap(scene, [{ opacity: 0 }, { opacity: 1 }], 0, 900, { e: 'ease' }); Ap(cov, [{ opacity: 0 }, { opacity: 1 }], 950, 150);
+      Ap(W, [{ transform: 'translate(' + (m[0] - f[0] * z) + 'px,' + (m[1] - f[1] * z) + 'px) scale(' + z + ')' }, { transform: 'translate(' + ox + 'px,' + oy + 'px) scale(' + sc + ')' }], 700, 2400, { e: ez });
+      Ap(ttl, [{ opacity: 0 }, { opacity: 1 }], 300, 700);
       fade(lC, 3000); fade(lM, 3000);
       C.forEach(function (c, k) { A(c.el, [{ transform: P(c.from), opacity: 1 }, { transform: P(S(CL[k])), opacity: 1 }], 900 + k * 80, 2200, { e: ez }); });
       /* 1) Acetyl-CoA → Citratzyklus in der Matrix */
@@ -358,9 +359,9 @@
       run = true;
       /* 1) Bilanzkarte blendet aus, die Zelle (stark vergrößert im Cytosol) blendet ein, die Kamera fährt heraus */
       var z = 2.0, f = [190, 118], m = [180, (y0 + y1) / 2], ez = 'cubic-bezier(.45,0,.25,1)';
-      A(scene, [{ opacity: 0 }, { opacity: 1 }], 0, 900, { e: 'ease' }); A(cov, [{ opacity: 0 }, { opacity: 1 }], 950, 150);
-      A(W, [{ transform: 'translate(' + (m[0] - f[0] * z) + 'px,' + (m[1] - f[1] * z) + 'px) scale(' + z + ')' }, { transform: 'translate(' + ox + 'px,' + oy + 'px) scale(' + sc + ')' }], 700, 2400, { e: ez });
-      A(ttl, [{ opacity: 0 }, { opacity: 1 }], 300, 700);
+      Ap(scene, [{ opacity: 0 }, { opacity: 1 }], 0, 900, { e: 'ease' }); Ap(cov, [{ opacity: 0 }, { opacity: 1 }], 950, 150);
+      Ap(W, [{ transform: 'translate(' + (m[0] - f[0] * z) + 'px,' + (m[1] - f[1] * z) + 'px) scale(' + z + ')' }, { transform: 'translate(' + ox + 'px,' + oy + 'px) scale(' + sc + ')' }], 700, 2400, { e: ez });
+      Ap(ttl, [{ opacity: 0 }, { opacity: 1 }], 300, 700);
       /* Produkte gleiten von der Bilanz an ihre Plätze im Cytosol */
       C.forEach(function (c, k) { A(c.el, [{ transform: P(c.from), opacity: 1 }, { transform: P(S(CL[k])), opacity: 1 }], 900 + k * 80, 2200, { e: ez }); });
       /* 2) Pyruvat → Matrix: oxidative Decarboxylierung */
@@ -378,7 +379,16 @@
       A(C[3].el, dr.map(function (p) { return { transform: P(S(p)) }; }), 3400, 14000, { it: Infinity, fw: 1, e: 'linear' });
     }
     function stop() { anims.forEach(function (a) { try { a.cancel(); } catch (e) {} }); anims = []; run = false; }
+    /* Vorschau (Querformat): Rahmen, Titel und leere Szene stehen schon, während links die Bilanz läuft */
+    g.pre = function (on) {
+      if (!on) { if (g._pre) { g._pre = false; g.style.display = 'none'; g.style.opacity = ''; } return; }
+      if (g._pre || run) return;
+      g._pre = true; g.style.display = ''; g.style.transition = 'none'; g.style.opacity = 0;
+      scene.style.opacity = 1; ttl.style.opacity = 1; lC.style.opacity = 1; lM.style.opacity = 1;
+      void g.getBoundingClientRect(); g.style.transition = 'opacity .7s ease'; g.style.opacity = 1;
+    };
     g.set = function (on, ph, keep) {
+      if (!on && g._pre) return;
       g.style.display = on ? '' : 'none';
       if (keep && run) return;
       if (!on || ph === 0) { stop(); if (!on) return; }
@@ -801,7 +811,7 @@
   PA.mountTca = function (box) {
     /* Querformat (nur für das Langvideo, window.__LS): Schleife liegt waagerecht, oben links → rechts, unten rechts → links */
     var LS = false, LSOV = null, ROT = function (p) { return p; };
-    var flow, sch, nodes, arcs, pop, cd, ho, mn, cofs, fx, tags = [], grays = [], anims = [], H = function (full) { return full ? (window.__LS ? 450 : 640) : 580; };
+    var flow, sch, nodes, arcs, pop, cd, ho, mn, cofs, fx, tags = [], grays = [], anims = [], H = function (full) { return full ? (window.__LS ? 484 : 640) : 580; };
     /* Geschlossene Schleife in zwei Spalten (wie die Glykolyse): rechts abwärts Citrat … Succinyl-CoA,
        links aufwärts Succinat … Oxalacetat; oben und unten verbinden Bögen die Spalten */
     var AXL, AXR, TOP, S, YT, YB, RC, LOOP = [], NI = [];
@@ -1021,7 +1031,7 @@
     box._rest = 7000; box._zd = function () { return von() ? (EN ? 2960 : 2650) : 500; };
     box._cap = function () { return !von() ? null : EN ? { w: ['What', 'actually', 'happens', 'in', 'the', 'citric', 'acid', 'cycle?'], t: [0.02, 0.46, 1.06, 1.56, 1.66, 1.76, 2.02, 2.18], hi: 5 } : { w: ['Was', 'passiert', 'eigentlich', 'im', 'Citratzyklus?'], t: [0.02, 0.25, 0.62, 1.18, 1.36], hi: 4 }; };
     engine(box, {
-      H: H, W: function (full) { return full && window.__LS ? 800 : 360; }, label: 'Animation des Citratzyklus in der Matrix',
+      H: H, W: function (full) { return full && window.__LS ? 860 : 360; }, label: 'Animation des Citratzyklus in der Matrix',
       steps: [['Citrat-Synthase: C₂ + C₄ → C₆', '<b>Acetyl</b> (blaue C) + <b>Oxalacetat</b> (dunkle C) → <b>Citrat</b> (C₆), CoA wird frei.'],
         ['Aconitase: Umlagerung', 'Citrat → cis-Aconitat → <b>Isocitrat</b>: Die OH-Gruppe wandert.'],
         ['Isocitrat-Dehydrogenase: 1. CO₂', 'Isocitrat wird oxidiert (<b>NAD⁺ → NADH</b>) und decarboxyliert: <b>CO₂</b> geht ab (C₆ → C₅). Es stammt aus dem Oxalacetat.'],
@@ -1042,10 +1052,10 @@
         LS = !!(full && window.__LS);
         var HH = H(full); AXL = LS ? 92 : 102; AXR = LS ? 262 : 240; var MX = (AXL + AXR) / 2; S = LS ? 168 : full ? 110 : 100; TOP = full ? 208 : 184; RC = 40; YT = TOP - RC; YB = TOP + 3 * S + RC;
         /* Drehung um 90° im Uhrzeigersinn: rechte Spalte → obere Reihe, linke Spalte → untere Reihe */
-        var LCX = (YT + YB) / 2; ROT = LS ? function (p) { return [p[1] - LCX + 400, MX - p[0] + 240]; } : function (p) { return p; };
+        var LCX = (YT + YB) / 2; ROT = LS ? function (p) { return [p[1] - LCX + 430, MX - p[0] + 256]; } : function (p) { return p; };
         buildLoop();
-        var root = svg; mk('rect', LS ? { x: -20, y: -20, width: 860, height: 520, fill: '#FFF4E4' } : { x: -20, y: -20, width: 400, height: 2000, fill: '#FFF4E4' }, root);
-        pop = popup(LS ? mk('g', { transform: 'translate(220 0)' }, root) : root, LS ? 30 : full ? 74 : 64);
+        var root = svg; mk('rect', LS ? { x: -20, y: -20, width: 920, height: 560, fill: '#FFF4E4' } : { x: -20, y: -20, width: 400, height: 2000, fill: '#FFF4E4' }, root);
+        pop = popup(LS ? mk('g', { transform: 'translate(250 0)' }, root) : root, LS ? 30 : full ? 74 : 64);
         flow = mk('g', { class: 'sa-fd' }, root); svg = flow;
         var k, j, MG = 12;
         /* Pfeile zwischen den Zwischenprodukten */
@@ -1072,8 +1082,11 @@
           if (side === 'L' || side === 'R') {
             var sg = side === 'L' ? -1 : 1, edge = ax + sg * GAPX;
             pi = [edge + sg * wi / 2, my - dir * DY]; po = [edge + sg * wo / 2, my + dir * DY]; C = [ax + sg * 2, my];
-            if (LS) { pi = [ax + sg * (14 + wi / 2), my - dir * 50]; po = [ax + sg * (14 + wo / 2), my + dir * 50]; }
-            if (!out) { pi = [edge + sg * wi / 2, my]; s0 = [edge - sg * 2, my]; s1 = [ax + sg * 5, my]; d = 'M' + f(s0) + ' L' + f(s1); C = s0; }
+            if (LS) {
+              pi = [ax + sg * (48 + wi / 2), my - dir * 50]; po = [ax + sg * (48 + wo / 2), my + dir * 50]; C = [ax + sg * 4, my]; /* Abstand: die wandernde Kapsel passt dazwischen */
+              s0 = [pi[0] - sg * (wi / 2 + 3), pi[1]]; s1 = [po[0] - sg * (wo / 2 + 4), po[1]]; d = 'M' + f(s0) + ' Q' + f(C) + ' ' + f(s1);
+            }
+            else if (!out) { pi = [edge + sg * wi / 2, my]; s0 = [edge - sg * 2, my]; s1 = [ax + sg * 5, my]; d = 'M' + f(s0) + ' L' + f(s1); C = s0; }
             else { s0 = [edge - sg * 2, pi[1]]; s1 = [edge - sg * 4, po[1]]; d = 'M' + f(s0) + ' Q' + f(C) + ' ' + f(s1); }
           } else {
             var sv = side === 'T' ? -1 : 1, yy = my + sv * 34, OF = LS ? 50 : 72;
@@ -1126,7 +1139,7 @@
           var s2 = T(en), l1 = s2, l2 = '', c = -1;
           if (s2.length > 15) { c = s2.lastIndexOf('-', 16); if (c < 5) c = s2.lastIndexOf(' ', 16); if (c > 4) { l1 = s2.slice(0, c + 1); l2 = s2.slice(c + 1); if (l1.slice(-1) === ' ') l1 = l1.slice(0, -1); } }
           var lines = l2 ? [l1, l2] : [l1], w = Math.round(Math.max.apply(null, lines.map(function (l) { return l.length; })) * 5.6 + 14), hh = lines.length > 1 ? 26 : 19, x, y, rx;
-          if (LS) { var q2 = ROT(k === 0 ? [MX, TOP + 44] : k === 4 ? [MX, TOP + 3 * S - 44] : k < 4 ? [AXR - 36, TOP + (k - 0.5) * S] : [AXL + 36, TOP + (7.5 - k) * S]); x = q2[0]; y = q2[1]; rx = x - w / 2; }
+          if (LS) { var q2 = ROT(k === 0 ? [MX, TOP + 92] : k === 4 ? [MX, TOP + 3 * S - 92] : k < 4 ? [AXR - 36, TOP + (k - 0.5) * S] : [AXL + 36, TOP + (7.5 - k) * S]); x = q2[0]; y = q2[1]; rx = x - w / 2; }
           else if (k === 0) { x = MX; y = TOP + 40; rx = x - w / 2; }
           else if (k === 4) { x = MX; y = TOP + 3 * S - 44; rx = x - w / 2; }
           else if (k < 4) { x = AXR - 9; y = TOP + (k - 0.5) * S; rx = x - w; }
@@ -1137,7 +1150,7 @@
           tags.push(g);
         });
         fx = mk('g', { class: 'sa-fx' }, svg);
-        svg = root; drawSch(LS ? mk('g', { transform: 'translate(220 -62)' }, root) : root, full); drawMn(LS ? mk('g', { transform: 'translate(220 -48)' }, root) : root, full); schDone = false; schT0 = performance.now();
+        svg = root; drawSch(LS ? mk('g', { transform: 'translate(250 -50)' }, root) : root, full); drawMn(LS ? mk('g', { transform: 'translate(250 -46)' }, root) : root, full); schDone = false; schT0 = performance.now();
         if (LS) { /* Bilanz- und Übergangskarte wie im Hochformat auf eigener Ebene, mittig über dem Querformat */
           var stg = root.parentNode, oo = stg && stg.querySelector('.etc-ov'); if (oo) oo.parentNode.removeChild(oo);
           var ov = mk('svg', { class: 'etc-ov', viewBox: '0 0 900 506', preserveAspectRatio: 'xMidYMid meet' }); ov.style.overflow = 'visible'; stg.appendChild(ov);
@@ -1156,6 +1169,7 @@
         var bil = i >= 8;
         if (LS && LSOV && LSOV.bg) LSOV.bg.style.opacity = i >= 9 || (i === 8 && ph >= 1) ? 1 : 0;
         schSet(i === 0, ph);
+        if (LS) ho.pre(i === 8 && ph >= 1 || i >= 9);
         ho.set(i >= 9, ph);
         cd.set(bil, i >= 9 ? 2 : ph);
         if (i >= 9 && ph >= 1) { if (LS) { cd.undim(); cd.style.transition = 'opacity .4s .9s'; cd.style.opacity = 0.4; } else cd.dim(); } else cd.undim();
