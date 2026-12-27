@@ -275,8 +275,11 @@
         var pg = mk('g', {}, hl);
         pp.pos.forEach(function (q, j) {
           var o = mk('g', { transform: 'translate(' + (q[0] * 360).toFixed(1) + ' ' + (q[1] * VH).toFixed(1) + ')' }, pg), a2 = mk('g', {}, o);
-          mk('rect', { x: -27, y: -14, width: 54, height: 28, rx: 14, fill: pp.fill || '#F2B01E', stroke: pp.stroke || '#B7791F', 'stroke-width': 2 }, a2);
-          var tt2 = mk('text', { y: 5.5, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 800, fill: pp.ink || '#3A2900', 'font-family': 'system-ui, sans-serif' }, a2); tt2.textContent = pp.label;
+          /* gleiche Kapsel wie in der Animation selbst (Größe auf die Ebene umgerechnet) */
+          var k2 = pp.k || 1, pw = (pp.w || 50) * k2, ph2 = (pp.h || 24) * k2, pf = (pp.fs || 13) * k2;
+          var rr = mk('rect', { x: -pw / 2, y: -ph2 / 2, width: pw, height: ph2, rx: ph2 / 2 }, a2); rr.style.fill = pp.fill || '#B7791F';
+          var tt2 = mk('text', { y: (pf * 0.35).toFixed(2), 'text-anchor': 'middle' }, a2); tt2.textContent = pp.label;
+          tt2.style.fill = pp.ink || '#fff'; tt2.style.fontSize = pf.toFixed(2) + 'px'; tt2.style.fontWeight = 700; tt2.style.fontFamily = 'system-ui, -apple-system, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif'; tt2.style.stroke = 'none';
           a2.style.opacity = 0;
           a2.animate([{ opacity: 0, transform: 'scale(.3)' }, { opacity: 1, transform: 'scale(1.15)', offset: 0.6 }, { opacity: 1, transform: 'scale(1)' }], { delay: pp.t[j] * 1000, duration: 360, easing: 'cubic-bezier(.3,1.3,.5,1)', fill: 'forwards' });
           a2.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.6)' }], { delay: (pp.out + j * 0.05) * 1000, duration: 320, easing: 'ease-in', fill: 'forwards' });

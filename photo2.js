@@ -493,7 +493,7 @@
       /* Der Zoom läuft schon während der Frage: kurze Pause, Kamerafahrt bis zum Ende der Frage, Szene blendet ab 60 % ein */
       box._zms = 2300; box._zx = 0.9; box._lead = 1300;
       /* Zu „Hier entsteht fast jedes ATP.“ ploppen kurz ATP auf und verschwinden vor dem ersten Schritt */
-      box._pops = function () { return box._vo.on() ? { label: 'ATP', t: [3.05, 3.3, 3.55, 3.8, 4.05, 4.25], out: 4.95, pos: [[0.36, 0.56], [0.66, 0.53], [0.84, 0.63], [0.5, 0.67], [0.74, 0.76], [0.4, 0.8]] } : null; };
+      box._pops = function () { var sv = box.querySelector('#pa-svg'), vw = sv ? parseFloat((sv.getAttribute('viewBox') || '0 0 470').split(/[ ,]+/)[2]) : 470; return box._vo.on() ? { label: 'ATP', fill: ATPC, w: 50, h: 24, fs: 13, k: 360 / vw, t: [3.05, 3.3, 3.55, 3.8, 4.05, 4.25], out: 4.95, pos: [[0.36, 0.56], [0.66, 0.53], [0.84, 0.63], [0.5, 0.67], [0.74, 0.76], [0.4, 0.8]] } : null; };
     }
     box._rest = 800;
     box._onFull = function (f) {
