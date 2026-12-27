@@ -800,8 +800,8 @@
   _('<b>Acetyl</b> (blaue C) + <b>Oxalacetat</b> (dunkle C) → <b>Citrat</b> (C₆), CoA wird frei.', '<b>Acetyl</b> (blue C) + <b>oxaloacetate</b> (dark C) → <b>citrate</b> (C₆), CoA is released.');
   PA.mountTca = function (box) {
     /* Querformat (nur für das Langvideo, window.__LS): Schleife liegt waagerecht, oben links → rechts, unten rechts → links */
-    var LS = false, ROT = function (p) { return p; };
-    var flow, sch, nodes, arcs, pop, cd, ho, mn, cofs, fx, tags = [], grays = [], anims = [], H = function (full) { return full ? (window.__LS ? 428 : 640) : 580; };
+    var LS = false, LSOV = null, ROT = function (p) { return p; };
+    var flow, sch, nodes, arcs, pop, cd, ho, mn, cofs, fx, tags = [], grays = [], anims = [], H = function (full) { return full ? (window.__LS ? 450 : 640) : 580; };
     /* Geschlossene Schleife in zwei Spalten (wie die Glykolyse): rechts abwärts Citrat … Succinyl-CoA,
        links aufwärts Succinat … Oxalacetat; oben und unten verbinden Bögen die Spalten */
     var AXL, AXR, TOP, S, YT, YB, RC, LOOP = [], NI = [];
@@ -1021,7 +1021,7 @@
     box._rest = 7000; box._zd = function () { return von() ? (EN ? 2960 : 2650) : 500; };
     box._cap = function () { return !von() ? null : EN ? { w: ['What', 'actually', 'happens', 'in', 'the', 'citric', 'acid', 'cycle?'], t: [0.02, 0.46, 1.06, 1.56, 1.66, 1.76, 2.02, 2.18], hi: 5 } : { w: ['Was', 'passiert', 'eigentlich', 'im', 'Citratzyklus?'], t: [0.02, 0.25, 0.62, 1.18, 1.36], hi: 4 }; };
     engine(box, {
-      H: H, W: function (full) { return full && window.__LS ? 760 : 360; }, label: 'Animation des Citratzyklus in der Matrix',
+      H: H, W: function (full) { return full && window.__LS ? 800 : 360; }, label: 'Animation des Citratzyklus in der Matrix',
       steps: [['Citrat-Synthase: C₂ + C₄ → C₆', '<b>Acetyl</b> (blaue C) + <b>Oxalacetat</b> (dunkle C) → <b>Citrat</b> (C₆), CoA wird frei.'],
         ['Aconitase: Umlagerung', 'Citrat → cis-Aconitat → <b>Isocitrat</b>: Die OH-Gruppe wandert.'],
         ['Isocitrat-Dehydrogenase: 1. CO₂', 'Isocitrat wird oxidiert (<b>NAD⁺ → NADH</b>) und decarboxyliert: <b>CO₂</b> geht ab (C₆ → C₅). Es stammt aus dem Oxalacetat.'],
@@ -1040,17 +1040,22 @@
       build: function (svg, full) {
         stopFx(); nodes = []; arcs = []; cofs = []; tags = []; grays = [];
         LS = !!(full && window.__LS);
-        var HH = H(full); AXL = LS ? 92 : 102; AXR = LS ? 262 : 240; var MX = (AXL + AXR) / 2; S = LS ? 150 : full ? 110 : 100; TOP = full ? 208 : 184; RC = 40; YT = TOP - RC; YB = TOP + 3 * S + RC;
+        var HH = H(full); AXL = LS ? 92 : 102; AXR = LS ? 262 : 240; var MX = (AXL + AXR) / 2; S = LS ? 168 : full ? 110 : 100; TOP = full ? 208 : 184; RC = 40; YT = TOP - RC; YB = TOP + 3 * S + RC;
         /* Drehung um 90° im Uhrzeigersinn: rechte Spalte → obere Reihe, linke Spalte → untere Reihe */
-        var LCX = (YT + YB) / 2; ROT = LS ? function (p) { return [p[1] - LCX + 380, MX - p[0] + 228]; } : function (p) { return p; };
+        var LCX = (YT + YB) / 2; ROT = LS ? function (p) { return [p[1] - LCX + 400, MX - p[0] + 240]; } : function (p) { return p; };
         buildLoop();
-        var root = svg; mk('rect', LS ? { x: -20, y: -20, width: 820, height: 500, fill: '#FFF4E4' } : { x: -20, y: -20, width: 400, height: 2000, fill: '#FFF4E4' }, root);
-        pop = popup(LS ? mk('g', { transform: 'translate(200 0)' }, root) : root, LS ? 30 : full ? 74 : 64);
+        var root = svg; mk('rect', LS ? { x: -20, y: -20, width: 860, height: 520, fill: '#FFF4E4' } : { x: -20, y: -20, width: 400, height: 2000, fill: '#FFF4E4' }, root);
+        pop = popup(LS ? mk('g', { transform: 'translate(220 0)' }, root) : root, LS ? 30 : full ? 74 : 64);
         flow = mk('g', { class: 'sa-fd' }, root); svg = flow;
         var k, j, MG = 12;
         /* Pfeile zwischen den Zwischenprodukten */
         for (k = 0; k < 8; k++) {
-          var pp = seg(k, 21), d0 = 'M' + pp.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' L');
+          var pp = seg(k, 21);
+          if (LS) { /* Querformat: Pfeile enden vor der (breiten) Kapsel, nicht darin */
+            var nb = [k, (k + 1) % 8].map(function (q) { var c0 = NP(q), w0 = Math.round(Math.max(T(TN[q]).length * 6.3 + 18, 50)); return [c0[0], c0[1], w0 / 2 + 7, 17 + 7]; });
+            pp = seg(k).filter(function (q) { return !nb.some(function (b) { return Math.abs(q[0] - b[0]) < b[2] && Math.abs(q[1] - b[1]) < b[3]; }); });
+          }
+          var d0 = 'M' + pp.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' L');
           var gl = mk('path', { d: d0, fill: 'none', class: 'sa-ar sa-tg' }, svg);
           var e1 = pp[pp.length - 1], e0 = pp[pp.length - 3], an2 = Math.atan2(e1[1] - e0[1], e1[0] - e0[0]) * 180 / Math.PI;
           grays.push([gl, mk('path', { d: 'M-7 -5 L0 0 L-7 5', transform: 'translate(' + e1[0].toFixed(1) + ' ' + e1[1].toFixed(1) + ') rotate(' + an2.toFixed(1) + ')', fill: 'none', class: 'sa-ar sa-tg' }, svg)]);
@@ -1060,19 +1065,21 @@
         function wd(l) { return Math.round(T(l[0]).length * 6 + 14); }
         /* Kofaktor-Bögen exakt wie in der Glykolyse: Kapseln mit festem Abstand (40) zum Reaktionspfeil, Höhenversatz dy,
            ein quadratischer Bogen mit Kontrollpunkt am Pfeil, einseitige Spitze nach außen. So sind alle Bögen gleich lang und gleich gebogen. */
-        var DY = full ? 17 : 13, GAPX = LS ? 24 : 40;
+        var DY = full ? 17 : 13, GAPX = 40;
         function tcof(side, ax, my, dir, inp, out) {
-          var g = mk('g', { class: 'sa-cf f' }, svg), o = { g: g, i: null, o: null, hi: LS && (tcof.k === 3 || tcof.k === 6) }, wi = inp ? wd(inp) : 0, wo = out ? wd(out) : 0, pi, po, s0, s1, C, d;
+          var g = mk('g', { class: 'sa-cf f' }, svg), o = { g: g, i: null, o: null }, wi = inp ? wd(inp) : 0, wo = out ? wd(out) : 0, pi, po, s0, s1, C, d;
           function f(q) { return q[0].toFixed(1) + ' ' + q[1].toFixed(1); }
           if (side === 'L' || side === 'R') {
             var sg = side === 'L' ? -1 : 1, edge = ax + sg * GAPX;
             pi = [edge + sg * wi / 2, my - dir * DY]; po = [edge + sg * wo / 2, my + dir * DY]; C = [ax + sg * 2, my];
+            if (LS) { pi = [ax + sg * (14 + wi / 2), my - dir * 50]; po = [ax + sg * (14 + wo / 2), my + dir * 50]; }
             if (!out) { pi = [edge + sg * wi / 2, my]; s0 = [edge - sg * 2, my]; s1 = [ax + sg * 5, my]; d = 'M' + f(s0) + ' L' + f(s1); C = s0; }
             else { s0 = [edge - sg * 2, pi[1]]; s1 = [edge - sg * 4, po[1]]; d = 'M' + f(s0) + ' Q' + f(C) + ' ' + f(s1); }
           } else {
-            var sv = side === 'T' ? -1 : 1, yy = my + sv * (o.hi ? 54 : 30), OF = LS ? 60 : 72;
+            var sv = side === 'T' ? -1 : 1, yy = my + sv * 34, OF = LS ? 50 : 72;
             pi = [ax - dir * OF, yy]; po = [ax + dir * OF, yy]; C = [ax, my + sv * 2];
-            s0 = [pi[0] + dir * (wi / 2 + 3), yy]; s1 = [po[0] - dir * (wo / 2 + 4), yy]; d = 'M' + f(s0) + ' Q' + f(C) + ' ' + f(s1);
+            if (!out) { pi = [ax, yy]; s0 = [ax, yy - sv * 11]; s1 = [ax, my + sv * 5]; d = 'M' + f(s0) + ' L' + f(s1); C = s0; }
+            else { s0 = [pi[0] + dir * (wi / 2 + 3), yy]; s1 = [po[0] - dir * (wo / 2 + 4), yy]; d = 'M' + f(s0) + ' Q' + f(C) + ' ' + f(s1); }
           }
           o.pi = pi; o.po = po;
           o.path = mk('path', { d: d, class: 'sa-cfp', pathLength: 1 }, g);
@@ -1101,7 +1108,7 @@
           var o = { e: [], x: null }, my; tcof.k = k;
           if (LS) { /* Querformat: Bögen über der oberen, unter der unteren Reihe, links und rechts an den Enden */
             var q;
-            if (k >= 2 && k <= 3) { q = ROT([AXR, TOP + (k - 0.5) * S]); o.c = tcof('T', q[0], q[1], 1, c.i[0], c.o[0]); if (c.x) o.e.push(beside(o.c.po, wd(c.o[0]), c.x, 1, true)); }
+            if (k >= 2 && k <= 3) { q = ROT([AXR, TOP + (k - 0.5) * S]); o.c = tcof('T', q[0], q[1], 1, c.i[0], c.o[0]); if (c.x) { var px = pill(svg, [o.c.po[0], o.c.po[1] - 24], c.x); px.out = true; o.e.push(px); } }
             else if (k >= 5) { q = ROT([AXL, TOP + (7.5 - k) * S]); o.c = tcof('B', q[0], q[1], -1, c.i[0] || null, c.o[0] || null); }
             else if (k === 0) { q = ROT([MX, YT]); o.c = tcof('L', q[0], q[1], -1, c.i[0], c.o[0]); if (c.i[1]) { var pw = pill(svg, [o.c.pi[0], o.c.pi[1] + 24], c.i[1]); pw.out = false; o.e.push(pw); } }
             else { q = ROT([MX, YB]); o.c = tcof('R', q[0], q[1], 1, c.i[0], c.o[0]); if (c.o[1]) { var pc = pill(svg, [o.c.po[0], o.c.po[1] + 24], c.o[1]); pc.out = true; o.e.push(pc); } }
@@ -1130,22 +1137,28 @@
           tags.push(g);
         });
         fx = mk('g', { class: 'sa-fx' }, svg);
-        svg = root; drawSch(LS ? mk('g', { transform: 'translate(200 -70)' }, root) : root, full); drawMn(LS ? mk('g', { transform: 'translate(200 -48)' }, root) : root, full); schDone = false; schT0 = performance.now();
+        svg = root; drawSch(LS ? mk('g', { transform: 'translate(220 -62)' }, root) : root, full); drawMn(LS ? mk('g', { transform: 'translate(220 -48)' }, root) : root, full); schDone = false; schT0 = performance.now();
         if (LS) { /* Bilanz- und Übergangskarte wie im Hochformat auf eigener Ebene, mittig über dem Querformat */
           var stg = root.parentNode, oo = stg && stg.querySelector('.etc-ov'); if (oo) oo.parentNode.removeChild(oo);
-          var ov = mk('svg', { class: 'etc-ov', viewBox: '-10 96 380 540', preserveAspectRatio: 'xMidYMid meet' }); ov.style.overflow = 'visible'; stg.appendChild(ov);
-          mk('rect', { width: 0, height: 0, fill: '#FFF4E4' }, ov); ov._wide = true; svg = ov; HH = 640;
+          var ov = mk('svg', { class: 'etc-ov', viewBox: '0 0 900 506', preserveAspectRatio: 'xMidYMid meet' }); ov.style.overflow = 'visible'; stg.appendChild(ov);
+          /* links die Bilanz, rechts daneben „Wie geht es weiter?“ */
+          ov.bg = mk('rect', { x: -2000, y: -2000, width: 5000, height: 5000, fill: '#FFF4E4' }, ov); ov.bg.style.transition = 'opacity .5s ease'; ov.bg.style.opacity = 0; LSOV = ov;
+          var gL = mk('g', { transform: 'translate(70 0)' }, ov); mk('rect', { width: 0, height: 0, fill: '#FFF4E4' }, gL); gL._wide = true; svg = gL;
         }
-        cd = card(svg, full ? 110 : 90, HH - 14, 'Bilanz pro Acetyl-CoA', [['Acetyl-CoA', 'ac', 'bb'], ['3 NAD⁺', 'nad'], ['FAD', 'fad'], ['GDP + Pᵢ', 'adp'], ['2 H₂O', 'h2o']],
+        cd = card(svg, LS ? 28 : full ? 110 : 90, LS ? 492 : HH - 14, 'Bilanz pro Acetyl-CoA', [['Acetyl-CoA', 'ac', 'bb'], ['3 NAD⁺', 'nad'], ['FAD', 'fad'], ['GDP + Pᵢ', 'adp'], ['2 H₂O', 'h2o']],
           [['2 CO₂', 'co2', 'd'], ['3 NADH', 'nadh'], ['FADH₂', 'fadh'], ['GTP', 'atp'], ['CoA-SH', 'coa']], 'pro Glucose läuft der Zyklus 2-mal');
-        ho = handoff(svg, cd, full, 'tca', von() ? HTT : null);
+        if (LS) {
+          var gR = mk('g', { transform: 'translate(470 0)' }, ov), cdp = { y0: cd.y0, y1: cd.y1, bgc: cd.bgc, outs: cd.outs.map(function (o) { return { a: o.a, x: o.x - 400, y: o.y }; }) };
+          ho = handoff(gR, cdp, full, 'tca', von() ? HTT : null);
+        } else ho = handoff(svg, cd, full, 'tca', von() ? HTT : null);
       },
       apply: function (i, ph) {
         var bil = i >= 8;
+        if (LS && LSOV && LSOV.bg) LSOV.bg.style.opacity = i >= 9 || (i === 8 && ph >= 1) ? 1 : 0;
         schSet(i === 0, ph);
         ho.set(i >= 9, ph);
         cd.set(bil, i >= 9 ? 2 : ph);
-        if (i >= 9 && ph >= 1) cd.dim(); else cd.undim();
+        if (i >= 9 && ph >= 1) { if (LS) { cd.undim(); cd.style.transition = 'opacity .4s .9s'; cd.style.opacity = 0.4; } else cd.dim(); } else cd.undim();
         /* bis die Bilanzkarte deckt, bleibt der Zyklus im Endzustand stehen */
         var keep = i === 8 && ph < 2; if (keep) { bil = false; i = 7; ph = 2; }
         if (!bil && ph === 1) travel(i); else stopFx();

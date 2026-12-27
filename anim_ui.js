@@ -243,7 +243,8 @@
       /* Einleitungsfrage Wort für Wort einblenden, solange die Übersicht noch steht */
       var LF = window.__LF || null, cp = LF && 'cap' in LF ? LF.cap : typeof box._cap === 'function' ? box._cap() : null, capG = null;
       /* Langvideo: ohne sichtbaren Zoom direkt in der Szene; die Zeiten nach dem Zoom bleiben gleich, nur um die weggelassene Frage (LF.q) verschoben */
-      if (LF && LF.hide) { z.style.transition = 'none'; z.style.opacity = 0; }
+      var mSv = stage.querySelector('#pa-svg');
+      if (LF && LF.hide) { z.style.transition = 'none'; z.style.opacity = 0; if (mSv) { mSv.style.transition = 'opacity .45s ease'; mSv.style.opacity = 0; } } /* Szene erst zeigen, wenn sie in ihrem Startzustand ist */
       if (cp && z.animate) {
         var cl = stage.querySelector('.pa-capl'); if (cl) cl.parentNode.removeChild(cl);
         var vb = z.getAttribute('viewBox').split(/[ ,]+/).map(Number), uu = vb[2] / 360, host = z;
@@ -303,6 +304,7 @@
         if (k < 1) raf = requestAnimationFrame(fr);
         else tmr = setTimeout(function () {
           if (!box.isConnected || !zooming) return;
+          if (mSv) mSv.style.opacity = '';
           /* 0,8 s Ruhe: der erste Schritt ist schon zu sehen, bevor die Animation losläuft */
           if (box._startDelayed) { var rest = box._rest || 800, wait = box._vo && box._vo.on() ? Math.max(rest, box._vo.left(0) + 250) + 500 : rest; leave(false); box._startDelayed(wait); if (box._sync) box._sync(); }
           else { leave(false); tmr = setTimeout(function () { if (box.isConnected) anim.set(true); if (box._sync) box._sync(); }, 800); }
