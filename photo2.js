@@ -497,13 +497,13 @@
     var dur = ES.T, DE = !(window.I18N && I18N.lang === 'en');
     /* Sprecher (nur Deutsch): Satz 0 läuft während des Zooms, danach ein Satz pro Schritt */
     if (PA.voice && DE) {
-      box._vo = PA.voice('etc-de', [5.53, 5.68, 5.00, 6.04, 4.92, 4.98, 4.00, 3.92]);
+      box._vo = PA.voice('etc-de', [5.67, 5.68, 5.00, 6.04, 4.92, 4.98, 4.00, 3.92]);
       box._zd = function () { return box._vo.on() ? 350 : 500; };
       box._cap = function () { return box._vo.on() ? { w: ['Was', 'passiert', 'eigentlich', 'in', 'der', 'Atmungskette?'], t: [0.04, 0.3, 0.64, 0.98, 1.06, 1.12], hi: 5, end: 2.0 } : null; };
       /* Der Zoom läuft schon während der Frage: kurze Pause, Kamerafahrt bis zum Ende der Frage, Szene blendet ab 60 % ein */
       box._zms = 2300; box._zx = 0.9; box._lead = 1300;
-      /* Zu „Hier entsteht fast jedes Adenosintriphosphat.“ ploppen kurz ATP auf und verschwinden vor dem ersten Schritt */
-      box._pops = function () { var sv = box.querySelector('#pa-svg'), vw = sv ? parseFloat((sv.getAttribute('viewBox') || '0 0 470').split(/[ ,]+/)[2]) : 470; return box._vo.on() ? { label: 'ATP', fill: '#F2B01E', stroke: '#B7791F', ink: '#3A2900', w: 50, h: 24, fs: 13, k: 360 / vw, t: [3.05, 3.35, 3.65, 3.95, 4.25, 4.55], out: 5.55, pos: [[0.36, 0.56], [0.66, 0.53], [0.84, 0.63], [0.5, 0.67], [0.74, 0.76], [0.4, 0.8]] } : null; };
+      /* Zu „Hier entsteht FAST jedes Adenosintriphosphat.“ ploppen kurz ATP auf und verschwinden vor dem ersten Schritt */
+      box._pops = function () { var sv = box.querySelector('#pa-svg'), vw = sv ? parseFloat((sv.getAttribute('viewBox') || '0 0 470').split(/[ ,]+/)[2]) : 470; return box._vo.on() ? { label: 'ATP', fill: '#F2B01E', stroke: '#B7791F', ink: '#3A2900', w: 50, h: 24, fs: 13, k: 360 / vw, t: [3.05, 3.35, 3.65, 3.95, 4.25, 4.55], out: 5.7, pos: [[0.36, 0.56], [0.66, 0.53], [0.84, 0.63], [0.5, 0.67], [0.74, 0.76], [0.4, 0.8]] } : null; };
     }
     box._rest = 800;
     box._onFull = function (f) {
