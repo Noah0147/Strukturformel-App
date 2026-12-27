@@ -69,19 +69,25 @@
     r.addEventListener('pointerup', function () { drag = false; });
     var voS = -1, sdT = null;
     function vo() { return box._vo && box._vo.on() ? box._vo : null; }
-    box._startDelayed = function (w) { setPlay(false); clearTimeout(sdT); sdT = setTimeout(function () { if (box.isConnected) setPlay(true); }, w); };
+    var lead = 0;
+    /* Start nach dem Zoom: der Einleitungssatz läuft weiter (nicht stoppen); mit box._lead beginnt die Bewegung etwas vor dem ersten Satz */
+    box._startDelayed = function (w) {
+      play = false; $('pa-play').textContent = T('Weiter'); lastTs = null; voS = -1; clearTimeout(sdT);
+      var L = box._lead && vo() && t < 0.05 ? Math.min(box._lead, w) : 0;
+      sdT = setTimeout(function () { if (box.isConnected) { setPlay(true); lead = L; } }, w - L);
+    };
     function frame(ts) {
       if (!box.isConnected) return;
       var vis = box.offsetParent !== null && !document.hidden;
       if (play && vis && lastTs != null) {
         var nt = t + Math.min(0.1, (ts - lastTs) / 1000) * speed * (cfg.rate ? cfg.rate(t) : 1), s0 = stepOf(t), V = vo();
         if (V) {
-          if (voS !== s0) { voS = s0; V.play(s0 + 1, 0); }
+          if (voS !== s0) { voS = s0; V.play(s0 + 1, lead); lead = 0; }
           var end = s0 < n - 1 ? gs[s0 + 1] : TG;
           if (nt >= end && V.left(s0 + 1) > 120) nt = end - 0.0005; /* Satz zu Ende sprechen lassen */
         }
         setT(nt);
-      }
+      } else if (!play && vis && cfg.idle) cfg.update(t, S); /* leichte Bewegung auch im Stand */
       lastTs = vis ? ts : null;
       requestAnimationFrame(frame);
     }
@@ -481,11 +487,11 @@
     var dur = ES.T, DE = !(window.I18N && I18N.lang === 'en');
     /* Sprecher (nur Deutsch): Satz 0 läuft während des Zooms, danach ein Satz pro Schritt */
     if (PA.voice && DE) {
-      box._vo = PA.voice('etc-de', [6.55, 5.68, 5.00, 6.04, 8.89, 5.72, 3.97, 9.11]);
+      box._vo = PA.voice('etc-de', [4.96, 5.68, 5.00, 6.04, 8.89, 5.72, 3.97, 9.11]);
       box._zd = function () { return box._vo.on() ? 350 : 500; };
-      box._cap = function () { return box._vo.on() ? { w: ['Was', 'passiert', 'eigentlich', 'in', 'der', 'Atmungskette?'], t: [0.04, 0.3, 0.64, 0.98, 1.06, 1.12], hi: 5, end: 2.45 } : null; };
+      box._cap = function () { return box._vo.on() ? { w: ['Was', 'passiert', 'eigentlich', 'in', 'der', 'Atmungskette?'], t: [0.04, 0.3, 0.64, 0.98, 1.06, 1.12], hi: 5, end: 2.0 } : null; };
       /* Der Zoom läuft schon während der Frage: kurze Pause, Kamerafahrt bis zum Ende der Frage, Szene blendet ab 60 % ein */
-      box._zms = 2000; box._zx = 0.6;
+      box._zms = 2300; box._zx = 0.9; box._lead = 1300;
     }
     box._rest = 800;
     box._onFull = function (f) {
@@ -496,7 +502,7 @@
       var r = box.querySelector('#pa-r'); if (box._tlZ && box._tlZ.on()) { if (box._pa) box._pa.cfg.update(parseFloat(r.value) || 0, S); } else if (r) r.dispatchEvent(new Event('input', { bubbles: true })), r.dispatchEvent(new Event('change', { bubbles: true }));
     };
     shell(box, {
-      label: 'Animation der Atmungskette an der inneren Mitochondrienmembran', steps: EST, gs: ES.gs, T: dur, leg: ELEG,
+      label: 'Animation der Atmungskette an der inneren Mitochondrienmembran', steps: EST, gs: ES.gs, T: dur, leg: ELEG, idle: true,
       /* Grundtempo 1,6×, ATP-Synthase 2,4×; ab Succinat (FADH₂-Durchlauf) passiert nichts grundlegend Neues: dort 3× */
       rate: function (tt) { var G = ES.gs, a3 = ez(seg(tt, G[3] - 0.2, G[3] + 0.4)) * (1 - ez(seg(tt, G[4] - 0.2, G[4] + 0.4))), a4 = ez(seg(tt, G[4] - 0.2, G[4] + 0.4)) * (1 - ez(seg(tt, G[6] - 0.5, G[6]))); return 1.6 + 0.8 * a3 + 1.4 * a4; },
       tip: 'Vereinfacht: Alle Zahlen gelten pro Elektronenpaar. Cytochrom c trägt immer nur ein Elektron, Komplex III arbeitet im Q-Zyklus. Die H⁺-Zahlen (4 + 4 + 2) und etwa 4 H⁺ pro ATP sind gerundete Lehrbuchwerte; die genaue ATP-Ausbeute ist nicht ganz geklärt.',
@@ -577,8 +583,8 @@
         S.dyn.setAttribute('opacity', ((1 - bo) * (1 - seg(tt, dur - 0.7, dur))).toFixed(2));
         for (i = 0; i < 10; i++) { var dp = lin(tt, EDOT.kf[i]), dp2 = lin(tt - 0.12, EDOT.kf[i]); if (Math.abs(dp[0] - dp2[0]) + Math.abs(dp[1] - dp2[1]) < 0.5) { dp = dp.slice(); dp[0] += 3.5 * Math.sin(tt * 0.5 + i * 1.3); dp[1] += 3 * Math.cos(tt * 0.42 + i * 2.1); } put(S.dots[i], dp); }
         var ql = (tt >= 2.9 && tt < 5.1) || (tt >= 24.9 && tt < 25.8), cl = (tt >= 6.1 && tt < 8.8) || (tt >= 26.6 && tt < 28.0);
-        setTok(S.q, ql ? 'QH_2' : 'Q', ql ? 46 : 34, ql ? BLUEE : QC); put(S.q, lin(tt, EQK));
-        setTok(S.cc, 'cyt c', 44, cl ? BLUEE : CCC); put(S.cc, lin(tt, ECK));
+        setTok(S.q, ql ? 'QH_2' : 'Q', ql ? 46 : 34, ql ? BLUEE : QC); var bw = performance.now() / 1000, pq = lin(tt, EQK), pc = lin(tt, ECK); put(S.q, [pq[0] + 2.2 * Math.sin(bw * 1.7), pq[1] + 1.6 * Math.cos(bw * 1.3)]);
+        setTok(S.cc, 'cyt c', 44, cl ? BLUEE : CCC); put(S.cc, [pc[0] + 2.2 * Math.sin(bw * 1.5 + 2), pc[1] + 1.6 * Math.cos(bw * 1.9 + 1)]);
         ETK.forEach(function (q, k) {
           var g = S.tk[k], af = tt >= q.ev, u = ez(seg(tt, q.a, q.b)), w = ez(seg(tt, q.o0, q.o1)), x, y, o;
           var st = q.to2 || q.to;
