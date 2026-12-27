@@ -45,8 +45,8 @@
       cfg.update(tt, S);
       if (!drag) $('pa-r').value = tt;
     }
-    function setPlay(p) { play = p; $('pa-play').textContent = p ? T('Pause') : T('Weiter'); lastTs = null; }
-    function jump(i) { i = Math.max(0, Math.min(n - 1, i)); setT(gs[i] + 0.01); }
+    function setPlay(p) { play = p; $('pa-play').textContent = p ? T('Pause') : T('Weiter'); lastTs = null; if (!p) { voS = -1; if (box._vo) box._vo.stop(); } }
+    function jump(i) { i = Math.max(0, Math.min(n - 1, i)); voS = -1; if (box._vo) box._vo.stop(); setT(gs[i] + 0.01); }
     box._tlCh = function () { return gs.slice(1); };
     box.addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('button') : null; if (!b) return;
@@ -64,13 +64,24 @@
     });
     $('pa-speed').addEventListener('change', function () { speed = parseFloat(this.value); });
     var r = $('pa-r');
-    r.addEventListener('input', function () { drag = true; setT(parseFloat(r.value)); });
+    r.addEventListener('input', function () { drag = true; voS = -1; if (box._vo) box._vo.stop(); setT(parseFloat(r.value)); });
     r.addEventListener('change', function () { drag = false; });
     r.addEventListener('pointerup', function () { drag = false; });
+    var voS = -1, sdT = null;
+    function vo() { return box._vo && box._vo.on() ? box._vo : null; }
+    box._startDelayed = function (w) { setPlay(false); clearTimeout(sdT); sdT = setTimeout(function () { if (box.isConnected) setPlay(true); }, w); };
     function frame(ts) {
       if (!box.isConnected) return;
       var vis = box.offsetParent !== null && !document.hidden;
-      if (play && vis && lastTs != null) setT(t + Math.min(0.1, (ts - lastTs) / 1000) * speed * (cfg.rate ? cfg.rate(t) : 1));
+      if (play && vis && lastTs != null) {
+        var nt = t + Math.min(0.1, (ts - lastTs) / 1000) * speed * (cfg.rate ? cfg.rate(t) : 1), s0 = stepOf(t), V = vo();
+        if (V) {
+          if (voS !== s0) { voS = s0; V.play(s0 + 1, 0); }
+          var end = s0 < n - 1 ? gs[s0 + 1] : TG;
+          if (nt >= end && V.left(s0 + 1) > 120) nt = end - 0.0005; /* Satz zu Ende sprechen lassen */
+        }
+        setT(nt);
+      }
       lastTs = vis ? ts : null;
       requestAnimationFrame(frame);
     }
@@ -467,18 +478,25 @@
   function fmtN(x) { return String(x).replace('.', window.I18N && I18N.lang === 'en' ? '.' : ','); }
 
   function emount(box) {
-    var dur = ES.T;
+    var dur = ES.T, DE = !(window.I18N && I18N.lang === 'en');
+    /* Sprecher (nur Deutsch): Satz 0 läuft während des Zooms, danach ein Satz pro Schritt */
+    if (PA.voice && DE) {
+      box._vo = PA.voice('etc-de', [6.55, 5.68, 5.00, 6.04, 8.89, 5.72, 3.97, 9.11]);
+      box._zd = function () { return box._vo.on() ? 2600 : 500; };
+      box._cap = function () { return box._vo.on() ? { w: ['Was', 'passiert', 'eigentlich', 'in', 'der', 'Atmungskette?'], t: [0.04, 0.3, 0.64, 0.98, 1.06, 1.12], hi: 5 } : null; };
+    }
+    box._rest = 800;
     box._onFull = function (f) {
       var S = box._S; if (!S) return; S.full = f; S.jump = true;
       if (!f) { S.svg.setAttribute('viewBox', '0 ' + Y0 + ' ' + W + ' ' + (H + 36)); S.hdN.setAttribute('transform', ''); }
       else S.svg.setAttribute('viewBox', '0 ' + (312 - 470 * 8 / 9).toFixed(1) + ' 470 ' + (470 * 16 / 9).toFixed(1));
       S.svg.appendChild(S.hdN);
-      var r = box.querySelector('#pa-r'); if (r) r.dispatchEvent(new Event('input', { bubbles: true })), r.dispatchEvent(new Event('change', { bubbles: true }));
+      var r = box.querySelector('#pa-r'); if (box._tlZ && box._tlZ.on()) { if (box._pa) box._pa.cfg.update(parseFloat(r.value) || 0, S); } else if (r) r.dispatchEvent(new Event('input', { bubbles: true })), r.dispatchEvent(new Event('change', { bubbles: true }));
     };
     shell(box, {
       label: 'Animation der Atmungskette an der inneren Mitochondrienmembran', steps: EST, gs: ES.gs, T: dur, leg: ELEG,
-      /* Grundtempo 1,6×; ab Succinat (FADH₂-Durchlauf) passiert nichts grundlegend Neues: dort 3× */
-      rate: function (tt) { return 1.6 + 1.4 * ez(seg(tt, ES.gs[4] - 0.2, ES.gs[4] + 0.4)) * (1 - ez(seg(tt, ES.gs[6] - 0.5, ES.gs[6]))); },
+      /* Grundtempo 1,6×, ATP-Synthase 2,4×; ab Succinat (FADH₂-Durchlauf) passiert nichts grundlegend Neues: dort 3× */
+      rate: function (tt) { var G = ES.gs, a3 = ez(seg(tt, G[3] - 0.2, G[3] + 0.4)) * (1 - ez(seg(tt, G[4] - 0.2, G[4] + 0.4))), a4 = ez(seg(tt, G[4] - 0.2, G[4] + 0.4)) * (1 - ez(seg(tt, G[6] - 0.5, G[6]))); return 1.6 + 0.8 * a3 + 1.4 * a4; },
       tip: 'Vereinfacht: Alle Zahlen gelten pro Elektronenpaar. Cytochrom c trägt immer nur ein Elektron, Komplex III arbeitet im Q-Zyklus. Die H⁺-Zahlen (4 + 4 + 2) und etwa 4 H⁺ pro ATP sind gerundete Lehrbuchwerte; die genaue ATP-Ausbeute ist nicht ganz geklärt.',
       build: function (svg, S) {
         var i;
