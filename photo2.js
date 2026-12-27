@@ -482,8 +482,10 @@
     /* Sprecher (nur Deutsch): Satz 0 läuft während des Zooms, danach ein Satz pro Schritt */
     if (PA.voice && DE) {
       box._vo = PA.voice('etc-de', [6.55, 5.68, 5.00, 6.04, 8.89, 5.72, 3.97, 9.11]);
-      box._zd = function () { return box._vo.on() ? 2600 : 500; };
-      box._cap = function () { return box._vo.on() ? { w: ['Was', 'passiert', 'eigentlich', 'in', 'der', 'Atmungskette?'], t: [0.04, 0.3, 0.64, 0.98, 1.06, 1.12], hi: 5 } : null; };
+      box._zd = function () { return box._vo.on() ? 2550 : 500; };
+      box._cap = function () { return box._vo.on() ? { w: ['Was', 'passiert', 'eigentlich', 'in', 'der', 'Atmungskette?'], t: [0.04, 0.3, 0.64, 0.98, 1.06, 1.12], hi: 5,
+        sub: { w: ['In', 'der', 'inneren', 'Membran', 'der', 'Mitochondrien', 'entsteht', 'der', 'Großteil', 'des', 'ATP.'], t: [0, 0.12, 0.3, 0.52, 0.84, 0.94, 1.38, 1.72, 1.8, 2.32, 2.46].map(function (x) { return x + 2.66; }), end: 6.9, y: 0.62 } } : null; };
+      box._zms = 1300; box._zx = 0.5; /* kurze Kamerafahrt, Szene blendet ab der Hälfte ein */
     }
     box._rest = 800;
     box._onFull = function (f) {

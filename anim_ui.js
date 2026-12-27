@@ -204,6 +204,7 @@
     function enter() {
       box._zooming = true;
       if (box._capG && box._capG.parentNode) box._capG.parentNode.removeChild(box._capG); box._capG = null;
+      var ocl = stage.querySelector('.pa-capl'); if (ocl) ocl.parentNode.removeChild(ocl);
       cancelAnimationFrame(raf); clearTimeout(tmr); zooming = false;
       anim.set(false);
       var first = steps.querySelector('[data-s="0"]'); if (first) first.click();
@@ -239,34 +240,50 @@
       /* Einleitungsfrage Wort für Wort einblenden, solange die Übersicht noch steht */
       var cp = typeof box._cap === 'function' ? box._cap() : null, capG = null;
       if (cp && z.animate) {
-        var vb = z.getAttribute('viewBox').split(/[ ,]+/).map(Number), uu = vb[2] / 360, fs = 31 * uu, lh = 39 * uu, maxW = 300 * uu, sp = 8 * uu;
-        capG = mk('g', { class: 'pa-zcap' }, z); var ws = [], lines = [[]], lw = [0];
-        cp.w.forEach(function (w, j) {
-          var t = mk('text', { 'font-size': fs.toFixed(2), 'stroke-width': (4 * uu).toFixed(2), class: j >= cp.hi ? 'hi' : '' }, capG); t.textContent = w;
-          var wl = t.getComputedTextLength ? t.getComputedTextLength() : w.length * fs * 0.55, L = lines.length - 1;
-          if (lw[L] > 0 && lw[L] + sp + wl > maxW) { lines.push([]); lw.push(0); L++; }
-          lines[L].push([t, wl]); lw[L] += (lw[L] > 0 ? sp : 0) + wl; ws.push(t);
-        });
-        var y0 = vb[1] + vb[3] * 0.165;
-        lines.forEach(function (ln, L) { var x = vb[0] + vb[2] / 2 - lw[L] / 2; ln.forEach(function (q) { q[0].setAttribute('x', x.toFixed(2)); q[0].setAttribute('y', (y0 + L * lh).toFixed(2)); x += q[1] + sp; }); });
-        ws.forEach(function (t, j) { t.style.opacity = 0; t.animate([{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'scale(1.12)', offset: 0.6 }, { opacity: 1, transform: 'scale(1)' }], { delay: Math.max(0, cp.t[j] * 1000 - 60), duration: 340, easing: 'cubic-bezier(.3,1.3,.5,1)', fill: 'both' }); });
-        capG.animate([{ opacity: 1 }, { opacity: 0 }], { delay: zdel() + 150, duration: 400, fill: 'both' });
+        var cl = stage.querySelector('.pa-capl'); if (cl) cl.parentNode.removeChild(cl);
+        var vb = z.getAttribute('viewBox').split(/[ ,]+/).map(Number), uu = vb[2] / 360, host = z;
+        if (cp.sub) { /* eigene Ebene: der Text bleibt über das Ende des Zooms hinaus stehen */
+          var sw = stage.clientWidth || 360, sh = stage.clientHeight || 640; vb = [0, 0, 360, 360 * sh / sw]; uu = 1;
+          host = mk('svg', { class: 'pa-capl', viewBox: vb.join(' '), preserveAspectRatio: 'xMidYMid meet', 'aria-hidden': 'true' }); stage.appendChild(host);
+        }
+        capG = mk('g', { class: 'pa-zcap' }, host);
+        var layout = function (W, T, hi, g, size, yf) {
+          var fs = size * uu, lh = fs * 1.26, maxW = 300 * uu, sp = fs * 0.26, ws = [], lines = [[]], lw = [0];
+          W.forEach(function (w, j) {
+            var t = mk('text', { 'font-size': fs.toFixed(2), 'stroke-width': (fs / 7.75).toFixed(2), class: j >= hi ? 'hi' : '' }, g); t.textContent = w;
+            var wl = t.getComputedTextLength ? t.getComputedTextLength() : w.length * fs * 0.55, L = lines.length - 1;
+            if (lw[L] > 0 && lw[L] + sp + wl > maxW) { lines.push([]); lw.push(0); L++; }
+            lines[L].push([t, wl]); lw[L] += (lw[L] > 0 ? sp : 0) + wl; ws.push(t);
+          });
+          var y0 = vb[1] + vb[3] * (yf || 0.165);
+          lines.forEach(function (ln, L) { var x = vb[0] + vb[2] / 2 - lw[L] / 2; ln.forEach(function (q) { q[0].setAttribute('x', x.toFixed(2)); q[0].setAttribute('y', (y0 + L * lh).toFixed(2)); x += q[1] + sp; }); });
+          ws.forEach(function (t, j) { t.style.opacity = 0; t.animate([{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'scale(1.12)', offset: 0.6 }, { opacity: 1, transform: 'scale(1)' }], { delay: Math.max(0, T[j] * 1000 - 60), duration: 340, easing: 'cubic-bezier(.3,1.3,.5,1)', fill: 'both' }); });
+        };
+        var q1 = mk('g', {}, capG); layout(cp.w, cp.t, cp.hi, q1, 31);
+        if (cp.sub) {
+          /* Frage geht, sobald der nächste Satz beginnt; der Satz erscheint Wort für Wort genau zum Sprecher */
+          q1.animate([{ opacity: 1 }, { opacity: 0 }], { delay: cp.sub.t[0] * 1000 - 260, duration: 220, fill: 'both' });
+          var q2 = mk('g', {}, capG); layout(cp.sub.w, cp.sub.t, 99, q2, 25, cp.sub.y);
+          capG.animate([{ opacity: 1 }, { opacity: 0 }], { delay: cp.sub.end * 1000, duration: 400, fill: 'both' });
+        } else capG.animate([{ opacity: 1 }, { opacity: 0 }], { delay: zdel() + 150, duration: 400, fill: 'both' });
       }
       box._capG = capG;
-      var t0 = null, ms = 2200, go = false;
+      var t0 = null, ms = box._zms || 2200, go = false, xf = false;
       function fr(ts) {
         if (!box.isConnected || !zooming) return; if (t0 == null) t0 = ts + zdel(); /* kurzer Moment Ruhe vor dem Zoom (mit Sprecher: bis „In der Matrix“) */
         if (!go && ts >= t0) { go = true; wl.lab.classList.remove('on'); z.classList.add('zoomed'); }
         var k = Math.max(0, Math.min(1, (ts - t0) / ms)), q = ease(k), v = [], j;
         for (j = 0; j < 4; j++) v[j] = C0[j] + (C1[j] - C0[j]) * q;
         setVB(v);
+        /* Überblenden: die Szene erscheint schon während der Kamerafahrt (kein harter Schnitt am Ende) */
+        if (box._zx && !xf && k >= box._zx) { xf = true; z.style.opacity = 0; }
         if (k < 1) raf = requestAnimationFrame(fr);
         else tmr = setTimeout(function () {
           if (!box.isConnected || !zooming) return;
           /* 0,8 s Ruhe: der erste Schritt ist schon zu sehen, bevor die Animation losläuft */
           if (box._startDelayed) { var rest = box._rest || 800, wait = box._vo && box._vo.on() ? Math.max(rest, box._vo.left(0) + 250) + 500 : rest; leave(false); box._startDelayed(wait); if (box._sync) box._sync(); }
           else { leave(false); tmr = setTimeout(function () { if (box.isConnected) anim.set(true); if (box._sync) box._sync(); }, 800); }
-        }, 250);
+        }, box._zx ? 0 : 250);
       }
       raf = requestAnimationFrame(fr);
     }
