@@ -277,7 +277,7 @@
           var o = mk('g', { transform: 'translate(' + (q[0] * 360).toFixed(1) + ' ' + (q[1] * VH).toFixed(1) + ')' }, pg), a2 = mk('g', {}, o);
           /* gleiche Kapsel wie in der Animation selbst (Größe auf die Ebene umgerechnet) */
           var k2 = pp.k || 1, pw = (pp.w || 50) * k2, ph2 = (pp.h || 24) * k2, pf = (pp.fs || 13) * k2;
-          var rr = mk('rect', { x: -pw / 2, y: -ph2 / 2, width: pw, height: ph2, rx: ph2 / 2 }, a2); rr.style.fill = pp.fill || '#B7791F';
+          var rr = mk('rect', { x: -pw / 2, y: -ph2 / 2, width: pw, height: ph2, rx: ph2 / 2 }, a2); rr.style.fill = pp.fill || '#B7791F'; if (pp.stroke) { rr.style.stroke = pp.stroke; rr.style.strokeWidth = 1.6; }
           var tt2 = mk('text', { y: (pf * 0.35).toFixed(2), 'text-anchor': 'middle' }, a2); tt2.textContent = pp.label;
           tt2.style.fill = pp.ink || '#fff'; tt2.style.fontSize = pf.toFixed(2) + 'px'; tt2.style.fontWeight = 700; tt2.style.fontFamily = 'system-ui, -apple-system, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif'; tt2.style.stroke = 'none';
           a2.style.opacity = 0;

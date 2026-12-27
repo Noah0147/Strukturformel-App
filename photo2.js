@@ -431,7 +431,7 @@
     ['nadh', 'p', NADC, '#fff', 'NADH', 'NADH und NAD⁺', 'NADH liefert zwei Elektronen an Komplex I und wird zu NAD⁺.', null],
     ['cx', 'p', CXF, '#fff', 'I–IV', 'Komplexe I bis IV', 'I: NADH-Dehydrogenase, II: Succinat-Dehydrogenase, III: Cytochrom-bc₁-Komplex, IV: Cytochrom-c-Oxidase. I, III und IV pumpen H⁺, II pumpt nicht.', null],
     ['v', 'p', VF, '#fff', 'V', 'ATP-Synthase', 'Rotationsmotor wie bei der Photosynthese: H⁺ drehen den c-Ring in F₀ (im Mitochondrium 8 Untereinheiten). F₁ hat 3 β-Zentren (offen → lose → fest), pro 120° entsteht 1 ATP. Mit dem Phosphat-Transport braucht man ca. 4 H⁺ pro ATP; die Animation dreht vereinfacht 30° pro H⁺.', null],
-    ['atp', 'p', ATPC, '#fff', 'ATP', 'ATP', 'Energiewährung der Zelle. Hier gerundete Lehrbuchwerte: 2,5 pro NADH, 1,5 pro FADH₂.', null],
+    ['atp', 'p', '#F2B01E', '#3A2900', 'ATP', 'ATP', 'Energiewährung der Zelle. Hier gerundete Lehrbuchwerte: 2,5 pro NADH, 1,5 pro FADH₂.', null],
     ['o2', 'p', OXC, '#fff', 'O_2', 'Sauerstoff', 'Letzter Elektronenakzeptor: Er wird mit Elektronen und H⁺ zu Wasser reduziert.', null]
   ];
   var EDOT = (function () {
@@ -463,6 +463,10 @@
     return { kf: out, pe: pe[0].concat(pe[1]), fl: fl };
   })();
   /* Träger: Flug von 'from' nach 'to', Reaktion bei ev, danach Abgang nach 'out' */
+  /* Kapseln wie in Glykolyse, PDH und Citratzyklus (Füllung, Rand, Schrift) */
+  var CHIP = { 'NADH': ['#1F9D55', '#157A41', '#fff'], 'NAD^+': ['#fff', '#1F9D55', '#157A41'], '½ O_2': ['#2F6FDE', '#1E4FB0', '#fff'], 'H_2O': ['#14A5C8', '#0E7F9B', '#fff'],
+    'Succinat': ['#F8FAFC', '#64748B', '#1E293B'], 'Fumarat': ['#F8FAFC', '#64748B', '#1E293B'], 'ADP + P_i': ['#fff', '#D19A0F', '#7A5600'], 'ATP': ['#F2B01E', '#B7791F', '#3A2900'] };
+  function chipSt(g, lab) { var c = CHIP[lab]; if (!c || g._chip === lab) return; g._chip = lab; g._r.setAttribute('fill', c[0]); g._r.style.fill = c[0]; g._r.setAttribute('stroke', c[1]); g._r.setAttribute('stroke-width', 1.6); g._t.style.fill = c[2]; [].forEach.call(g._t.querySelectorAll('tspan'), function (e) { e.style.fill = c[2]; }); }
   var ETK = [
     { from: [80, 470], to: [80, 356], a: 0.4, b: 1.3, ev: ES.e0, o0: 2.3, o1: 3.2, out: [80, 470], keep: true, s: ['NADH', 'NAD^+'], w: [62, 70], f: [NADC, '#7CB894'] },
     { from: [420, 470], to: [420, 352], a: 7.4, b: 8.5, ev: ES.w1, o0: 9.9, o1: 10.8, out: [372, 505], keep: true, s: ['½ O_2', 'H_2O'], w: [66, 58], f: [OXC, WC] },
@@ -493,7 +497,7 @@
       /* Der Zoom läuft schon während der Frage: kurze Pause, Kamerafahrt bis zum Ende der Frage, Szene blendet ab 60 % ein */
       box._zms = 2300; box._zx = 0.9; box._lead = 1300;
       /* Zu „Hier entsteht fast jedes ATP.“ ploppen kurz ATP auf und verschwinden vor dem ersten Schritt */
-      box._pops = function () { var sv = box.querySelector('#pa-svg'), vw = sv ? parseFloat((sv.getAttribute('viewBox') || '0 0 470').split(/[ ,]+/)[2]) : 470; return box._vo.on() ? { label: 'ATP', fill: ATPC, w: 50, h: 24, fs: 13, k: 360 / vw, t: [3.05, 3.3, 3.55, 3.8, 4.05, 4.25], out: 4.95, pos: [[0.36, 0.56], [0.66, 0.53], [0.84, 0.63], [0.5, 0.67], [0.74, 0.76], [0.4, 0.8]] } : null; };
+      box._pops = function () { var sv = box.querySelector('#pa-svg'), vw = sv ? parseFloat((sv.getAttribute('viewBox') || '0 0 470').split(/[ ,]+/)[2]) : 470; return box._vo.on() ? { label: 'ATP', fill: '#F2B01E', stroke: '#B7791F', ink: '#3A2900', w: 50, h: 24, fs: 13, k: 360 / vw, t: [3.05, 3.3, 3.55, 3.8, 4.05, 4.25], out: 4.95, pos: [[0.36, 0.56], [0.66, 0.53], [0.84, 0.63], [0.5, 0.67], [0.74, 0.76], [0.4, 0.8]] } : null; };
     }
     box._rest = 800;
     box._onFull = function (f) {
@@ -596,7 +600,7 @@
               q.absorb ? (af ? seg(tt, q.ev, q.ev + 0.15) * (q.stay ? 1 : 1 - seg(tt, q.o1 - 0.4, q.o1)) : seg(tt, q.a, q.a + 0.25) * (1 - seg(tt, q.b - 0.25, q.b)))
                        : seg(tt, q.a, q.a + 0.25) * (1 - seg(tt, q.o1 - 0.4, q.o1));
           if (af && w >= 1) { x += 5 * Math.sin(tt * 0.45 + k * 1.7); y += 3.5 * Math.cos(tt * 0.38 + k * 2.3); } /* frei und langsam treibend */
-          setTok(g, af ? q.s[1] : q.s[0], af ? q.w[1] : q.w[0], af ? q.f[1] : q.f[0]); put(g, [x, y, o]);
+          setTok(g, af ? q.s[1] : q.s[0], af ? q.w[1] : q.w[0], af ? q.f[1] : q.f[0]); chipSt(g, af ? q.s[1] : q.s[0]); put(g, [x, y, o]);
         });
         /* Elektronenpaar: reitet auf Q und Cytochrom c, sonst Flug zwischen den Stationen */
         var qp = lin(tt, EQK), cp = lin(tt, ECK), ep = null, eo = 0;
