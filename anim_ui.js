@@ -32,8 +32,9 @@
   var SKEY = 'biomotion-sound-v1';
   function soundOn() { try { return localStorage.getItem(SKEY) !== '0'; } catch (e) { return true; } }
   PA.voice = function (base, durs) {
-    var els = [], cur = null, tmr = null, t0 = 0;
-    function el(k) { if (!els[k]) { els[k] = new Audio('audio/' + base + '-' + (k < 10 ? '0' : '') + k + '.mp3'); els[k].preload = 'auto'; } return els[k]; }
+    var els = [], cur = null, tmr = null, t0 = 0, ov = window.__voOv && window.__voOv[base]; /* Langvideo: einzelne Sätze ersetzen */
+    if (ov) { durs = durs.slice(); Object.keys(ov).forEach(function (k) { durs[k] = ov[k][1]; }); }
+    function el(k) { if (!els[k]) { els[k] = new Audio(ov && ov[k] ? ov[k][0] : 'audio/' + base + '-' + (k < 10 ? '0' : '') + k + '.mp3'); els[k].preload = 'auto'; } return els[k]; }
     var vo = {
       d: durs,
       on: soundOn,
@@ -240,7 +241,9 @@
     function zoom() {
       if (zooming) return; zooming = true; cams(); zt0 = performance.now(); if (box._vo) box._vo.play(0, 0);
       /* Einleitungsfrage Wort für Wort einblenden, solange die Übersicht noch steht */
-      var cp = typeof box._cap === 'function' ? box._cap() : null, capG = null;
+      var LF = window.__LF || null, cp = LF && 'cap' in LF ? LF.cap : typeof box._cap === 'function' ? box._cap() : null, capG = null;
+      /* Langvideo: ohne sichtbaren Zoom direkt in der Szene; die Zeiten nach dem Zoom bleiben gleich, nur um die weggelassene Frage (LF.q) verschoben */
+      if (LF && LF.hide) { z.style.transition = 'none'; z.style.opacity = 0; }
       if (cp && z.animate) {
         var cl = stage.querySelector('.pa-capl'); if (cl) cl.parentNode.removeChild(cl);
         var vb = z.getAttribute('viewBox').split(/[ ,]+/).map(Number), uu = vb[2] / 360, host = z;
@@ -283,14 +286,14 @@
           var tt2 = mk('text', { y: (pf * 0.35).toFixed(2), 'text-anchor': 'middle' }, a2); tt2.textContent = pp.label;
           tt2.style.fill = pp.ink || '#fff'; tt2.style.fontSize = pf.toFixed(2) + 'px'; tt2.style.fontWeight = 700; tt2.style.fontFamily = 'system-ui, -apple-system, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif'; tt2.style.stroke = 'none';
           a2.style.opacity = 0;
-          a2.animate([{ opacity: 0, transform: 'scale(.3)' }, { opacity: 1, transform: 'scale(1.15)', offset: 0.6 }, { opacity: 1, transform: 'scale(1)' }], { delay: pp.t[j] * 1000, duration: 360, easing: 'cubic-bezier(.3,1.3,.5,1)', fill: 'forwards' });
-          a2.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.6)' }], { delay: (pp.out + j * 0.05) * 1000, duration: 320, easing: 'ease-in', fill: 'forwards' });
+          a2.animate([{ opacity: 0, transform: 'scale(.3)' }, { opacity: 1, transform: 'scale(1.15)', offset: 0.6 }, { opacity: 1, transform: 'scale(1)' }], { delay: Math.max(0, pp.t[j] - (LF && LF.q || 0)) * 1000, duration: 360, easing: 'cubic-bezier(.3,1.3,.5,1)', fill: 'forwards' });
+          a2.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.6)' }], { delay: Math.max(0, pp.out + j * 0.05 - (LF && LF.q || 0)) * 1000, duration: 320, easing: 'ease-in', fill: 'forwards' });
         });
       }
       box._capG = capG;
       var t0 = null, ms = box._zms || 2200, go = false, xf = false;
       function fr(ts) {
-        if (!box.isConnected || !zooming) return; if (t0 == null) t0 = ts + zdel(); /* kurzer Moment Ruhe vor dem Zoom (mit Sprecher: bis „In der Matrix“) */
+        if (!box.isConnected || !zooming) return; if (t0 == null) t0 = ts + zdel() - (LF && LF.q ? LF.q * 1000 : 0); /* kurzer Moment Ruhe vor dem Zoom (mit Sprecher: bis „In der Matrix“) */
         if (!go && ts >= t0) { go = true; wl.lab.classList.remove('on'); z.classList.add('zoomed'); }
         var k = Math.max(0, Math.min(1, (ts - t0) / ms)), q = ease(k), v = [], j;
         for (j = 0; j < 4; j++) v[j] = C0[j] + (C1[j] - C0[j]) * q;
