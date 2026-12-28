@@ -1235,6 +1235,8 @@
     if (PA.voice && DE) {
       box._vo = PA.voice('lr-de', LVO);
       box._zd = function () { return box._vo.on() ? LZD : 500; };
+      box._pops = function () { return !box._vo.on() ? null : [{ label: 'ATP', fill: '#F2B01E', stroke: '#B7791F', ink: '#3A2900', w: 50, h: 24, fs: 13, t: [7.2, 7.45, 7.7], out: 10.3, pos: [[0.3, 0.62], [0.5, 0.68], [0.7, 0.62]] },
+        { label: 'NADPH', fill: '#1F9D55', stroke: '#157A41', ink: '#fff', w: 66, h: 24, fs: 13, t: [8.9, 9.15], out: 10.4, pos: [[0.42, 0.84], [0.66, 0.84]] }]; };
       box._cap = function () { return !box._vo.on() ? null : { w: ['Was', 'passiert', 'eigentlich', 'in', 'der', 'Lichtreaktion?'], t: LCAP, hi: 5 }; };
     }
     box._rest = 800;

@@ -1064,6 +1064,9 @@
     if (PA.voice && !EN) box._vo = PA.voice('calvin-de', [8.65, 10.08, 7.68, 10.06, 7.68, 8.23, 9.20, 16.85]);
     function von() { return !!(box._vo && box._vo.on()); }
     box._rest = 1500; box._zd = function () { return von() ? 3000 : 500; };
+    /* zu „aus Kohlenstoffdioxid Zucker“ ploppen CO₂ auf, dann Zucker */
+    box._pops = function () { return !von() ? null : [{ label: 'CO₂', fill: '#E8590C', stroke: '#B3440A', ink: '#fff', w: 46, h: 24, fs: 13, t: [6.75, 6.95, 7.15], out: 8.0, pos: [[0.3, 0.6], [0.5, 0.66], [0.7, 0.6]] },
+      { label: T('Zucker'), fill: '#D6ECFA', stroke: '#2B7BB0', ink: '#17506F', w: 70, h: 26, fs: 14, t: [8.05], out: 9.4, pos: [[0.5, 0.52]] }]; };
     box._cap = function () { return !von() ? null : { w: ['Was', 'passiert', 'eigentlich', 'im', 'Calvin-Zyklus?'], t: [0.03, 0.25, 0.6, 1.08, 1.24], hi: 4 }; };
     function DT(k) { var b = k === 3 ? 4600 : 3800; return von() ? Math.max(b, Math.min(6000, box._vo.d[k + 1] * 600)) : b; }
     function T2(i) { return 450 + DT(i) + 50; }
@@ -1194,7 +1197,7 @@
         arcs.forEach(function (p, k) { var on = !bil && k === i && ph >= 1; p.setAttribute('class', 'sa-arc sa-arcz' + (on ? ' on' : '')); grays[k].forEach(function (e) { e.style.opacity = on ? 0 : 1; }); });
         cofs.forEach(function (o, k) { o.set(bil || k < i ? 'p' : k === i ? 'h' : 'f', ph); });
         tags.forEach(function (g, k) { g.setAttribute('class', 'sa-e ' + (!bil && k === i && ph >= 1 ? 'on' : 'hid')); });
-        if (bil) pop.hide(); else if (ph < 2) pop.set(CNF[i], CC[i], false); else pop.set(CNF[(i + 1) % NN], CC[(i + 1) % NN], true);
+        if (bil) pop.hide(); else if (i === 0 && ph === 0) pop.set('Calvin-Zyklus', '', true); else if (ph < 2) pop.set(CNF[i], CC[i], false); else pop.set(CNF[(i + 1) % NN], CC[(i + 1) % NN], true);
       }
     });
   };
