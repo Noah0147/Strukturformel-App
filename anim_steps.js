@@ -605,7 +605,7 @@
       var stg = root.parentNode, ov = mk('svg', { class: 'etc-ov', viewBox: '0 0 900 506', preserveAspectRatio: 'xMidYMid meet' }); ov.style.overflow = 'visible'; stg.appendChild(ov);
       ov.bg = mk('rect', { x: -2000, y: -2000, width: 5000, height: 5000, fill: BG }, ov); ov.bg.style.transition = 'opacity .5s ease'; ov.bg.style.opacity = 0; LSOV = ov;
       var gL = mk('g', { transform: 'translate(70 0)' }, ov); mk('rect', { width: 0, height: 0, fill: BG }, gL); gL._wide = true;
-      cd = card(gL, 60, 494, 'Bilanz pro Glucose', [['Glucose', 'glc', 6], ['2 NAD⁺', 'nad'], ['2 ADP + 2 Pᵢ', 'adp']], [['2 Pyruvat', 'pyr', 3], ['2 NADH', 'nadh'], ['2 ATP (netto)', 'atp'], ['2 H₂O', 'h2o']], 'investiert: 2 ATP · gewonnen: 4 ATP');
+      cd = card(gL, 60, 494, 'Bilanz pro Glucose', [['Glucose', 'glc', 6], ['2 NAD⁺', 'nad'], ['2 ADP + 2 Pᵢ', 'adp']], [['2 Pyruvat', 'pyr', 3], ['2 NADH', 'nadh'], ['2 ATP (netto)', 'atp'], ['2 H₂O', 'h2o']], null);
       var gR = mk('g', { transform: 'translate(470 0)' }, ov), cdp = { y0: cd.y0, y1: cd.y1, bgc: cd.bgc, outs: cd.outs.map(function (o) { return { a: o.a, x: o.x - 400, y: o.y }; }) };
       ho = handoff(gR, cdp, full);
     }
