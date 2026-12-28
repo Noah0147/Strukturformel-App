@@ -956,6 +956,202 @@
     });
   };
 
+  /* ================= Calvin-Zyklus (neu, im Stil des Citratzyklus) ================= */
+  var CN = ['3 RuBP', '6 3-PGA', '6 1,3-BPG', '6 G3P', '3 Ru5P'];
+  var CNF = [_('Ribulose-1,5-bisphosphat', 'Ribulose 1,5-bisphosphate'), _('3-Phosphoglycerat', '3-Phosphoglycerate'), _('1,3-Bisphosphoglycerat', '1,3-Bisphosphoglycerate'), _('Glycerinaldehyd-3-phosphat', 'Glyceraldehyde 3-phosphate'), _('Ribulose-5-phosphat', 'Ribulose 5-phosphate')];
+  var CC = ['C₅', 'C₃', 'C₃', 'C₃', 'C₅'], CCOMP = ['ddddd', 'ddb', 'ddb', 'ddb', 'ddddd'];
+  var CENZ = [_('RubisCO', 'RuBisCO'), _('Phosphoglycerat-Kinase', 'Phosphoglycerate kinase'), _('GAP-Dehydrogenase', 'GAP dehydrogenase'), _('Regeneration|(mehrere Enzyme)', 'Regeneration|(several enzymes)'), _('Phosphoribulo-|kinase', 'Phosphoribulo-|kinase')];
+  PA.mountCal = function (box) {
+    var flow, nodes, arcs, pop, cd, cofs, fx, tags = [], grays = [], anims = [], H = function (full) { return full ? 640 : 580; };
+    var AXL, AXR, TOP, S, YT, YB, RC, LOOP = [], NI = [], NN = 5;
+    function NP(k) { return k === 0 ? [AXL, TOP] : k <= 3 ? [AXR, TOP + (k - 1) * S] : [AXL, TOP + 2 * S]; }
+    function buildLoop() {
+      LOOP = []; var j, a, add = function (x, y) { LOOP.push([x, y]); };
+      for (j = 0; j <= 12; j++) { a = Math.PI + j / 12 * Math.PI / 2; add(AXL + RC + RC * Math.cos(a), YT + RC + RC * Math.sin(a)); }
+      for (j = 1; j < 40; j++) add(AXL + RC + (AXR - AXL - 2 * RC) * j / 40, YT);
+      for (j = 0; j <= 12; j++) { a = -Math.PI / 2 + j / 12 * Math.PI / 2; add(AXR - RC + RC * Math.cos(a), YT + RC + RC * Math.sin(a)); }
+      for (j = 1; j < 70; j++) add(AXR, YT + RC + (YB - YT - 2 * RC) * j / 70);
+      for (j = 0; j <= 12; j++) { a = j / 12 * Math.PI / 2; add(AXR - RC + RC * Math.cos(a), YB - RC + RC * Math.sin(a)); }
+      for (j = 1; j < 40; j++) add(AXR - RC - (AXR - AXL - 2 * RC) * j / 40, YB);
+      for (j = 0; j <= 12; j++) { a = Math.PI / 2 + j / 12 * Math.PI / 2; add(AXL + RC + RC * Math.cos(a), YB - RC + RC * Math.sin(a)); }
+      for (j = 1; j < 70; j++) add(AXL, YB - RC - (YB - YT - 2 * RC) * j / 70);
+      NI = []; for (var k = 0; k < NN; k++) { var p = NP(k), bi = 0, bd = 1e9; LOOP.forEach(function (q, i) { var d = Math.hypot(q[0] - p[0], q[1] - p[1]); if (d < bd) { bd = d; bi = i; } }); NI.push(bi); }
+    }
+    function seg(k, cut) {
+      var i0 = NI[k], i1 = k === NN - 1 ? NI[0] + LOOP.length : NI[k + 1], out = [], i;
+      for (i = i0; i <= i1; i++) out.push(LOOP[i % LOOP.length]);
+      if (!cut) return out;
+      var L = 0, acc = [0]; for (i = 1; i < out.length; i++) { L += Math.hypot(out[i][0] - out[i - 1][0], out[i][1] - out[i - 1][1]); acc.push(L); }
+      return out.filter(function (q, i) { return acc[i] >= cut && acc[i] <= L - cut; });
+    }
+    function along(pts, f) {
+      var L = [0], i; for (i = 1; i < pts.length; i++) L.push(L[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+      var d = f * L[L.length - 1]; for (i = 1; i < pts.length; i++) if (L[i] >= d) { var q = (d - L[i - 1]) / ((L[i] - L[i - 1]) || 1); return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * q, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * q]; }
+      return pts[pts.length - 1];
+    }
+    function nodeChip(p, k) {
+      var a = mk('g', {}, p), s = CN[k], w = Math.round(Math.max(s.length * 6.3 + 18, 58)), dots = [], j;
+      mk('rect', { x: -w / 2, y: -17, width: w, height: 34, rx: 12, fill: '#F8FAFC', stroke: '#64748B', 'stroke-width': 1.6 }, a);
+      tx(a, 0, -2, s, 'ov3c').setAttribute('fill', '#1E293B');
+      for (j = 0; j < 5; j++) dots.push(mk('circle', { cy: 9, r: 2.6, stroke: '#fff', 'stroke-width': 0.8 }, a));
+      a.dots = dots; a.w = w; setDots(a, CCOMP[k]); return a;
+    }
+    function setDots(a, comp) {
+      a.dots.forEach(function (d, j) {
+        if (j >= comp.length) { d.setAttribute('opacity', 0); return; }
+        d.setAttribute('opacity', 1); d.setAttribute('fill', DOT[comp[j]]); d.setAttribute('cx', ((j - (comp.length - 1) / 2) * 6.5).toFixed(1));
+      });
+    }
+    /* Kofaktoren je Schritt (pro 3 CO₂) */
+    var CF = [{ i: ['3 CO₂', 'co2'], o: null }, { i: ['6 ATP', 'atp'], o: ['6 ADP', 'adp'] }, { i: ['6 NADPH', 'nadh'], o: ['6 NADP⁺', 'nad'], x: ['6 Pᵢ', 'adp'] },
+      { i: null, o: ['1 G3P', 'pyr'] }, { i: ['3 ATP', 'atp'], o: ['3 ADP', 'adp'] }];
+    function stopFx() { anims.forEach(function (a) { try { a.cancel(); } catch (e) {} }); anims = []; if (fx) while (fx.firstChild) fx.removeChild(fx.firstChild); }
+    function an(el, kf, o) { if (el.animate) anims.push(el.animate(kf, o)); }
+    function trp(p) { return 'translate(' + p[0].toFixed(1) + 'px,' + p[1].toFixed(1) + 'px)'; }
+    function onArc(o, f0, f1, lab, cl, t0, dur) {
+      var P = o.path, L = P && P.getTotalLength ? P.getTotalLength() : 0, kf = [], n = 14, j2;
+      if (!L) return;
+      for (j2 = 0; j2 <= n; j2++) { var q = P.getPointAtLength(L * (f0 + (f1 - f0) * j2 / n)); kf.push({ transform: trp([q.x, q.y]), offset: j2 / n }); }
+      var g = mk('g', { class: 'sa-fl' }, fx), r = lab.length > 2 ? 11 : 8;
+      mk('circle', { r: r, fill: cl[0], stroke: cl[1], 'stroke-width': 1.3 }, g);
+      tx(g, 0, 3, lab, 'sa-flt').setAttribute('fill', cl[2]); g.style.opacity = 0;
+      an(g, kf, { duration: dur, delay: t0, easing: 'ease-in-out', fill: 'both' });
+      an(g, [{ opacity: 0 }, { opacity: 1, offset: 0.12 }, { opacity: 1, offset: 0.88 }, { opacity: 0 }], { duration: dur, delay: t0, fill: 'both' });
+    }
+    function draw(o, t0, t1) {
+      an(o.path, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { delay: t0, duration: t1 - t0, easing: 'ease-in-out', fill: 'both' });
+      an(o.head, [{ opacity: 0 }, { opacity: 1 }], { delay: t1 - 150, duration: 250, fill: 'both' });
+      if (o.o) an(o.o, [{ opacity: 0 }, { opacity: 1 }], { delay: t1 - 250, duration: 400, fill: 'both' });
+    }
+    var BC = ['#E8590C', '#B3440A', '#fff'], BP = ['#FCE7A6', '#B7791F', '#4A3300'], BE = ['#2563EB', '#1E40AF', '#fff'];
+    function DT(k) { return k === 3 ? 4600 : 3800; }
+    function T2(i) { return 450 + DT(i) + 50; }
+    function travel(k) {
+      stopFx();
+      if (!fx || !fx.animate) return;
+      var D = DT(k), pts = seg(k), kf = [], n = 16, j;
+      for (j = 0; j <= n; j++) kf.push({ transform: trp(along(pts, j / n)), offset: j / n });
+      var tv = mk('g', {}, fx), ga = nodeChip(tv, k), gb = nodeChip(tv, (k + 1) % NN);
+      an(tv, kf, { duration: D, easing: 'ease-in-out', fill: 'both' });
+      an(ga, [{ opacity: 1 }, { opacity: 1, offset: 0.42 }, { opacity: 0, offset: 0.58 }, { opacity: 0 }], { duration: D, fill: 'both' });
+      an(gb, [{ opacity: 0 }, { opacity: 0, offset: 0.42 }, { opacity: 1, offset: 0.58 }, { opacity: 1 }], { duration: D, fill: 'both' });
+      var c = cofs[k]; if (!c) return;
+      var a0 = 0.02 * D, a1 = 0.36 * D, b0 = 0.62 * D, b1 = 0.3 * D;
+      if (k === 0) { onArc(c, 0, 1, 'CO₂', BC, a0, 0.45 * D); draw(c, a0, 0.47 * D); }
+      if (k === 1 || k === 4) { onArc(c, 0.05, 0.5, 'P', BP, a0, a1); draw(c, a0, b0 + b1); }
+      if (k === 2) { onArc(c, 0.05, 0.5, 'e⁻', BE, a0, a1); onArc(c, 0.05, 0.5, 'e⁻', BE, a0 + 0.05 * D, a1); draw(c, a0, b0 + b1); }
+      if (k === 3) draw(c, 0.35 * D, 0.75 * D);
+    }
+    engine(box, {
+      H: H, label: 'Animation des Calvin-Zyklus im Stroma',
+      steps: [['RubisCO: CO₂-Fixierung', '<b>3 CO₂</b> werden an <b>3 RuBP</b> (C₅) gebunden. Das C₆-Zwischenprodukt zerfällt sofort in <b>6 × 3-PGA</b> (C₃).'],
+        ['Phosphoglycerat-Kinase', '<b>6 ATP → 6 ADP</b>: 3-PGA wird zu <b>1,3-Bisphosphoglycerat</b> phosphoryliert.'],
+        ['GAP-Dehydrogenase: Reduktion', '<b>6 NADPH → 6 NADP⁺</b>: Reduktion zu <b>6 G3P</b>, dabei werden 6 Pᵢ frei.'],
+        ['Regeneration: 1 G3P geht raus', '<b>1 G3P</b> verlässt den Zyklus und wird zu Zucker. Aus den übrigen <b>5 G3P</b> (15 C) entstehen <b>3 Ru5P</b> (15 C).'],
+        ['Phosphoribulokinase: RuBP zurück', '<b>3 ATP → 3 ADP</b>: Ru5P wird zu <b>RuBP</b>. Der Zyklus ist geschlossen.'],
+        ['Bilanz pro 3 CO₂', '<b>3 CO₂</b>, <b>9 ATP</b> und <b>6 NADPH</b> ergeben <b>1 G3P</b>. Für 1 Glucose läuft das 2-mal.']],
+      marks: { 5: '✓' },
+      leg: function () { return '<i class="sa-dot"></i>' + T('C aus RuBP') + ' <i class="sa-dot b"></i>' + T('C aus CO₂') + '<br>' + T('Die Zahlen gelten pro 3 CO₂: Daraus entsteht netto 1 G3P.'); },
+      dur: function (i) { return i >= 5 ? 6000 : T2(i) + 1500; },
+      voDur: function (i, a) { return i >= 5 ? Math.max(6000, a + 600) : Math.max(T2(i) + 450, a + 450); },
+      t2: function (i) { return T2(i); },
+      build: function (svg, full) {
+        stopFx(); nodes = []; arcs = []; cofs = []; tags = []; grays = [];
+        var HH = H(full); AXL = 100; AXR = 246; var MX = (AXL + AXR) / 2; S = full ? 150 : 130; TOP = full ? 196 : 176; RC = 40; YT = TOP - RC; YB = TOP + 2 * S + RC;
+        buildLoop();
+        var root = svg; mk('rect', { x: -20, y: -20, width: 400, height: 2000, fill: '#EEF7E6' }, root);
+        pop = popup(root, full ? 74 : 64);
+        flow = mk('g', {}, root); svg = flow;
+        var k;
+        for (k = 0; k < NN; k++) {
+          var pp = seg(k, 21), d0 = 'M' + pp.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' L');
+          var gl = mk('path', { d: d0, fill: 'none', class: 'sa-ar sa-tg' }, svg);
+          var e1 = pp[pp.length - 1], e0 = pp[pp.length - 3], an2 = Math.atan2(e1[1] - e0[1], e1[0] - e0[0]) * 180 / Math.PI;
+          grays.push([gl, mk('path', { d: 'M-7 -5 L0 0 L-7 5', transform: 'translate(' + e1[0].toFixed(1) + ' ' + e1[1].toFixed(1) + ') rotate(' + an2.toFixed(1) + ')', fill: 'none', class: 'sa-ar sa-tg' }, svg)]);
+          arcs.push(mk('path', { d: d0, class: 'sa-arc' }, svg));
+        }
+        function wd(l) { return Math.round(T(l[0]).length * 6 + 14); }
+        var DY = full ? 17 : 13, GAPX = 40;
+        /* Kofaktor-Bogen wie im Citratzyklus; ohne Edukt: gerader Pfeil nach außen */
+        function tcof(side, ax, my, dir, inp, out) {
+          var g = mk('g', { class: 'sa-cf f' }, svg), o = { g: g, i: null, o: null }, wi = inp ? wd(inp) : 0, wo = out ? wd(out) : 0, pi, po, s0, s1, C, d;
+          function f(q) { return q[0].toFixed(1) + ' ' + q[1].toFixed(1); }
+          if (side === 'L' || side === 'R') {
+            var sg = side === 'L' ? -1 : 1, edge = ax + sg * GAPX;
+            pi = [edge + sg * wi / 2, my - dir * DY]; po = [edge + sg * wo / 2, my + dir * DY]; C = [ax + sg * 2, my];
+            s0 = [edge - sg * 2, pi[1]]; s1 = [edge - sg * 4, po[1]]; d = 'M' + f(s0) + ' Q' + f(C) + ' ' + f(s1);
+          } else {
+            var sv = side === 'T' ? -1 : 1, yy = my + sv * 36;
+            if (!out) { pi = [ax, yy]; s0 = [ax, yy - sv * 11]; s1 = [ax, my + sv * 5]; d = 'M' + f(s0) + ' L' + f(s1); C = s0; }
+            else { po = [ax, yy + sv * 4]; s0 = [ax, my + sv * 5]; s1 = [ax, po[1] - sv * 12]; d = 'M' + f(s0) + ' L' + f(s1); C = s0; }
+          }
+          o.pi = pi || po; o.po = po || pi;
+          o.path = mk('path', { d: d, class: 'sa-cfp', pathLength: 1 }, g);
+          var vx = s1[0] - C[0], vy = s1[1] - C[1], vl = Math.sqrt(vx * vx + vy * vy) || 1; vx /= vl; vy /= vl;
+          if (C === s0) o.head = mk('path', { d: 'M' + f([s1[0] - 7 * vx + 5 * vy, s1[1] - 7 * vy - 5 * vx]) + ' L' + f(s1) + ' L' + f([s1[0] - 7 * vx - 5 * vy, s1[1] - 7 * vy + 5 * vx]), class: 'sa-cfh' }, g);
+          else {
+            var bb = (function () { var r = []; [1, -1].forEach(function (q) { var an = q * 2.62, c = Math.cos(an), sn = Math.sin(an); r.push([s1[0] + 8 * (vx * c - vy * sn), s1[1] + 8 * (vx * sn + vy * c)]); }); return side === 'L' ? (r[0][0] < r[1][0] ? r[0] : r[1]) : (r[0][0] > r[1][0] ? r[0] : r[1]); })();
+            o.head = mk('path', { d: 'M' + f(bb) + ' L' + f(s1), class: 'sa-cfh' }, g);
+          }
+          if (inp) { var gi = mk('g', { transform: 'translate(' + f(pi) + ')' }, g); o.i = mk('g', { class: 'sa-ci' }, gi); mini(o.i, T(inp[0]), inp[1]); }
+          if (out) { var go = mk('g', { transform: 'translate(' + f(po) + ')' }, g); o.o = mk('g', { class: 'sa-co' }, go); mini(o.o, T(out[0]), out[1]); }
+          o.ex = [];
+          o.set = function (st, ph) {
+            g.setAttribute('class', 'sa-cf ' + st);
+            var showI = st !== 'f' && (st !== 'h' || ph >= 1), showO = st !== 'f' && (st !== 'h' || ph >= 2);
+            if (o.i) o.i.style.opacity = showI ? 1 : 0;
+            if (o.o) o.o.style.opacity = showO ? 1 : 0;
+            o.ex.forEach(function (e) { e.style.opacity = showO ? 1 : 0; });
+            var showP = o.o ? showO : showI; o.path.style.strokeDashoffset = showP ? 0 : 1; o.head.style.opacity = showP ? 1 : 0;
+          };
+          return o;
+        }
+        CF.forEach(function (c, k) {
+          var o;
+          if (k === 0) o = tcof('T', MX, YT, 1, c.i, null);
+          else if (k <= 2) o = tcof('R', AXR, TOP + (k - 0.5) * S, 1, c.i, c.o);
+          else if (k === 3) o = tcof('B', MX, YB, -1, null, c.o);
+          else o = tcof('L', AXL, TOP + S, -1, c.i, c.o);
+          if (c.x) { var gx = mk('g', { transform: 'translate(' + o.po[0].toFixed(1) + ' ' + (o.po[1] + 24).toFixed(1) + ')' }, o.g), m = mk('g', { class: 'sa-co' }, gx); mini(m, T(c.x[0]), c.x[1]); o.ex.push(m); }
+          if (k === 3) { var lab = tx(o.g, MX, YB + 70, T('→ Zucker'), 'sa-hol'); o.ex.push(lab); }
+          cofs.push(o);
+        });
+        CN.forEach(function (nm, k) { var p = NP(k), o = mk('g', { transform: 'translate(' + p[0] + ' ' + p[1] + ')' }, svg), a = mk('g', { class: 'sa-n' }, o); nodeChip(a, k); nodes.push(a); });
+        CENZ.forEach(function (en, k) {
+          var s2 = T(en), l1 = s2, l2 = '', c = -1;
+          if (s2.indexOf('|') > 0) { l1 = s2.split('|')[0]; l2 = s2.split('|')[1]; } else if (s2.length > 15) { c = s2.lastIndexOf('-', 16); if (c < 5) c = s2.lastIndexOf(' ', 16); if (c > 4) { l1 = s2.slice(0, c + 1); l2 = s2.slice(c + 1); if (l1.slice(-1) === ' ') l1 = l1.slice(0, -1); } }
+          var lines = l2 ? [l1, l2] : [l1], w = Math.round(Math.max.apply(null, lines.map(function (l) { return l.length; })) * 5.6 + 14), hh = lines.length > 1 ? 26 : 19, x, y, rx;
+          if (k === 0) { x = MX; y = TOP + 40; rx = x - w / 2; }
+          else if (k === 3) { x = MX; y = TOP + 2 * S - 44; rx = x - w / 2; }
+          else if (k < 3) { x = AXR - 9; y = TOP + (k - 0.5) * S; rx = x - w; }
+          else { x = AXL + 9; y = TOP + S; rx = x; }
+          var g = mk('g', { class: 'sa-e hid' }, svg);
+          mk('rect', { x: rx, y: y - hh / 2, width: w, height: hh, rx: 9.5 }, g);
+          lines.forEach(function (l, j) { tx(g, rx + w / 2, y + (lines.length > 1 ? (j ? 9 : -2) : 3.8), l); });
+          tags.push(g);
+        });
+        fx = mk('g', { class: 'sa-fx' }, svg);
+        svg = root;
+        cd = card(svg, full ? 110 : 90, HH - 14, 'Bilanz pro 3 CO₂', [['3 CO₂', 'co2'], ['9 ATP', 'atp'], ['6 NADPH', 'nadh'], ['5 H₂O', 'h2o']],
+          [['1 G3P', 'pyr'], ['9 ADP', 'adp'], ['6 NADP⁺', 'nad'], ['8 Pᵢ', 'adp']], 'für 1 Glucose läuft der Zyklus 2-mal');
+      },
+      apply: function (i, ph) {
+        var bil = i >= 5;
+        cd.set(bil, ph);
+        if (!bil && ph === 1) travel(i); else stopFx();
+        nodes.forEach(function (a, k) {
+          var st;
+          if (bil) st = 'p'; else if (ph < 2 && k === i) st = 'h'; else if (ph === 2 && k === (i + 1) % NN) st = 'h'; else st = k <= i || k === 0 ? 'p' : 'f';
+          a.setAttribute('class', 'sa-n ' + st);
+        });
+        arcs.forEach(function (p, k) { var on = !bil && k === i && ph >= 1; p.setAttribute('class', 'sa-arc sa-arcz' + (on ? ' on' : '')); grays[k].forEach(function (e) { e.style.opacity = on ? 0 : 1; }); });
+        cofs.forEach(function (o, k) { o.set(bil || k < i ? 'p' : k === i ? 'h' : 'f', ph); });
+        tags.forEach(function (g, k) { g.setAttribute('class', 'sa-e ' + (!bil && k === i && ph >= 1 ? 'on' : 'hid')); });
+        if (bil) pop.hide(); else if (ph < 2) pop.set(CNF[i], CC[i], false); else pop.set(CNF[(i + 1) % NN], CC[(i + 1) % NN], true);
+      }
+    });
+  };
+
   /* ================= Citratzyklus ================= */
   var TN = [_('Oxalacetat', 'Oxaloacetate'), _('Citrat', 'Citrate'), _('Isocitrat', 'Isocitrate'), _('α-Ketoglutarat', 'α-Ketoglutarate'), _('Succinyl-CoA', 'Succinyl-CoA'), _('Succinat', 'Succinate'), _('Fumarat', 'Fumarate'), _('Malat', 'Malate')];
   var TC = ['C₄', 'C₆', 'C₆', 'C₅', 'C₄', 'C₄', 'C₄', 'C₄'];

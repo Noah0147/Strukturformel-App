@@ -171,6 +171,7 @@
     mountGly: { cx: 290, cy: 104, w: 110, ls: [290, 128, 300], glc: true, d: 'Die Glykolyse läuft im <b>Cytosol</b> ab, außerhalb des Mitochondriums. Die Kamera zoomt dorthin.' },
     mountPdh: { cx: 64, cy: 290, w: 40, lab: [64, 280, 'Matrix'], d: 'Die Pyruvat-Dehydrogenase sitzt in der <b>Matrix</b>, dem Innenraum des Mitochondriums. Die Kamera zoomt dorthin.' },
     mountTca: { cx: 60, cy: 292, w: 36, lab: [60, 283, 'Matrix'], d: 'Der Citratzyklus läuft in der <b>Matrix</b> des Mitochondriums ab. Die Kamera zoomt dorthin.' },
+    mountCal: { cx: 52, cy: 296, w: 40, world: 'chl', lab: [52, 287, 'Stroma'], d: 'Der Calvin-Zyklus läuft im <b>Stroma</b> ab, dem Innenraum des Chloroplasten. Die Kamera zoomt dorthin.' },
     mountEtc: { cx: 200, cy: 220.3, w: 28, d: 'Die Atmungskette sitzt in der <b>inneren Membran</b>, vor allem in den Cristae. Die Kamera zoomt auf die Membran.' }
   };
   function mk(tag, a, p) { var e = document.createElementNS(NS, tag), k; for (k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
@@ -190,7 +191,7 @@
     /* Überlagerte Welt-Zeichnung */
     var z = mk('svg', { class: 'pa-zoom', viewBox: C0.join(' '), preserveAspectRatio: 'xMidYMid slice', 'aria-hidden': 'true' });
     stage.insertBefore(z, stage.firstChild.nextSibling);
-    var wl = PA.ovWorld(z);
+    var wl = (cfg.world === 'chl' && PA.chlWorld ? PA.chlWorld : PA.ovWorld)(z);
     if (cfg.glc) {
       var g = mk('g', { transform: 'translate(290 128)' }, z);
       mk('ellipse', { rx: 30, ry: 19, fill: '#D6ECFA', stroke: '#2B7BB0', 'stroke-width': 2 }, g);
