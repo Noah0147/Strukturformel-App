@@ -1024,7 +1024,12 @@
       if (o.o) an(o.o, [{ opacity: 0 }, { opacity: 1 }], { delay: t1 - 250, duration: 400, fill: 'both' });
     }
     var BC = ['#E8590C', '#B3440A', '#fff'], BP = ['#FCE7A6', '#B7791F', '#4A3300'], BE = ['#2563EB', '#1E40AF', '#fff'];
-    function DT(k) { return k === 3 ? 4600 : 3800; }
+    var EN = !!(window.I18N && I18N.lang === 'en');
+    if (PA.voice && !EN) box._vo = PA.voice('calvin-de', [8.65, 10.08, 7.68, 10.06, 7.68, 8.23, 9.20]);
+    function von() { return !!(box._vo && box._vo.on()); }
+    box._rest = 1500; box._zd = function () { return von() ? 3000 : 500; };
+    box._cap = function () { return !von() ? null : { w: ['Was', 'passiert', 'eigentlich', 'im', 'Calvin-Zyklus?'], t: [0.03, 0.25, 0.6, 1.08, 1.24], hi: 4 }; };
+    function DT(k) { var b = k === 3 ? 4600 : 3800; return von() ? Math.max(b, Math.min(6000, box._vo.d[k + 1] * 600)) : b; }
     function T2(i) { return 450 + DT(i) + 50; }
     function travel(k) {
       stopFx();
