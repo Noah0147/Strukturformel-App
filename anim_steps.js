@@ -962,7 +962,7 @@
   var CC = ['C₅', 'C₃', 'C₃', 'C₃', 'C₅'], CCOMP = ['ddddd', 'ddb', 'ddb', 'ddb', 'ddddd'];
   var CENZ = [_('RubisCO', 'RuBisCO'), _('Phosphoglycerat-Kinase', 'Phosphoglycerate kinase'), _('GAP-Dehydrogenase', 'GAP dehydrogenase'), _('Regeneration|(mehrere Enzyme)', 'Regeneration|(several enzymes)'), _('Phosphoribulo-|kinase', 'Phosphoribulo-|kinase')];
   PA.mountCal = function (box) {
-    var flow, nodes, arcs, pop, cd, cofs, fx, tags = [], grays = [], anims = [], H = function (full) { return full ? 640 : 580; };
+    var flow, nodes, arcs, pop, cd, ho, cofs, fx, tags = [], grays = [], anims = [], H = function (full) { return full ? 640 : 580; };
     var AXL, AXR, TOP, S, YT, YB, RC, LOOP = [], NI = [], NN = 5;
     function NP(k) { return k === 0 ? [AXL, TOP] : k <= 3 ? [AXR, TOP + (k - 1) * S] : [AXL, TOP + 2 * S]; }
     function buildLoop() {
@@ -1025,7 +1025,7 @@
     }
     var BC = ['#E8590C', '#B3440A', '#fff'], BP = ['#FCE7A6', '#B7791F', '#4A3300'], BE = ['#2563EB', '#1E40AF', '#fff'];
     var EN = !!(window.I18N && I18N.lang === 'en');
-    if (PA.voice && !EN) box._vo = PA.voice('calvin-de', [8.65, 10.08, 7.68, 10.06, 7.68, 8.23, 9.20]);
+    if (PA.voice && !EN) box._vo = PA.voice('calvin-de', [8.65, 10.08, 7.68, 10.06, 7.68, 8.23, 9.20, 16.85]);
     function von() { return !!(box._vo && box._vo.on()); }
     box._rest = 1500; box._zd = function () { return von() ? 3000 : 500; };
     box._cap = function () { return !von() ? null : { w: ['Was', 'passiert', 'eigentlich', 'im', 'Calvin-Zyklus?'], t: [0.03, 0.25, 0.6, 1.08, 1.24], hi: 4 }; };
@@ -1047,6 +1047,42 @@
       if (k === 2) { onArc(c, 0.05, 0.5, 'e⁻', BE, a0, a1); onArc(c, 0.05, 0.5, 'e⁻', BE, a0 + 0.05 * D, a1); draw(c, a0, b0 + b1); }
       if (k === 3) draw(c, 0.35 * D, 0.75 * D);
     }
+    /* „Wie geht es weiter?“ im Chloroplasten: ADP, Pᵢ und NADP⁺ zurück zur Thylakoidmembran, G3P wird zu Stärke und Saccharose */
+    function calHo(svg, cd, full) {
+      var g = mk('g', { class: 'sa-ho' }, svg), y0 = cd.y0, y1 = cd.y1, id = 'saho' + (++HOID), an2 = [];
+      var defs = mk('defs', {}, g), cp = mk('clipPath', { id: id }, defs); mk('rect', { x: 10, y: y0, width: 340, height: y1 - y0, rx: 18 }, cp);
+      var sc = 340 / 300, ox = 10 - 30 * sc, oy = (y0 + 44 + y1) / 2 - 262 * sc;
+      var scene = mk('g', { 'clip-path': 'url(#' + id + ')' }, g); scene.style.opacity = 0; scene.style.transition = 'opacity .6s ease';
+      var Wd = mk('g', { transform: 'translate(' + ox + ' ' + oy + ') scale(' + sc + ')' }, scene);
+      if (PA.chlWorld) { var wd = PA.chlWorld(Wd); wd.lab.style.display = 'none'; }
+      var frm = mk('rect', { x: 10, y: y0, width: 340, height: y1 - y0, rx: 18, fill: 'none', class: 'sa-hof' }, g); frm.style.opacity = 0;
+      var ttl = tx(g, 180, y0 + 30, T('Wie geht es weiter?'), 'sa-ct'); ttl.style.opacity = 0; ttl.style.transition = 'opacity .5s ease';
+      function S(p) { return [ox + p[0] * sc, oy + p[1] * sc]; }
+      var top = mk('g', {}, g), items = [];
+      function pop(e, t) { e.style.opacity = 0; items.push([e, t]); }
+      function lbl(t, p, cls) { var c = S(p), e = tx(top, c[0], c[1], T(t), cls || 'sa-hl3'); return e; }
+      function tg(t, p) { var q = mk('g', { class: 'sa-hot' }, top), s2 = T(t), w = s2.length * 5.9 + 14, c = S(p); mk('rect', { x: c[0] - w / 2, y: c[1] - 10, width: w, height: 20, rx: 10, fill: '#fff', stroke: '#0F6E64', 'stroke-width': 1.4 }, q); tx(q, c[0], c[1] + 3.5, s2, 'ov3t'); return q; }
+      pop(lbl('Cytosol', [110, 176]), 700); pop(lbl('Stroma', [236, 354]), 700);
+      var tL = tg('Lichtreaktion', [180, 226]); pop(tL, 3500);
+      var lSt = lbl('Stärke', [140, 368], 'sa-hl2'), lSa = lbl('Saccharose', [250, 160], 'sa-hl2'); pop(lSt, 10200); pop(lSa, 13600);
+      /* Ziele in Weltkoordinaten: [Ausgangskapsel, Ziel, Start ms, Flugzeit ms] */
+      var FL = [[1, [180, 262], 1400], [3, [92, 262], 1600], [2, [268, 262], 1800], [0, [140, 344], 8000], [0, [250, 186], 11800]];
+      var fl = FL.map(function (f) { var o = cd.outs[f[0]], w = mk('g', {}, top); w.appendChild(o.a.querySelector('g').cloneNode(true)); w.style.opacity = 0; return { el: w, from: [o.x, o.y], to: S(f[1]), t: f[2] }; });
+      function stop() { an2.forEach(function (a) { try { a.cancel(); } catch (e) {} }); an2 = []; }
+      var was = null;
+      g.set = function (on) {
+        if (on === was) return; was = on;
+        stop(); scene.style.opacity = on ? 1 : 0; ttl.style.opacity = on ? 1 : 0; frm.style.opacity = on ? 1 : 0;
+        items.forEach(function (it) { it[0].style.opacity = 0; if (on && it[0].animate) an2.push(it[0].animate([{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1)' }], { delay: it[1], duration: 450, easing: 'cubic-bezier(.3,1.3,.5,1)', fill: 'forwards' })); });
+        fl.forEach(function (f) {
+          f.el.style.opacity = 0; if (!on || !f.el.animate) return;
+          var dx = f.to[0], dy = f.to[1], fx0 = f.from[0], fy0 = f.from[1];
+          an2.push(f.el.animate([{ transform: 'translate(' + fx0 + 'px,' + fy0 + 'px) scale(1)', opacity: 0 }, { transform: 'translate(' + fx0 + 'px,' + fy0 + 'px) scale(1)', opacity: 1, offset: 0.15 },
+            { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.8)', opacity: 1, offset: 0.85 }, { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.6)', opacity: 0 }], { delay: f.t, duration: 2000, easing: 'ease-in-out', fill: 'forwards' }));
+        });
+      };
+      return g;
+    }
     engine(box, {
       H: H, label: 'Animation des Calvin-Zyklus im Stroma',
       steps: [['RubisCO: CO₂-Fixierung', '<b>3 CO₂</b> werden an <b>3 RuBP</b> (C₅) gebunden. Das C₆-Zwischenprodukt zerfällt sofort in <b>6 × 3-PGA</b> (C₃).'],
@@ -1054,11 +1090,12 @@
         ['GAP-Dehydrogenase: Reduktion', '<b>6 NADPH → 6 NADP⁺</b>: Reduktion zu <b>6 G3P</b>, dabei werden 6 Pᵢ frei.'],
         ['Regeneration: 1 G3P geht raus', '<b>1 G3P</b> verlässt den Zyklus und wird zu Zucker. Aus den übrigen <b>5 G3P</b> (15 C) entstehen <b>3 Ru5P</b> (15 C).'],
         ['Phosphoribulokinase: RuBP zurück', '<b>3 ATP → 3 ADP</b>: Ru5P wird zu <b>RuBP</b>. Der Zyklus ist geschlossen.'],
-        ['Bilanz pro 3 CO₂', '<b>3 CO₂</b>, <b>9 ATP</b> und <b>6 NADPH</b> ergeben <b>1 G3P</b>. Für 1 Glucose läuft das 2-mal.']],
-      marks: { 5: '✓' },
+        ['Bilanz pro 3 CO₂', '<b>3 CO₂</b>, <b>9 ATP</b> und <b>6 NADPH</b> ergeben <b>1 G3P</b>. Für 1 Glucose läuft das 2-mal.'],
+        ['Wie geht es weiter?', '<b>ADP</b>, <b>Pᵢ</b> und <b>NADP⁺</b> gehen zurück zur Lichtreaktion an der Thylakoidmembran. Aus <b>G3P</b> entsteht Glucose: gespeichert als <b>Stärke</b> oder als <b>Saccharose</b> in die Pflanze verschickt.']],
+      marks: { 5: '✓', 6: '→' },
       leg: function () { return '<i class="sa-dot"></i>' + T('C aus RuBP') + ' <i class="sa-dot b"></i>' + T('C aus CO₂') + '<br>' + T('Die Zahlen gelten pro 3 CO₂: Daraus entsteht netto 1 G3P.'); },
-      dur: function (i) { return i >= 5 ? 6000 : T2(i) + 1500; },
-      voDur: function (i, a) { return i >= 5 ? Math.max(6000, a + 600) : Math.max(T2(i) + 450, a + 450); },
+      dur: function (i) { return i >= 6 ? 11500 : i >= 5 ? 6000 : T2(i) + 1500; },
+      voDur: function (i, a) { return i >= 6 ? Math.max(11500, a + 800) : i >= 5 ? Math.max(6000, a + 600) : Math.max(T2(i) + 450, a + 450); },
       t2: function (i) { return T2(i); },
       build: function (svg, full) {
         stopFx(); nodes = []; arcs = []; cofs = []; tags = []; grays = [];
@@ -1139,10 +1176,12 @@
         svg = root;
         cd = card(svg, full ? 110 : 90, HH - 14, 'Bilanz pro 3 CO₂', [['3 CO₂', 'co2'], ['9 ATP', 'atp'], ['6 NADPH', 'nadh'], ['5 H₂O', 'h2o']],
           [['1 G3P', 'pyr'], ['9 ADP', 'adp'], ['6 NADP⁺', 'nad'], ['8 Pᵢ', 'adp']], 'für 1 Glucose läuft der Zyklus 2-mal');
+        ho = calHo(svg, cd, full);
       },
       apply: function (i, ph) {
         var bil = i >= 5;
-        cd.set(bil, ph);
+        cd.set(bil, i >= 6 ? 2 : ph); ho.set(i >= 6);
+        if (i >= 6) cd.dim(); else cd.undim();
         if (!bil && ph === 1) travel(i); else stopFx();
         nodes.forEach(function (a, k) {
           var st;
