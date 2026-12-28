@@ -668,4 +668,5 @@
   PA.mountTca = tmount;
   PA.mountEtc = emount;
   PA.mountPdh = mountPdh;
+  PA.shell = shell;
 })();

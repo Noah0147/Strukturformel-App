@@ -14,7 +14,7 @@
     nadh: ['#1F9D55', '#157A41', '#fff'], nad: ['#fff', '#1F9D55', '#157A41'], fadh: ['#7C4DFF', '#5B32D6', '#fff'], fad: ['#fff', '#7C4DFF', '#5B32D6'],
     atp: ['#F2B01E', '#B7791F', '#3A2900'], adp: ['#fff', '#D19A0F', '#7A5600'], h2o: ['#14A5C8', '#0E7F9B', '#fff'], coa: ['#fff', '#64748B', '#334155'],
     mid: ['#F8FAFC', '#64748B', '#1E293B'], cof: ['#E2E8F0', '#64748B', '#1E293B'],
-    o2: ['#2F6FDE', '#1E4FB0', '#fff'], e1: ['#F1EBFF', '#7C4DFF', '#5B32D6'], e2: ['#FDE8F3', '#D6409F', '#A8287A'], e3: ['#E0F5F1', '#0F9D8A', '#0B7466'] };
+    o2: ['#2F6FDE', '#1E4FB0', '#fff'], ph: ['#FCE38A', '#D4A106', '#5A4300'], e1: ['#F1EBFF', '#7C4DFF', '#5B32D6'], e2: ['#FDE8F3', '#D6409F', '#A8287A'], e3: ['#E0F5F1', '#0F9D8A', '#0B7466'] };
   var DOT = { d: '#1E293B', b: '#2F6FDE' };
   function chip(p, label, k, dots) {
     var g = mk('g', {}, p), s = MS[k], d = typeof dots === 'number' ? new Array(dots + 1).join('d') : (dots || ''), w = Math.round(label.length * 6.3 + 18 + (d.length ? d.length * 6 + 2 : 0)), i;
@@ -956,6 +956,42 @@
     });
   };
 
+  /* „Wie geht es weiter?“ im Chloroplasten: ADP, Pᵢ und NADP⁺ zurück zur Thylakoidmembran, G3P wird zu Stärke und Saccharose */
+  function chlHo(svg, cd, SP) {
+    var g = mk('g', { class: 'sa-ho' }, svg), y0 = cd.y0, y1 = cd.y1, id = 'saho' + (++HOID), an2 = [];
+    var defs = mk('defs', {}, g), cp = mk('clipPath', { id: id }, defs); mk('rect', { x: 10, y: y0, width: 340, height: y1 - y0, rx: 18 }, cp);
+    var sc = 340 / 300, ox = 10 - 30 * sc, oy = (y0 + 44 + y1) / 2 - 262 * sc;
+    var scene = mk('g', { 'clip-path': 'url(#' + id + ')' }, g); scene.style.opacity = 0; scene.style.transition = 'opacity .6s ease';
+    var Wd = mk('g', { transform: 'translate(' + ox + ' ' + oy + ') scale(' + sc + ')' }, scene);
+    if (PA.chlWorld) { var wd = PA.chlWorld(Wd); wd.lab.style.display = 'none'; }
+    var frm = mk('rect', { x: 10, y: y0, width: 340, height: y1 - y0, rx: 18, fill: 'none', class: 'sa-hof' }, g); frm.style.opacity = 0;
+    var ttl = tx(g, 180, y0 + 30, T('Wie geht es weiter?'), 'sa-ct'); ttl.style.opacity = 0; ttl.style.transition = 'opacity .5s ease';
+    function S(p) { return [ox + p[0] * sc, oy + p[1] * sc]; }
+    var top = mk('g', {}, g), items = [];
+    function pop(e, t) { e.style.opacity = 0; items.push([e, t]); }
+    function lbl(t, p, cls) { var c = S(p), e = tx(top, c[0], c[1], T(t), cls || 'sa-hl3'); return e; }
+    function tg(t, p) { var q = mk('g', { class: 'sa-hot' }, top), s2 = T(t), w = s2.length * 5.9 + 14, c = S(p); mk('rect', { x: c[0] - w / 2, y: c[1] - 10, width: w, height: 20, rx: 10, fill: '#fff', stroke: '#0F6E64', 'stroke-width': 1.4 }, q); tx(q, c[0], c[1] + 3.5, s2, 'ov3t'); return q; }
+    SP.lab.forEach(function (l) { pop(lbl(l[0], l[1], l[3]), l[2]); });
+    SP.tag.forEach(function (l) { pop(tg(l[0], l[1]), l[2]); });
+    var FL = SP.fl; /* Flüge in Weltkoordinaten: [Ausgangskapsel, Ziel, Start ms] */
+    var fl = FL.map(function (f) { var o = cd.outs[f[0]], w = mk('g', {}, top); w.appendChild(o.a.querySelector('g').cloneNode(true)); w.style.opacity = 0; return { el: w, from: [o.x, o.y], to: S(f[1]), t: f[2] }; });
+    function stop() { an2.forEach(function (a) { try { a.cancel(); } catch (e) {} }); an2 = []; }
+    var was = null;
+    g.set = function (on) {
+      if (on === was) return; was = on;
+      stop(); scene.style.opacity = on ? 1 : 0; ttl.style.opacity = on ? 1 : 0; frm.style.opacity = on ? 1 : 0;
+      items.forEach(function (it) { it[0].style.opacity = 0; if (on && it[0].animate) an2.push(it[0].animate([{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1)' }], { delay: it[1], duration: 450, easing: 'cubic-bezier(.3,1.3,.5,1)', fill: 'forwards' })); });
+      fl.forEach(function (f) {
+        f.el.style.opacity = 0; if (!on || !f.el.animate) return;
+        var dx = f.to[0], dy = f.to[1], fx0 = f.from[0], fy0 = f.from[1];
+        an2.push(f.el.animate([{ transform: 'translate(' + fx0 + 'px,' + fy0 + 'px) scale(1)', opacity: 0 }, { transform: 'translate(' + fx0 + 'px,' + fy0 + 'px) scale(1)', opacity: 1, offset: 0.15 },
+          { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.8)', opacity: 1, offset: 0.85 }, { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.6)', opacity: 0 }], { delay: f.t, duration: 2000, easing: 'ease-in-out', fill: 'forwards' }));
+      });
+    };
+    return g;
+  }
+  PA._chlHo = chlHo;
+
   /* ================= Calvin-Zyklus (neu, im Stil des Citratzyklus) ================= */
   var CN = ['3 RuBP', '6 3-PGA', '6 1,3-BPG', '6 G3P', '3 Ru5P'];
   var CNF = [_('Ribulose-1,5-bisphosphat', 'Ribulose 1,5-bisphosphate'), _('3-Phosphoglycerat', '3-Phosphoglycerate'), _('1,3-Bisphosphoglycerat', '1,3-Bisphosphoglycerate'), _('Glycerinaldehyd-3-phosphat', 'Glyceraldehyde 3-phosphate'), _('Ribulose-5-phosphat', 'Ribulose 5-phosphate')];
@@ -1047,42 +1083,9 @@
       if (k === 2) { onArc(c, 0.05, 0.5, 'e⁻', BE, a0, a1); onArc(c, 0.05, 0.5, 'e⁻', BE, a0 + 0.05 * D, a1); draw(c, a0, b0 + b1); }
       if (k === 3) draw(c, 0.35 * D, 0.75 * D);
     }
-    /* „Wie geht es weiter?“ im Chloroplasten: ADP, Pᵢ und NADP⁺ zurück zur Thylakoidmembran, G3P wird zu Stärke und Saccharose */
-    function calHo(svg, cd, full) {
-      var g = mk('g', { class: 'sa-ho' }, svg), y0 = cd.y0, y1 = cd.y1, id = 'saho' + (++HOID), an2 = [];
-      var defs = mk('defs', {}, g), cp = mk('clipPath', { id: id }, defs); mk('rect', { x: 10, y: y0, width: 340, height: y1 - y0, rx: 18 }, cp);
-      var sc = 340 / 300, ox = 10 - 30 * sc, oy = (y0 + 44 + y1) / 2 - 262 * sc;
-      var scene = mk('g', { 'clip-path': 'url(#' + id + ')' }, g); scene.style.opacity = 0; scene.style.transition = 'opacity .6s ease';
-      var Wd = mk('g', { transform: 'translate(' + ox + ' ' + oy + ') scale(' + sc + ')' }, scene);
-      if (PA.chlWorld) { var wd = PA.chlWorld(Wd); wd.lab.style.display = 'none'; }
-      var frm = mk('rect', { x: 10, y: y0, width: 340, height: y1 - y0, rx: 18, fill: 'none', class: 'sa-hof' }, g); frm.style.opacity = 0;
-      var ttl = tx(g, 180, y0 + 30, T('Wie geht es weiter?'), 'sa-ct'); ttl.style.opacity = 0; ttl.style.transition = 'opacity .5s ease';
-      function S(p) { return [ox + p[0] * sc, oy + p[1] * sc]; }
-      var top = mk('g', {}, g), items = [];
-      function pop(e, t) { e.style.opacity = 0; items.push([e, t]); }
-      function lbl(t, p, cls) { var c = S(p), e = tx(top, c[0], c[1], T(t), cls || 'sa-hl3'); return e; }
-      function tg(t, p) { var q = mk('g', { class: 'sa-hot' }, top), s2 = T(t), w = s2.length * 5.9 + 14, c = S(p); mk('rect', { x: c[0] - w / 2, y: c[1] - 10, width: w, height: 20, rx: 10, fill: '#fff', stroke: '#0F6E64', 'stroke-width': 1.4 }, q); tx(q, c[0], c[1] + 3.5, s2, 'ov3t'); return q; }
-      pop(lbl('Cytosol', [110, 176]), 700); pop(lbl('Stroma', [236, 354]), 700);
-      var tL = tg('Lichtreaktion', [180, 226]); pop(tL, 3500);
-      var lSt = lbl('Stärke', [140, 368], 'sa-hl2'), lSa = lbl('Saccharose', [250, 160], 'sa-hl2'); pop(lSt, 10200); pop(lSa, 13600);
-      /* Ziele in Weltkoordinaten: [Ausgangskapsel, Ziel, Start ms, Flugzeit ms] */
-      var FL = [[1, [180, 262], 1400], [3, [92, 262], 1600], [2, [268, 262], 1800], [0, [140, 344], 8000], [0, [250, 186], 11800]];
-      var fl = FL.map(function (f) { var o = cd.outs[f[0]], w = mk('g', {}, top); w.appendChild(o.a.querySelector('g').cloneNode(true)); w.style.opacity = 0; return { el: w, from: [o.x, o.y], to: S(f[1]), t: f[2] }; });
-      function stop() { an2.forEach(function (a) { try { a.cancel(); } catch (e) {} }); an2 = []; }
-      var was = null;
-      g.set = function (on) {
-        if (on === was) return; was = on;
-        stop(); scene.style.opacity = on ? 1 : 0; ttl.style.opacity = on ? 1 : 0; frm.style.opacity = on ? 1 : 0;
-        items.forEach(function (it) { it[0].style.opacity = 0; if (on && it[0].animate) an2.push(it[0].animate([{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1)' }], { delay: it[1], duration: 450, easing: 'cubic-bezier(.3,1.3,.5,1)', fill: 'forwards' })); });
-        fl.forEach(function (f) {
-          f.el.style.opacity = 0; if (!on || !f.el.animate) return;
-          var dx = f.to[0], dy = f.to[1], fx0 = f.from[0], fy0 = f.from[1];
-          an2.push(f.el.animate([{ transform: 'translate(' + fx0 + 'px,' + fy0 + 'px) scale(1)', opacity: 0 }, { transform: 'translate(' + fx0 + 'px,' + fy0 + 'px) scale(1)', opacity: 1, offset: 0.15 },
-            { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.8)', opacity: 1, offset: 0.85 }, { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.6)', opacity: 0 }], { delay: f.t, duration: 2000, easing: 'ease-in-out', fill: 'forwards' }));
-        });
-      };
-      return g;
-    }
+    var CALHO = { lab: [['Cytosol', [110, 176], 700], ['Stroma', [236, 354], 700], ['Stärke', [140, 368], 10200, 'sa-hl2'], ['Saccharose', [250, 160], 13600, 'sa-hl2']],
+      tag: [['Lichtreaktion', [180, 226], 3500]], fl: [[1, [180, 262], 1400], [3, [92, 262], 1600], [2, [268, 262], 1800], [0, [140, 344], 8000], [0, [250, 186], 11800]] };
+    function calHo(svg, cd) { return chlHo(svg, cd, CALHO); }
     engine(box, {
       H: H, label: 'Animation des Calvin-Zyklus im Stroma',
       steps: [['RubisCO: CO₂-Fixierung', '<b>3 CO₂</b> werden an <b>3 RuBP</b> (C₅) gebunden. Das C₆-Zwischenprodukt zerfällt sofort in <b>6 × 3-PGA</b> (C₃).'],

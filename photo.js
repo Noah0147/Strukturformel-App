@@ -1220,7 +1220,276 @@
     modes: ['pairs0', 'pairs1', 'pairs2']
   };
   window.PATHWAYS = (window.PATHWAYS || []).concat([ps]);
-  window.PhotoAnim = { mount: function (box, cb) { new Anim(box, cb); }, mountCalvin: function (box) { new CalvinAnim(box); }, mountGly: function (box) { new GlyAnim(box); },
+
+  /* ================= Lichtreaktion neu: gleiche Hülle wie die Atmungskette (Sprecher, Zoom, Bilanzkarte, „Wie geht es weiter?“) ================= */
+  var LVO = [10.74, 8.12, 6.03, 7.47, 6.45, 7.60, 7.86, 7.00, 7.89, 7.50], LZD = 3200, LCAP = [0.03, 0.25, 0.6, 1.0, 1.1, 1.25];
+  var LPAN = [[0, 0, 0], [11.0, 0, 0], [12.2, 60, 0], [14.4, 60, 0], [15.6, 170, 0], [19.8, 170, 0], [21.0, 260, 0], [25.6, 260, 0], [26.8, 300, 0]];
+  var LGS = [0, 3.4, 7.6, 11.6, 15.0, 20.4, 26.4, 35.4, 38.4], LTT = 47;
+  var LSTEPS = STEPS.slice(0, 7).map(function (s) { return [s[2], s[3]]; }).concat([
+    ['Bilanz pro Elektronenpaar', '<b>4 Photonen</b>, <b>H₂O</b> und <b>NADP⁺</b> ergeben <b>½ O₂</b>, <b>1 NADPH</b> und ca. <b>1,3 ATP</b>.'],
+    ['Wie geht es weiter?', '<b>ATP</b> und <b>NADPH</b> gehen ins Stroma zum <b>Calvin-Zyklus</b>. Der <b>Sauerstoff</b> verlässt das Blatt.']]);
+  var LRHO = { lab: [['Stroma', [236, 362], 600], ['Thylakoid', [180, 236], 600], ['O₂ → raus aus dem Blatt', [270, 150], 5600, 'sa-hl2']],
+    tag: [['Calvin-Zyklus', [190, 336], 3000]], fl: [[2, [150, 326], 1300], [1, [230, 326], 1500], [0, [300, 170], 4200]] };
+  function LAnim2(box) {
+    var S, svg, dyn, CTX = {}, DE = !(window.I18N && I18N.lang === 'en'), PA = window.PhotoAnim;
+    if (PA.voice && DE) {
+      box._vo = PA.voice('lr-de', LVO);
+      box._zd = function () { return box._vo.on() ? LZD : 500; };
+      box._cap = function () { return !box._vo.on() ? null : { w: ['Was', 'passiert', 'eigentlich', 'in', 'der', 'Lichtreaktion?'], t: LCAP, hi: 5 }; };
+    }
+    box._rest = 800;
+    box._onFull = function (f) { if (!S) return; S.full = f; if (box._pa) box._pa.setT(box._pa.cfg ? parseFloat(box.querySelector('#pa-r').value) || 0 : 0); };
+    function riding(tt, kf, off) { var p = track(tt, kf); return [p[0] + off[0], p[1] + off[1], 1]; }
+    function setLabel(g, s, w) {
+      if (g._cur === s && g._w === w) return; g._cur = s; g._w = w; setC(g._t, s);
+      if (w) { g._r.setAttribute('width', w); g._r.setAttribute('x', -w / 2); }
+    }
+
+    function hideDyn() {
+      [].concat(S.ph, S.hp, S.sp, S.we, S.e, [S.water, S.o2, S.pq, S.pc, S.fd, S.nadp, S.adp, S.atpP]).forEach(function (g) { g.setAttribute('opacity', 0); });
+      S.fnrG.setAttribute('opacity', 1);
+    }
+    /* Lumen-Protonen: sammeln sich, strömen später durch die a-Untereinheit auf den c-Ring */
+    function protons(tt, idx, flow, t0s) {
+      var phi = 0, n = 0;
+      idx.forEach(function (j, k) {
+        var s0 = SLOT[j], sp = HSPAWN[j], t0 = t0s[k], bx = s0[0] + 3 * Math.sin(tt * 1.9 + j * 2), by = s0[1] + 3 * Math.cos(tt * 1.6 + j), pp, f0 = flow[k], sc = 1;
+        phi += STEP_DEG * ez(seg(tt, f0 + 2.2, f0 + 2.9));
+        if (tt < t0) pp = [sp[0], sp[1], 0];
+        else if (tt < f0) {
+          var u = ez(seg(tt, t0, t0 + (j < 2 ? 0.7 : 1.6)));
+          pp = [sp[0] + (bx - sp[0]) * u, sp[1] + (by - sp[1]) * u, tt < t0 + 0.1 ? (tt - t0) / 0.1 : 1];
+          sc = pop(tt, t0);
+          if (u >= 1) n++;
+        } else {
+          var rs = HREST[k % HREST.length]; /* nach der ATP-Synthase bleiben die H⁺ im Stroma: sie werden nicht verbraucht */
+          pp = track(tt, [[f0, bx, by, 1], [f0 + 1.4, 664, 226, 1], [f0 + 1.8, 664, 262, 1], [f0 + 2.2, 648, 300, 1], [f0 + 2.9, 648, 300, 1], [f0 + 3.3, 690, 318, 1], [f0 + 3.9, rs[0], rs[1], 1]]);
+          if (tt < f0 + 1.4) n += 0.5;
+        }
+        put(S.hp[j], pp, sc);
+      });
+      return { phi: phi, n: n };
+    }
+    /* c-Ring und die drei β-Zentren; phi = Drehwinkel in Grad. Jedes β-Zentrum durchläuft offen → lose → fest (u = 0..3) */
+    function motor(phi) {
+      S.cs.forEach(function (c, k) {
+        var th = (k * STEP_DEG + phi) * Math.PI / 180, cs = Math.cos(th);
+        c.setAttribute('cx', (621 + 24 * Math.sin(th)).toFixed(1));
+        c.setAttribute('r', (5.2 * (0.7 + 0.3 * cs)).toFixed(2));
+        c.setAttribute('opacity', cs > 0 ? (0.4 + 0.6 * cs).toFixed(2) : 0);
+      });
+      S.site.forEach(function (g, k) {
+        var u = (((SBASE[k] + phi / 120) % 3) + 3) % 3, h, col, w, a = g.c[2] * Math.PI / 180, ix = g.c[0] - 6 * Math.cos(a), iy = g.c[1] - 6 * Math.sin(a);
+        if (u < 1) { h = 40 - 18 * ez(u); col = mix(BETA[0], BETA[1], ez(u)); }
+        else if (u < 2) { h = 22 - 18 * ez(u - 1); col = mix(BETA[1], BETA[2], ez(u - 1)); }
+        else if (u < 2.7) { h = 4; col = BETA[2]; }
+        else { w = ez((u - 2.7) / 0.3); h = 4 + 36 * w; col = mix(BETA[2], BETA[0], w); }
+        g.body.setAttribute('d', pac(g.c[0], g.c[1], 17, g.c[2], h)); g.body.setAttribute('fill', col);
+        g.adp.setAttribute('transform', 'translate(' + (ix - 4).toFixed(1) + ' ' + iy.toFixed(1) + ')');
+        g.adp.setAttribute('opacity', (seg(u, 0.3, 0.45) * (1 - seg(u, 1.55, 1.75))).toFixed(2));
+        g.atp.setAttribute('cx', ix.toFixed(1)); g.atp.setAttribute('cy', iy.toFixed(1));
+        g.atp.setAttribute('opacity', (seg(u, 1.6, 1.8) * (1 - seg(u, 2.8, 3.0))).toFixed(2));
+      });
+    }
+
+    function buildL() {
+      el('rect', { x: -400, y: -1400, width: W + 800, height: 1650, fill: C.lumen }, svg);
+      S.grad = el('rect', { x: -400, y: -1400, width: W + 800, height: 1650, fill: C.lumenH, opacity: 0 }, svg);
+      el('rect', { x: -400, y: 300, width: W + 800, height: 1500, fill: C.stroma }, svg);
+      el('rect', { x: -400, y: 250, width: W + 800, height: 50, fill: C.mem }, svg);
+      el('line', { x1: -400, y1: 250, x2: W + 400, y2: 250, stroke: C.memLine, 'stroke-width': 2 }, svg);
+      el('line', { x1: -400, y1: 300, x2: W + 400, y2: 300, stroke: C.memLine, 'stroke-width': 2 }, svg);
+      S.labels = [];
+      function lab(x, y, s, size, fill, w, anc) { var q = text(svg, x, y, s, size, fill, w, anc); S.labels.push(q); return q; }
+      function clab(cx, cy, s, size, fill, w) { var q = ctext(svg, cx, cy, s, size, fill, w); S.labels.push(q); return q; }
+      lab(10, 82, 'Lumen (innen)', 15, C.mute, 700);
+      lab(10, 476, 'Stroma (außen)', 15, C.mute, 700);
+
+      S.hl = el('rect', { rx: 16, fill: 'none', stroke: '#F2B600', 'stroke-width': 5, opacity: 0 }, svg);
+      S.glow = el('rect', { fill: 'none', 'stroke-width': 11, opacity: 0 }, svg);
+      S.ring = el('rect', { fill: 'none', 'stroke-width': 4, opacity: 0 }, svg);
+      function cplx(x, w, fill, l1, l2, s1, s2) {
+        el('rect', { x: x, y: 230, width: w, height: 90, rx: 18, fill: fill, stroke: 'rgba(0,0,0,.2)', 'stroke-width': 1.5 }, svg);
+        if (!l2) return clab(x + w / 2, 275, l1, 23, '#fff', 800);
+        clab(x + w / 2, 259, l1, s1, '#fff', 800);
+        return clab(x + w / 2, 288, l2, s2, '#fff', 700);
+      }
+      S.p680 = cplx(40, 110, C.ps, 'PS II', 'P680', 25, 18);
+      cplx(245, 90, C.b6f, 'Cyt b_6f');
+      S.p700 = cplx(400, 105, C.ps, 'PS I', 'P700', 25, 18);
+
+      /* ATP-Synthase: F0 = c-Ring (14 Untereinheiten) + a-Untereinheit; F1 = Kopf mit 3 β-Zentren, γ-Welle, Stator b */
+      var AT = '#B5651D';
+      el('rect', { x: 658, y: 236, width: 38, height: 78, rx: 10, fill: AT, stroke: 'rgba(0,0,0,.2)', 'stroke-width': 1.5 }, svg);
+      el('rect', { x: 661, y: 238, width: 6, height: 30, rx: 3, fill: 'rgba(255,255,255,.4)' }, svg);
+      el('rect', { x: 661, y: 282, width: 6, height: 30, rx: 3, fill: 'rgba(255,255,255,.4)' }, svg);
+      clab(683, 275, 'a', 17, '#fff', 800);
+      el('polyline', { points: '677,314 677,346 656,362', fill: 'none', stroke: AT, 'stroke-width': 6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, svg);
+      el('rect', { x: 590, y: 236, width: 62, height: 78, rx: 12, fill: C.atp, stroke: 'rgba(0,0,0,.2)', 'stroke-width': 1.5 }, svg);
+      clab(621, 270, 'F_0', 19, '#fff', 800);
+      S.cs = []; for (var k = 0; k < 14; k++) S.cs.push(el('circle', { cy: 302, r: 5, fill: '#7A3E08' }, svg));
+      el('rect', { x: 617, y: 314, width: 8, height: 14, fill: '#7A3E08' }, svg);
+      el('circle', { cx: 621, cy: 372, r: 52, fill: '#F7E6CC', stroke: 'rgba(0,0,0,.2)', 'stroke-width': 1.5 }, svg);
+      el('circle', { cx: 621, cy: 372, r: 7, fill: '#7A3E08' }, svg);
+      /* drei β-Zentren als „Mäuler“: Öffnungswinkel und Farbe zeigen offen → lose → fest */
+      S.site = [[643.5, 385, 30], [621, 346, -90], [598.5, 385, 150]].map(function (p) {
+        var g = { c: p, body: el('path', { fill: BETA[0], stroke: 'rgba(0,0,0,.28)', 'stroke-width': 1.5, 'stroke-linejoin': 'round' }, svg) };
+        g.adp = el('g', { opacity: 0 }, svg); el('circle', { cx: 0, cy: 0, r: 5.5, fill: '#7F8E95', stroke: '#fff', 'stroke-width': 1 }, g.adp); el('circle', { cx: 8.5, cy: 0, r: 4, fill: '#C9D2D6', stroke: '#fff', 'stroke-width': 1 }, g.adp);
+        g.atp = el('circle', { r: 7.5, fill: '#C0561F', stroke: '#fff', 'stroke-width': 1.2, opacity: 0 }, svg);
+        return g;
+      });
+      clab(621, 438, 'F_1', 17, '#7A400A', 800);
+      S.fnrG = el('g', {}, svg);
+      el('rect', { x: 490, y: 380, width: 60, height: 32, rx: 8, fill: C.fnr }, S.fnrG);
+      S.fnrT = ctext(S.fnrG, 520, 396, 'FNR', 16, '#fff', 800); S.labels.push(S.fnrT);
+
+      S.sunL = el('circle', { cx: 150, cy: 78, r: 9, fill: C.ph, opacity: .9 }, svg);
+      el('circle', { cx: 505, cy: 78, r: 9, fill: C.ph, opacity: .9 }, svg);
+
+      dyn = el('g', {}, svg);
+      S.flash = el('circle', { r: 10, fill: 'none', stroke: C.ph, 'stroke-width': 5, opacity: 0 }, dyn);
+      S.ph = WAVE.map(function () { var q = el('g', { opacity: 0 }, dyn); el('circle', { r: 14, fill: C.ph, opacity: .3 }, q); el('circle', { r: 7.5, fill: C.ph }, q); return q; });
+      S.hp = SLOT.map(function () { return ball(dyn, 15, C.h, 'H^+', 14); });
+      S.sp = [0, 1, 2, 3, 4].map(function () { return ball(dyn, 15, C.h, 'H^+', 14); });
+      S.water = pill(dyn, 56, 28, C.water, 'H_2O', 15);
+      S.o2 = ball(dyn, 26, '#D65A4A', '½O_2', 15);
+      S.we = [0, 1].map(function () { return ball(dyn, 14, C.e, 'e^−', 14); });
+      S.pq = pill(dyn, 54, 28, C.pq, 'PQ', 16);
+      S.pc = ball(dyn, 20, C.pc, 'PC', 16);
+      S.fd = ball(dyn, 20, C.fd, 'Fd', 16);
+      S.e = [0, 1].map(function () { return ball(dyn, 14, C.e, 'e^−', 14); });
+      S.nadp = pill(dyn, 84, 28, C.nadp, 'NADP^+', 15);
+      S.adp = pill(dyn, 90, 28, '#7F8E95', 'ADP+P_i', 15);
+      S.atpP = pill(dyn, 58, 28, '#C0561F', 'ATP', 16);
+      /* Namens-Blitz */
+      S.tag = el('g', { opacity: 0 }, svg);
+      S.tagRect = el('rect', { y: 24, height: 28, rx: 14 }, S.tag);
+      S.tagText = ctext(S.tag, 0, 38, 'x', 16, '#fff', 800);
+
+      S.svgEl = svg; S.ov = null; S.cd = null; S.cdPh = -1; S.hoOn = null;
+    }
+    function drawL(tt) {
+      var i, n = 0, q, fl = null, PQ, PC, FD;
+      hideDyn();
+      dyn.setAttribute('opacity', 1);
+      WAVE.forEach(function (w, j) {
+        var u = seg(tt, w[0], w[1]), x = w[2] + (w[4] - w[2]) * u + 5 * Math.sin(tt * 15 + j), y = w[3] + (w[5] - w[3]) * u;
+        put(S.ph[j], [x, y, tt >= w[0] && tt < w[1] + 0.1 ? (u < 0.05 ? u * 20 : (tt > w[1] ? 0 : 1)) : 0]);
+        if (tt >= w[1] && tt < w[1] + 0.8) fl = [w[4], w[5], (tt - w[1]) / 0.8];
+      });
+      if (fl) { S.flash.setAttribute('cx', fl[0]); S.flash.setAttribute('cy', fl[1]); S.flash.setAttribute('r', 12 + 34 * fl[2]); S.flash.setAttribute('opacity', (0.85 * (1 - fl[2])).toFixed(2)); } else S.flash.setAttribute('opacity', 0);
+      setC(S.p680, (tt >= 1.7 && tt < 1.95) || (tt >= 2.5 && tt < 2.75) ? 'P680*' : (tt >= 1.95 && tt < 6.9 ? 'P680^+' : 'P680'));
+      setC(S.p700, (tt >= 15.8 && tt < 16.3) || (tt >= 20.2 && tt < 20.7) ? 'P700*' : 'P700');
+
+      /* Wasserspaltung: H2O wackelt kurz, zerplatzt, die Produkte poppen in verschiedene Richtungen heraus */
+      var wob = tt >= 4.7 && tt < 5.0 ? 2.5 * Math.sin(tt * 60) : 0;
+      put(S.water, track(tt, [[3.4, 60, 108, 0], [3.7, 60, 108, 1], [4.7, 95, 192, 1], [5.0, 95, 192, 1], [5.06, 95, 192, 0]]).map(function (v, k) { return k === 0 ? v + wob : v; }));
+      put(S.o2, track(tt, [[5.0, 95, 192, 0], [5.05, 95, 192, 1], [5.3, 72, 170, 1], [5.8, 42, 150, 1], [6.6, 42, 150, 1], [7.4, 26, 104, 0]]), pop(tt, 5.0));
+      put(S.we[0], track(tt, [[5.0, 95, 192, 0], [5.05, 95, 192, 1], [5.35, 80, 214, 1], [5.9, 62, 236, 1], [6.2, 62, 236, 1], [6.35, 62, 236, 0]]), pop(tt, 5.0));
+      put(S.we[1], track(tt, [[5.3, 95, 192, 0], [5.35, 95, 192, 1], [5.65, 110, 214, 1], [6.2, 128, 236, 1], [6.8, 128, 236, 1], [6.95, 128, 236, 0]]), pop(tt, 5.3));
+
+      /* Träger */
+      PQ = track(tt, PQK); var red = tt >= 8.2 && tt < 12.5;
+      put(S.pq, [PQ[0], PQ[1], 1]);
+      setLabel(S.pq, red ? 'PQH_2' : 'PQ', red ? 70 : 54);
+      PC = track(tt, PCK); FD = track(tt, FDK);
+      put(S.pc, [PC[0], PC[1], 1]); put(S.fd, [FD[0], FD[1], 1]);
+
+      /* Elektronen (Mitfahrt auf einem Träger oder eigener Weg) */
+      var e0, e1, K = function (a) { return track(tt, a); };
+      if (tt < 8.4) e0 = K([[1.6, 132, 240, 0], [1.75, 132, 240, 1], [2.9, 167, 275, 1], [8.4, 167, 275, 1]]);
+      else if (tt < 11.9) e0 = riding(tt, PQK, [-15, -27]);
+      else if (tt < 13.5) e0 = K([[11.9, 203, 275, 1], [12.7, 206, 274, 1], [13.3, 252, 250, 1], [13.5, 262, 242, 1]]);
+      else if (tt < 13.8) e0 = K([[13.5, 262, 242, 1], [13.65, 262, 200, 1], [13.8, 305, 179, 1]]);
+      else if (tt < 15.4) e0 = riding(tt, PCK, OFF);
+      else if (tt < 17.0) e0 = K([[15.4, 432, 179, 1], [15.6, 470, 190, 1], [15.75, 470, 225, 1], [15.9, 447, 236, 1], [17.0, 447, 236, 1]]);
+      else if (tt < 18.4) e0 = K([[17.0, 447, 236, 1], [17.3, 500, 230, 1], [17.6, 520, 262, 1], [18.0, 520, 326, 1], [18.4, 452, 325, 1]]);
+      else if (tt < 19.8) e0 = riding(tt, FDK, OFF);
+      else if (tt < 24.0) e0 = K([[19.8, 468, 365, 1], [20.3, 540, 368, 1], [23.4, 540, 368, 1], [24.0, 540, 372, 1]]);
+      else e0 = [540, 372, 1 - seg(tt, 24.0, 24.2)];
+      if (tt < 8.4) e1 = K([[2.4, 132, 240, 0], [2.55, 132, 240, 1], [3.2, 190, 244, 1], [3.8, 197, 275, 1], [8.4, 197, 275, 1]]);
+      else if (tt < 11.9) e1 = riding(tt, PQK, [15, -27]);
+      else if (tt < 17.2) e1 = K([[11.9, 233, 275, 1], [12.4, 240, 246, 1], [13.0, 302, 242, 1], [13.3, 302, 242, 1], [17.2, 302, 242, 1]]);
+      else if (tt < 17.6) e1 = K([[17.2, 302, 242, 1], [17.4, 350, 210, 1], [17.6, 305, 179, 1]]);
+      else if (tt < 19.2) e1 = riding(tt, PCK, OFF);
+      else if (tt < 20.4) e1 = K([[19.2, 432, 179, 1], [19.4, 470, 190, 1], [19.6, 470, 225, 1], [19.9, 447, 236, 1], [20.4, 447, 236, 1]]);
+      else if (tt < 21.6) e1 = K([[20.4, 447, 236, 1], [20.7, 500, 230, 1], [21.0, 520, 262, 1], [21.3, 520, 326, 1], [21.6, 452, 325, 1]]);
+      else if (tt < 23.0) e1 = riding(tt, FDK, OFF);
+      else if (tt < 24.0) e1 = K([[23.0, 468, 365, 1], [23.3, 505, 368, 1], [23.4, 505, 368, 1], [24.0, 505, 372, 1]]);
+      else e1 = [505, 372, 1 - seg(tt, 24.0, 24.2)];
+      put(S.e[0], e0); put(S.e[1], e1);
+
+      /* Protonen aus dem Stroma: 2 am PQ, 2 am b6f (Qn-Stelle), 1 bei der NADPH-Bildung */
+      put(S.sp[0], K([[7.0, 178, 400, 0], [7.2, 178, 395, 1], [8.2, 176, 318, 1], [8.4, 176, 312, 0]]));
+      put(S.sp[1], K([[7.0, 214, 400, 0], [7.2, 214, 395, 1], [8.2, 202, 318, 1], [8.4, 200, 312, 0]]));
+      put(S.sp[2], K([[22.9, 572, 380, 0], [23.1, 572, 380, 1], [23.8, 560, 408, 1], [24.0, 556, 410, 0]]));
+      put(S.sp[3], K([[11.6, 266, 400, 0], [11.8, 266, 395, 1], [12.6, 274, 336, 1], [12.8, 276, 330, 0]]));
+      put(S.sp[4], K([[11.9, 316, 400, 0], [12.1, 316, 395, 1], [12.9, 308, 336, 1], [13.1, 306, 330, 0]]));
+
+
+      var pr = protons(tt, [0, 1, 2, 3, 4, 5], HFLOW, HSPAWN.map(function (h) { return h[2]; }));
+      S.grad.setAttribute('opacity', (0.42 * Math.min(1, pr.n / 6)).toFixed(2));
+      motor(pr.phi);
+      put(S.adp, K([[28.7, 560, 432, 0], [28.9, 560, 432, 1], [29.9, 592, 392, 1], [30.2, 598.5, 385, 0]]), 1 - 0.7 * seg(tt, 29.9, 30.2));
+      put(S.atpP, K([[33.0, 644, 385, 0], [33.05, 644, 385, 1], [33.8, 690, 430, 1], [34.6, 690, 462, 1]]), pop(tt, 33.0));
+
+      q = K([[20.8, 612, 440, 0], [21.0, 612, 440, 1], [22.4, 532, 428, 1], [25.8, 532, 428, 1], [27.0, 470, 462, 1]]);
+      put(S.nadp, q);
+      var done = tt >= 24.1;
+      setLabel(S.nadp, done ? 'NADPH' : 'NADP^+', done ? 90 : 84);
+      S.nadp._r.setAttribute('fill', done ? C.nadph : C.nadp);
+
+
+      CTX = { PQ: PQ, PC: PC, FD: FD };
+    }
+    function decorL(tt) {
+      var fo = 0, fi = null, PQ = CTX.PQ, PC = CTX.PC, FD = CTX.FD;
+      FLASH.forEach(function (f) { if (tt >= f[0] && tt < f[1]) { fi = f; fo = Math.min(seg(tt, f[0], f[0] + 0.25), 1 - seg(tt, f[1] - 0.35, f[1])); } });
+      var rk = S.legKey || (fi && fi[4]), rc = S.legKey ? S.legCol : (fi && fi[3]), rb = rk && ringBox(rk, PQ, PC, FD), ro = S.legKey ? 1 : fo;
+      if (rb) {
+        [S.glow, S.ring].forEach(function (q, k) { q.setAttribute('x', rb[0].toFixed(1)); q.setAttribute('y', rb[1].toFixed(1)); q.setAttribute('width', rb[2]); q.setAttribute('height', rb[3]); q.setAttribute('rx', rb[4]); q.style.stroke = rc; q.setAttribute('opacity', (k ? ro : ro * 0.25).toFixed(2)); });
+      } else { S.glow.setAttribute('opacity', 0); S.ring.setAttribute('opacity', 0); }
+      if (fi && S.full) {
+        var tw2 = width(T(fi[2]), 16, 800) + 28, cx2 = W / 2;
+        S.tagRect.setAttribute('x', (cx2 - tw2 / 2).toFixed(1)); S.tagRect.setAttribute('width', tw2.toFixed(1)); S.tagRect.setAttribute('fill', fi[3]);
+        S.tagText._p.cx = cx2; S.tagText._s = null; setC(S.tagText, fi[2]); S.tag.setAttribute('opacity', fo.toFixed(2));
+      } else S.tag.setAttribute('opacity', 0);
+    }
+    /* Kamera: normal das ganze Querformat; im 9:16-Vollbild erst links (PS II bis PS I), dann gleitet sie zu FNR und ATP-Synthase */
+    function cam(tt) {
+      if (!S.full) { svg.setAttribute('viewBox', '0 52 ' + W + ' 436'); return; }
+      var VW = 420, vh = VW * 16 / 9, vx = track(tt, LPAN)[0], vy = 262 - vh / 2;
+      svg.setAttribute('viewBox', vx.toFixed(1) + ' ' + vy.toFixed(1) + ' ' + VW + ' ' + vh.toFixed(1));
+      S.tag.setAttribute('transform', 'translate(' + (vx + VW / 2 - W / 2).toFixed(1) + ' ' + (vy + 0.1 * vh - 38).toFixed(1) + ') scale(1)');
+    }
+    function card(tt) {
+      var cph = tt < LGS[7] ? 0 : tt < LGS[7] + 0.9 ? 1 : 2;
+      if (cph && !S.cd && PA._card && S.svgEl.parentNode) {
+        var vb = (S.svgEl.getAttribute('viewBox') || '0 0 720 592').split(/[ ,]+/).map(Number), ar = vb[2] / vb[3], HH = ar < 0.75 ? 360 / ar : 560, WW = Math.max(360, HH * ar);
+        S.ov = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); S.ov.setAttribute('class', 'etc-ov'); S.ov.setAttribute('viewBox', (-(WW - 360) / 2) + ' 0 ' + WW + ' ' + HH); S.ov.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+        var bgR = document.createElementNS('http://www.w3.org/2000/svg', 'rect'); bgR.setAttribute('fill', '#EEF5E6'); bgR.setAttribute('x', -3000); bgR.setAttribute('y', -3000); bgR.setAttribute('width', 7000); bgR.setAttribute('height', 7000); S.ov.appendChild(bgR);
+        S.svgEl.parentNode.appendChild(S.ov);
+        S.cd = PA._card(S.ov, ar < 0.75 ? 110 : 30, HH - 14, 'Bilanz pro Elektronenpaar', [['4 Photonen', 'ph'], ['H₂O', 'h2o'], ['NADP⁺ + H⁺', 'nad'], ['ADP + Pᵢ', 'adp']], [['½ O₂', 'o2'], ['NADPH', 'nadh'], ['≈ 1,3 ATP', 'atp']], 'für 1 O₂ läuft alles 2-mal');
+        S.cd.insertBefore(el('rect', { x: -2000, y: -2000, width: 5000, height: 5000, fill: S.cd.bgc }, null), S.cd.firstChild);
+        S.ho = PA._chlHo ? PA._chlHo(S.ov, S.cd, LRHO) : null;
+        void S.ov.getBoundingClientRect();
+      }
+      if (S.cd && cph !== S.cdPh) { S.cdPh = cph; S.cd.set(cph > 0, cph); }
+      var hon = tt >= LGS[8];
+      if (S.ho && hon !== S.hoOn) { S.hoOn = hon; S.ho.set(hon); if (hon) S.cd.dim(); else S.cd.undim(); }
+      if (S.ov) S.ov.style.display = cph ? '' : 'none';
+    }
+    var LEG2 = LEG.map(function (l) { var c = l.slice(); if (RING[l[0]] || l[0] === 'pq' || l[0] === 'pc' || l[0] === 'fd') c[7] = l[0]; return c; });
+    PA.shell(box, {
+      label: 'Animation der Lichtreaktion: Elektronentransportkette in der Thylakoidmembran', steps: LSTEPS, gs: LGS, T: LTT, leg: LEG2, idle: true,
+      tail: function () { return 1.7; },
+      rate: function (tt) { return tt >= 26.4 && tt < 35.4 ? 2.6 : 1.6; },
+      tip: 'Vereinfacht: PS II und PS I liegen nicht nebeneinander (PS II überwiegend in den Grana, PS I in den Stroma-Thylakoiden). Die ATP-Zahl ist ein gerundeter Lehrbuchwert.',
+      build: function (svgEl, SS) { S = SS; svg = svgEl; buildL(); cam(0); },
+      update: function (tt, SS) { if (tt > LGS[7] + 0.05) { drawL(Math.min(tt, LGS[7])); } else drawL(tt); decorL(tt); cam(tt); card(tt); }
+    });
+  }
+  window.PhotoAnim = { mount: function (box, cb) { new Anim(box, cb); }, mountLr: function (box) { LAnim2(box); }, mountCalvin: function (box) { new CalvinAnim(box); }, mountGly: function (box) { new GlyAnim(box); },
     /* Hilfsfunktionen für photo2.js (weitere Animationen im gleichen Stil) */
     K: { el: el, seg: seg, ez: ez, lin: lin, put: put, pop: pop, text: text, ctext: ctext, setC: setC, width: width, pill: pill, setTok: setTok, html: html, mix: mix, head: headPill, ball: ball, pac: pac, BETA: BETA, SBASE: SBASE, C: C, CC: CC, PH: PH, GRAY: GRAY, OLIVE: OLIVE, W: W, Y0: Y0, H: H } };
 })();

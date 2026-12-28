@@ -225,7 +225,7 @@
   }
   function learnAnim() {
     body.innerHTML = '<div class="pcard"><div id="panim"></div><div id="pbal">' + balHtml() + '</div></div>' + factsCard();
-    if (window.PhotoAnim) window.PhotoAnim.mount(document.getElementById('panim'), function (m) { var e = document.getElementById('pbal'); if (e) e.innerHTML = balHtml(m && cur.bilC ? cur.bilC : cur.bil); });
+    if (window.PhotoAnim && window.PhotoAnim.mountLr) window.PhotoAnim.mountLr(document.getElementById('panim')); else if (window.PhotoAnim) window.PhotoAnim.mount(document.getElementById('panim'), function (m) { var e = document.getElementById('pbal'); if (e) e.innerHTML = balHtml(m && cur.bilC ? cur.bilC : cur.bil); });
   }
   function learn() { if (cur.type === 'anim') learnAnim(); else if (cur.type === 'steps' || cur.type === 'overview') learnGraph(); else learnScheme(); }
   function refreshLearn() { var g = document.getElementById('gdia'); if (g) g.innerHTML = graphHtml({}); gpreview(); }
