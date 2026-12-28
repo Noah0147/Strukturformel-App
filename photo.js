@@ -1235,8 +1235,8 @@
     if (PA.voice && DE) {
       box._vo = PA.voice('lr-de', LVO);
       box._zd = function () { return box._vo.on() ? LZD : 500; };
-      box._pops = function () { return !box._vo.on() ? null : [{ label: 'ATP', fill: '#F2B01E', stroke: '#B7791F', ink: '#3A2900', w: 50, h: 24, fs: 13, t: [7.2, 7.45, 7.7], out: 10.3, pos: [[0.3, 0.62], [0.5, 0.68], [0.7, 0.62]] },
-        { label: 'NADPH', fill: '#1F9D55', stroke: '#157A41', ink: '#fff', w: 66, h: 24, fs: 13, t: [8.9, 9.15], out: 10.4, pos: [[0.42, 0.84], [0.66, 0.84]] }]; };
+      box._pops = function () { return !box._vo.on() ? null : [{ label: 'ATP', fill: '#F2B01E', stroke: '#B7791F', ink: '#3A2900', w: 50, h: 24, fs: 13, k: window.__LS ? 0.55 : 1, t: [7.2, 7.45, 7.7], out: 10.3, pos: [[0.3, 0.62], [0.5, 0.68], [0.7, 0.62]] },
+        { label: 'NADPH', fill: '#1F9D55', stroke: '#157A41', ink: '#fff', w: 66, h: 24, fs: 13, k: window.__LS ? 0.55 : 1, t: [8.9, 9.15], out: 10.4, pos: [[0.42, 0.84], [0.66, 0.84]] }]; };
       box._cap = function () { return !box._vo.on() ? null : { w: ['Was', 'passiert', 'eigentlich', 'in', 'der', 'Lichtreaktion?'], t: LCAP, hi: 5 }; };
     }
     box._rest = 800;
@@ -1459,6 +1459,7 @@
     }
     /* Kamera: normal das ganze Querformat; im 9:16-Vollbild erst links (PS II bis PS I), dann gleitet sie zu FNR und ATP-Synthase */
     function cam(tt) {
+      if (S.full && window.__LS) { svg.setAttribute('viewBox', '-24 52 768 432'); return; } /* Querformat (Langvideo): ganze Kette ruhig im Bild */
       if (!S.full) { svg.setAttribute('viewBox', '0 52 ' + W + ' 436'); return; }
       var VW = 420, vh = VW * 16 / 9, vx = track(tt, LPAN)[0], vy = 262 - vh / 2;
       svg.setAttribute('viewBox', vx.toFixed(1) + ' ' + vy.toFixed(1) + ' ' + VW + ' ' + vh.toFixed(1));
@@ -1471,14 +1472,17 @@
         S.ov = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); S.ov.setAttribute('class', 'etc-ov'); S.ov.setAttribute('viewBox', (-(WW - 360) / 2) + ' 0 ' + WW + ' ' + HH); S.ov.setAttribute('preserveAspectRatio', 'xMidYMid slice');
         var bgR = document.createElementNS('http://www.w3.org/2000/svg', 'rect'); bgR.setAttribute('fill', '#EEF5E6'); bgR.setAttribute('x', -3000); bgR.setAttribute('y', -3000); bgR.setAttribute('width', 7000); bgR.setAttribute('height', 7000); S.ov.appendChild(bgR);
         S.svgEl.parentNode.appendChild(S.ov);
-        S.cd = PA._card(S.ov, ar < 0.75 ? 110 : 30, HH - 14, 'Bilanz pro Elektronenpaar', [['4 Photonen', 'ph'], ['H₂O', 'h2o'], ['NADP⁺ + H⁺', 'nad'], ['ADP + Pᵢ', 'adp']], [['½ O₂', 'o2'], ['NADPH', 'nadh'], ['≈ 1,3 ATP', 'atp']], 'für 1 O₂ läuft alles 2-mal');
+        var LSx = !!(window.__LS && S.full), host = S.ov, gR = null;
+        if (LSx) { S.ov.setAttribute('viewBox', '0 0 900 506'); S.ov.setAttribute('preserveAspectRatio', 'xMidYMid meet'); host = el('g', { transform: 'translate(70 0)' }, S.ov); el('rect', { width: 0, height: 0, fill: '#EEF5E6' }, host); host._wide = true; gR = el('g', { transform: 'translate(470 0)' }, S.ov); }
+        S.cd = PA._card(host, LSx ? 60 : ar < 0.75 ? 110 : 30, LSx ? 494 : HH - 14, 'Bilanz pro Elektronenpaar', [['4 Photonen', 'ph'], ['H₂O', 'h2o'], ['NADP⁺ + H⁺', 'nad'], ['ADP + Pᵢ', 'adp']], [['½ O₂', 'o2'], ['NADPH', 'nadh'], ['≈ 1,3 ATP', 'atp']], 'für 1 O₂ läuft alles 2-mal');
         S.cd.insertBefore(el('rect', { x: -2000, y: -2000, width: 5000, height: 5000, fill: S.cd.bgc }, null), S.cd.firstChild);
-        S.ho = PA._chlHo ? PA._chlHo(S.ov, S.cd, LRHO) : null;
+        if (LSx) { var cdp = { y0: S.cd.y0, y1: S.cd.y1, bgc: S.cd.bgc, outs: S.cd.outs.map(function (o) { return { a: o.a, x: o.x - 400, y: o.y }; }) }; S.ho = PA._chlHo ? PA._chlHo(gR, cdp, LRHO) : null; S.cdLS = true; }
+        else S.ho = PA._chlHo ? PA._chlHo(S.ov, S.cd, LRHO) : null;
         void S.ov.getBoundingClientRect();
       }
       if (S.cd && cph !== S.cdPh) { S.cdPh = cph; S.cd.set(cph > 0, cph); }
       var hon = tt >= LGS[8];
-      if (S.ho && hon !== S.hoOn) { S.hoOn = hon; S.ho.set(hon); if (hon) S.cd.dim(); else S.cd.undim(); }
+      if (S.ho && hon !== S.hoOn) { S.hoOn = hon; S.ho.set(hon); if (S.cdLS) { S.cd.undim(); S.cd.style.transition = 'opacity .4s .9s'; S.cd.style.opacity = hon ? 0.4 : 1; } else if (hon) S.cd.dim(); else S.cd.undim(); }
       if (S.ov) S.ov.style.display = cph ? '' : 'none';
     }
     var LEG2 = LEG.map(function (l) { var c = l.slice(); if (RING[l[0]] || l[0] === 'pq' || l[0] === 'pc' || l[0] === 'fd') c[7] = l[0]; return c; });
