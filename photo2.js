@@ -531,7 +531,7 @@
         el('rect', { x: XL, y: 200, width: WL, height: 62, fill: '#EFC58F' }, svg);
         el('line', { x1: XL, y1: 201.5, x2: XL + WL, y2: 201.5, stroke: '#A95A16', 'stroke-width': 3 }, svg);
         el('line', { x1: XL, y1: 260.5, x2: XL + WL, y2: 260.5, stroke: '#A95A16', 'stroke-width': 3 }, svg);
-        if (window.__LS) text(svg, 712, 74, 'Intermembranraum', 13, '#7A4310', 800, 'end'); /* Querformat: links oben steht die Kapitelanzeige */
+        if (window.__LS) text(svg, 712, 104, 'Intermembranraum', 13, '#7A4310', 800, 'end'); /* Querformat: links oben steht die Kapitelanzeige */
         else text(svg, 10, 74, 'Intermembranraum', 13, '#7A4310', 800);
         text(svg, 10, 540, 'Matrix', 13, '#7A4310', 800);
         function cx(x0, y0, w, h, num, nx, ny, fill) {
