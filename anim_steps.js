@@ -1069,8 +1069,8 @@
     var SHORT = !!window.__SHORT;
     if (PA.voice && !EN) box._vo = SHORT ? PA.voice('calvin-sh-de', [5.69, 9.59, 5.43, 5.75, 3.27, 7.55, 5.88, 4.57]) : PA.voice('calvin-de', [8.65, 10.08, 7.68, 10.06, 7.68, 8.23, 9.20, 16.85]);
     function von() { return !!(box._vo && box._vo.on()); }
-    box._rest = SHORT ? 250 : 1500; box._zd = function () { return von() ? (SHORT ? 3600 : 3000) : 500; };
-    if (SHORT) box._zms = 1700;
+    box._rest = SHORT ? 250 : 1500; box._zd = function () { return von() ? (SHORT ? 5000 : 3000) : 500; };
+    if (SHORT) box._zms = 2000;
     /* zu „aus Kohlenstoffdioxid Zucker“ ploppen CO₂ auf, dann Zucker */
     box._pops = function () { return !von() || SHORT ? null : [{ label: 'CO₂', fill: '#E8590C', stroke: '#B3440A', ink: '#fff', w: 46, h: 24, fs: 13, k: window.__LS ? 0.55 : 1, t: [6.75, 6.95, 7.15], out: 8.0, pos: [[0.3, 0.6], [0.5, 0.66], [0.7, 0.6]] },
       { label: T('Zucker'), fill: '#D6ECFA', stroke: '#2B7BB0', ink: '#17506F', w: 70, h: 26, fs: 14, k: window.__LS ? 0.55 : 1, t: [8.05], out: 9.4, pos: [[0.5, 0.52]] }]; };
