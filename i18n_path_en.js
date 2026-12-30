@@ -139,6 +139,7 @@ I18N.add({
   'Elektron': 'Electron',
   'ca. 0,9 ATP': 'approx. 0.9 ATP',
   'Bilanz pro Elektronenpaar': 'Balance per electron pair',
+  'raus aus dem Blatt': 'out of the leaf',
   'ca. 1,3 P_i': 'approx. 1.3 P_i',
   'Bilanz zyklisch (pro Elektronenpaar)': 'Balance, cyclic (per electron pair)',
   '2 Photonen': '2 photons',

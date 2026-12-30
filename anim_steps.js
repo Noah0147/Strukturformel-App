@@ -974,7 +974,7 @@
     SP.lab.forEach(function (l) { pop(lbl(l[0], l[1], l[3]), l[2]); });
     SP.tag.forEach(function (l) { pop(tg(l[0], l[1]), l[2]); });
     var FL = SP.fl; /* Flüge in Weltkoordinaten: [Ausgangskapsel, Ziel, Start ms] */
-    var fl = FL.map(function (f) { var o = cd.outs[f[0]], w = mk('g', {}, top); w.appendChild(o.a.querySelector('g').cloneNode(true)); w.style.opacity = 0; return { el: w, from: [o.x, o.y], to: S(f[1]), t: f[2] }; });
+    var fl = FL.map(function (f) { var o = cd.outs[f[0]], w = mk('g', {}, top); w.appendChild(o.a.querySelector('g').cloneNode(true)); w.style.opacity = 0; return { el: w, from: [o.x, o.y], to: S(f[1]), t: f[2], stay: !!f[3] }; });
     function stop() { an2.forEach(function (a) { try { a.cancel(); } catch (e) {} }); an2 = []; }
     var was = null;
     g.set = function (on) {
@@ -985,7 +985,8 @@
         f.el.style.opacity = 0; if (!on || !f.el.animate) return;
         var dx = f.to[0], dy = f.to[1], fx0 = f.from[0], fy0 = f.from[1];
         an2.push(f.el.animate([{ transform: 'translate(' + fx0 + 'px,' + fy0 + 'px) scale(1)', opacity: 0 }, { transform: 'translate(' + fx0 + 'px,' + fy0 + 'px) scale(1)', opacity: 1, offset: 0.15 },
-          { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.8)', opacity: 1, offset: 0.85 }, { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.6)', opacity: 0 }], { delay: f.t, duration: 2000, easing: 'ease-in-out', fill: 'forwards' }));
+          f.stay ? { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(1)', opacity: 1, offset: 0.85 } : { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.8)', opacity: 1, offset: 0.85 },
+          f.stay ? { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(1)', opacity: 1 } : { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.6)', opacity: 0 }], { delay: f.t, duration: 2000, easing: 'ease-in-out', fill: 'forwards' }));
       });
     };
     return g;

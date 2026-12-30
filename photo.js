@@ -1222,22 +1222,31 @@
   window.PATHWAYS = (window.PATHWAYS || []).concat([ps]);
 
   /* ================= Lichtreaktion neu: gleiche Hülle wie die Atmungskette (Sprecher, Zoom, Bilanzkarte, „Wie geht es weiter?“) ================= */
-  var LVO = [11.68, 8.12, 6.03, 7.47, 6.45, 7.60, 7.86, 7.00, 7.89, 7.50], LZD = 4150, LCAP = [0.03, 0.29, 0.68, 1.14, 1.25, 1.43, 2.18, 2.29];
-  var LRATE = [1.13, 1.6, 1.44, 1.41, 1.6, 1.6, 2.6, 1.03, 1.6];
+  var LVO = [10.97, 7.60, 5.67, 7.00, 6.03, 7.11, 7.37, 6.56, 7.39, 7.03], LZD = 3880, LCAP = [0.03, 0.27, 0.64, 1.07, 1.17, 1.34, 2.04, 2.14];
+  var LRATE = [1.21, 1.6, 1.54, 1.5, 1.6, 1.6, 2.6, 1.1, 1.6];
   var LPAN = [[0, 0, 0], [11.0, 0, 0], [12.2, 60, 0], [14.4, 60, 0], [15.6, 170, 0], [19.8, 170, 0], [21.0, 260, 0], [25.6, 260, 0], [26.8, 300, 0]];
   var LGS = [0, 3.4, 7.6, 11.6, 15.0, 20.4, 26.4, 35.4, 38.4], LTT = 47;
   var LSTEPS = STEPS.slice(0, 7).map(function (s) { return [s[2], s[3]]; }).concat([
     ['Bilanz pro Elektronenpaar', '<b>4 Photonen</b>, <b>H₂O</b> und <b>NADP⁺</b> ergeben <b>½ O₂</b>, <b>1 NADPH</b> und ca. <b>1,3 ATP</b>.'],
     ['Wie geht es weiter?', '<b>ATP</b> und <b>NADPH</b> gehen ins Stroma zum <b>Calvin-Zyklus</b>. Der <b>Sauerstoff</b> verlässt das Blatt.']]);
-  var LRHO = { lab: [['Stroma', [236, 362], 600], ['Thylakoid', [180, 236], 600], ['O₂ → raus aus dem Blatt', [270, 150], 5600, 'sa-hl2']],
-    tag: [['Calvin-Zyklus', [190, 336], 3000]], fl: [[2, [150, 326], 1300], [1, [230, 326], 1500], [0, [300, 170], 4200]] };
+  /* O₂ bleibt in seiner Kapsel und steht am Ende mittig über dem Chloroplasten */
+  var LRHO = { lab: [['Stroma', [236, 362], 600], ['Thylakoid', [180, 236], 600], ['raus aus dem Blatt', [180, 146], 5600, 'sa-hl2']],
+    tag: [['Calvin-Zyklus', [190, 336], 3000]], fl: [[2, [150, 326], 1300], [1, [230, 326], 1500], [0, [180, 172], 4200, 1]] };
+  /* Rahmen der Lichtreaktion: immer um das ganze Teil mit etwas Abstand; die ATP-Synthase wird als Ganzes markiert (nicht c-Ring oder F₁ einzeln) */
+  var LRING = { ps2: [32, 194, 126, 134, 24], water: [60, 162, 70, 80, 22], b6f: [237, 222, 106, 106, 24], ps1: [392, 222, 121, 106, 24], fnr: [482, 372, 76, 48, 16], atp: [559, 226, 146, 224, 32] };
+  LRING.cring = LRING.f1 = LRING.beta = LRING.atp;
+  function lrBox(key, PQ, PC, FD) {
+    if (key === 'pq') return [PQ[0] - 41, PQ[1] - 21, 82, 42, 21];
+    if (key === 'pc' || key === 'fd') { var q = key === 'pc' ? PC : FD; return [q[0] - 27, q[1] - 27, 54, 54, 27]; }
+    return LRING[key] || ringBox(key, PQ, PC, FD);
+  }
   function LAnim2(box) {
     var S, svg, dyn, CTX = {}, DE = !(window.I18N && I18N.lang === 'en'), PA = window.PhotoAnim;
     if (PA.voice && DE) {
       box._vo = PA.voice('lr-de', LVO);
       box._zd = function () { return box._vo.on() ? LZD : 500; };
-      box._pops = function () { return !box._vo.on() ? null : [{ label: 'ATP', fill: '#F2B01E', stroke: '#B7791F', ink: '#3A2900', w: 50, h: 24, fs: 13, k: window.__LS ? 0.55 : 1, t: [8.15, 8.4, 8.65], out: 11.25, pos: [[0.3, 0.62], [0.5, 0.68], [0.7, 0.62]] },
-        { label: 'NADPH', fill: '#1F9D55', stroke: '#157A41', ink: '#fff', w: 66, h: 24, fs: 13, k: window.__LS ? 0.55 : 1, t: [9.85, 10.1], out: 11.35, pos: [[0.42, 0.84], [0.66, 0.84]] }]; };
+      box._pops = function () { return !box._vo.on() ? null : [{ label: 'ATP', fill: '#F2B01E', stroke: '#B7791F', ink: '#3A2900', w: 50, h: 24, fs: 13, k: window.__LS ? 0.55 : 1, t: [7.62, 7.85, 8.08], out: 10.51, pos: [[0.3, 0.62], [0.5, 0.68], [0.7, 0.62]] },
+        { label: 'NADPH', fill: '#1F9D55', stroke: '#157A41', ink: '#fff', w: 66, h: 24, fs: 13, k: window.__LS ? 0.55 : 1, t: [9.21, 9.44], out: 10.61, pos: [[0.42, 0.84], [0.66, 0.84]] }]; };
       box._cap = function () { return !box._vo.on() ? null : { w: ['Was', 'passiert', 'eigentlich', 'in', 'der', 'Lichtreaktion', 'der', 'Photosynthese?'], t: LCAP, hi: 5 }; };
       box._lead = 1100;
     }
@@ -1319,6 +1328,12 @@
         return clab(x + w / 2, 288, l2, s2, '#fff', 700);
       }
       S.p680 = cplx(40, 110, C.ps, 'PS II', 'P680', 25, 18);
+      /* Wasserspaltungs-Komplex: kleiner Proteinteil auf der Lumenseite von PS II mit dem Mn₄Ca-Cluster (4 Mangan, 1 Calcium) */
+      S.oec = el('g', {}, svg);
+      el('rect', { x: 68, y: 202, width: 54, height: 32, rx: 12, fill: '#CFE3F5', stroke: '#4E9AD6', 'stroke-width': 2 }, S.oec);
+      S.mn = [[86, 212], [100, 211], [87, 225], [101, 224]].map(function (q) { return el('circle', { cx: q[0], cy: q[1], r: 4.6, fill: '#7B4FA8', stroke: '#fff', 'stroke-width': 1 }, S.oec); });
+      S.ca = el('circle', { cx: 111, cy: 218, r: 3.6, fill: '#3FA06A', stroke: '#fff', 'stroke-width': 1 }, S.oec);
+      S.oecF = el('circle', { cx: 95, cy: 210, r: 10, fill: 'none', stroke: '#fff', 'stroke-width': 4, opacity: 0 }, svg);
       cplx(245, 90, C.b6f, 'Cyt b_6f');
       S.p700 = cplx(400, 105, C.ps, 'PS I', 'P700', 25, 18);
 
@@ -1387,10 +1402,15 @@
 
       /* Wasserspaltung: H2O wackelt kurz, zerplatzt, die Produkte poppen in verschiedene Richtungen heraus */
       var wob = tt >= 4.7 && tt < 5.0 ? 2.5 * Math.sin(tt * 60) : 0;
-      put(S.water, track(tt, [[3.4, 60, 108, 0], [3.7, 60, 108, 1], [4.7, 95, 192, 1], [5.0, 95, 192, 1], [5.06, 95, 192, 0]]).map(function (v, k) { return k === 0 ? v + wob : v; }));
+      /* H₂O dockt am Mn₄Ca-Cluster an, der Cluster arbeitet (zittert), dann zerfällt das Wasser: O₂ nach oben, e⁻ in PS II */
+      put(S.water, track(tt, [[3.4, 60, 108, 0], [3.7, 60, 108, 1], [4.5, 95, 186, 1], [5.0, 95, 186, 1], [5.06, 95, 190, 0]]).map(function (v, k) { return k === 0 ? v + wob : v; }));
+      var jit = tt >= 4.55 && tt < 5.0 ? 1.6 : 0, gl = Math.max(0, 1 - Math.abs(tt - 4.85) / 0.45);
+      S.mn.forEach(function (m, k) { m.setAttribute('transform', 'translate(' + (jit * Math.sin(tt * 70 + k * 1.7)).toFixed(2) + ' ' + (jit * Math.cos(tt * 63 + k)).toFixed(2) + ')'); m.setAttribute('fill', gl > 0.05 ? mix('#7B4FA8', '#C79BFF', gl) : '#7B4FA8'); });
+      var fb = seg(tt, 5.0, 5.45); S.oecF.setAttribute('r', (10 + 26 * fb).toFixed(1)); S.oecF.setAttribute('opacity', (tt >= 5.0 && tt < 5.45 ? 0.9 * (1 - fb) : 0).toFixed(2));
+      S.oec.setAttribute('transform', 'translate(95 218) scale(' + (1 + 0.06 * gl).toFixed(3) + ') translate(-95 -218)');
       put(S.o2, track(tt, [[5.0, 95, 192, 0], [5.05, 95, 192, 1], [5.3, 72, 170, 1], [5.8, 42, 150, 1], [6.6, 42, 150, 1], [7.4, 26, 104, 0]]), pop(tt, 5.0));
-      put(S.we[0], track(tt, [[5.0, 95, 192, 0], [5.05, 95, 192, 1], [5.35, 80, 214, 1], [5.9, 62, 236, 1], [6.2, 62, 236, 1], [6.35, 62, 236, 0]]), pop(tt, 5.0));
-      put(S.we[1], track(tt, [[5.3, 95, 192, 0], [5.35, 95, 192, 1], [5.65, 110, 214, 1], [6.2, 128, 236, 1], [6.8, 128, 236, 1], [6.95, 128, 236, 0]]), pop(tt, 5.3));
+      put(S.we[0], track(tt, [[5.0, 92, 214, 0], [5.05, 92, 214, 1], [5.35, 80, 226, 1], [5.9, 62, 240, 1], [6.2, 62, 240, 1], [6.35, 62, 240, 0]]), pop(tt, 5.0));
+      put(S.we[1], track(tt, [[5.3, 98, 214, 0], [5.35, 98, 214, 1], [5.65, 110, 226, 1], [6.2, 128, 240, 1], [6.8, 128, 240, 1], [6.95, 128, 240, 0]]), pop(tt, 5.3));
 
       /* Träger */
       PQ = track(tt, PQK); var red = tt >= 8.2 && tt < 12.5;
@@ -1449,7 +1469,7 @@
     function decorL(tt) {
       var fo = 0, fi = null, PQ = CTX.PQ, PC = CTX.PC, FD = CTX.FD;
       FLASH.forEach(function (f) { if (tt >= f[0] && tt < f[1]) { fi = f; fo = Math.min(seg(tt, f[0], f[0] + 0.25), 1 - seg(tt, f[1] - 0.35, f[1])); } });
-      var rk = S.legKey || (fi && fi[4]), rc = S.legKey ? S.legCol : (fi && fi[3]), rb = rk && ringBox(rk, PQ, PC, FD), ro = S.legKey ? 1 : fo;
+      var rk = S.legKey || (fi && fi[4]), rc = S.legKey ? S.legCol : (fi && fi[3]), rb = rk && lrBox(rk, PQ, PC, FD), ro = S.legKey ? 1 : fo;
       if (rb) {
         [S.glow, S.ring].forEach(function (q, k) { q.setAttribute('x', rb[0].toFixed(1)); q.setAttribute('y', rb[1].toFixed(1)); q.setAttribute('width', rb[2]); q.setAttribute('height', rb[3]); q.setAttribute('rx', rb[4]); q.style.stroke = rc; q.setAttribute('opacity', (k ? ro : ro * 0.25).toFixed(2)); });
       } else { S.glow.setAttribute('opacity', 0); S.ring.setAttribute('opacity', 0); }
