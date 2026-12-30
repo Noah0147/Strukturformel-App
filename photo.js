@@ -448,7 +448,11 @@
       else e0 = [540, 372, 1 - seg(tt, 24.0, 24.2)];
       if (tt < 8.4) e1 = K([[2.4, 132, 240, 0], [2.55, 132, 240, 1], [3.2, 190, 244, 1], [3.8, 197, 275, 1], [8.4, 197, 275, 1]]);
       else if (tt < 11.9) e1 = riding(tt, PQK, [15, -27]);
-      else if (tt < 17.2) e1 = K([[11.9, 233, 275, 1], [12.4, 240, 246, 1], [13.0, 302, 242, 1], [13.3, 302, 242, 1], [17.2, 302, 242, 1]]);
+      else if (tt < 13.3) e1 = K([[11.9, 233, 275, 1], [12.4, 240, 246, 1], [13.0, 302, 242, 1], [13.3, 302, 242, 1]]);
+      else if (tt < 17.2) { /* zweites e⁻ wartet im Cyt-b₆f-Komplex auf das zurückkehrende PC: kreist dort langsam, statt stillzustehen */
+        var ow = Math.min(seg(tt, 13.3, 13.7), 1 - seg(tt, 16.8, 17.2)), oa = (tt - 13.3) * 2.6 - Math.PI / 2;
+        e1 = [302 + ow * (-12 + 14 * Math.cos(oa)) , 242 + ow * (26 + 12 * Math.sin(oa)), 1];
+      }
       else if (tt < 17.6) e1 = K([[17.2, 302, 242, 1], [17.4, 350, 210, 1], [17.6, 305, 179, 1]]);
       else if (tt < 19.2) e1 = riding(tt, PCK, OFF);
       else if (tt < 20.4) e1 = K([[19.2, 432, 179, 1], [19.4, 470, 190, 1], [19.6, 470, 225, 1], [19.9, 447, 236, 1], [20.4, 447, 236, 1]]);
@@ -1222,8 +1226,8 @@
   window.PATHWAYS = (window.PATHWAYS || []).concat([ps]);
 
   /* ================= Lichtreaktion neu: gleiche Hülle wie die Atmungskette (Sprecher, Zoom, Bilanzkarte, „Wie geht es weiter?“) ================= */
-  var LVO = [10.97, 7.60, 5.67, 7.00, 6.03, 7.11, 7.37, 6.56, 7.39, 7.03], LZD = 3880, LCAP = [0.03, 0.27, 0.64, 1.07, 1.17, 1.34, 2.04, 2.14];
-  var LRATE = [1.21, 1.6, 1.54, 1.5, 1.6, 1.6, 2.6, 1.1, 1.6];
+  var LVO = [10.16, 7.05, 5.25, 6.50, 5.59, 6.61, 6.84, 6.09, 6.87, 6.53], LZD = 3590, LCAP = [0.03, 0.25, 0.59, 0.99, 1.08, 1.24, 1.89, 1.98];
+  var LRATE = [1.31, 2.12, 1.66, 1.62, 2.21, 2.37, 3.97, 1.18, 2.0];
   var LPAN = [[0, 0, 0], [11.0, 0, 0], [12.2, 60, 0], [14.4, 60, 0], [15.6, 170, 0], [19.8, 170, 0], [21.0, 260, 0], [25.6, 260, 0], [26.8, 300, 0]];
   var LGS = [0, 3.4, 7.6, 11.6, 15.0, 20.4, 26.4, 35.4, 38.4], LTT = 47;
   var LSTEPS = STEPS.slice(0, 7).map(function (s) { return [s[2], s[3]]; }).concat([
@@ -1245,8 +1249,8 @@
     if (PA.voice && DE) {
       box._vo = PA.voice('lr-de', LVO);
       box._zd = function () { return box._vo.on() ? LZD : 500; };
-      box._pops = function () { return !box._vo.on() ? null : [{ label: 'ATP', fill: '#F2B01E', stroke: '#B7791F', ink: '#3A2900', w: 50, h: 24, fs: 13, k: window.__LS ? 0.55 : 1, t: [7.62, 7.85, 8.08], out: 10.51, pos: [[0.3, 0.62], [0.5, 0.68], [0.7, 0.62]] },
-        { label: 'NADPH', fill: '#1F9D55', stroke: '#157A41', ink: '#fff', w: 66, h: 24, fs: 13, k: window.__LS ? 0.55 : 1, t: [9.21, 9.44], out: 10.61, pos: [[0.42, 0.84], [0.66, 0.84]] }]; };
+      box._pops = function () { return !box._vo.on() ? null : [{ label: 'ATP', fill: '#F2B01E', stroke: '#B7791F', ink: '#3A2900', w: 50, h: 24, fs: 13, k: window.__LS ? 0.55 : 1, t: [7.06, 7.27, 7.48], out: 9.73, pos: [[0.3, 0.62], [0.5, 0.68], [0.7, 0.62]] },
+        { label: 'NADPH', fill: '#1F9D55', stroke: '#157A41', ink: '#fff', w: 66, h: 24, fs: 13, k: window.__LS ? 0.55 : 1, t: [8.53, 8.74], out: 9.82, pos: [[0.42, 0.84], [0.66, 0.84]] }]; };
       box._cap = function () { return !box._vo.on() ? null : { w: ['Was', 'passiert', 'eigentlich', 'in', 'der', 'Lichtreaktion', 'der', 'Photosynthese?'], t: LCAP, hi: 5 }; };
       box._lead = 1100;
     }
@@ -1423,7 +1427,7 @@
       var e0, e1, K = function (a) { return track(tt, a); };
       if (tt < 8.4) e0 = K([[1.6, 132, 240, 0], [1.75, 132, 240, 1], [2.9, 167, 275, 1], [8.4, 167, 275, 1]]);
       else if (tt < 11.9) e0 = riding(tt, PQK, [-15, -27]);
-      else if (tt < 13.5) e0 = K([[11.9, 203, 275, 1], [12.7, 206, 274, 1], [13.3, 252, 250, 1], [13.5, 262, 242, 1]]);
+      else if (tt < 13.5) e0 = K([[11.9, 203, 275, 1], [12.5, 236, 260, 1], [13.3, 258, 247, 1], [13.5, 262, 242, 1]]); /* gleich weiter in Cyt b₆f, nicht am PQ warten */
       else if (tt < 13.8) e0 = K([[13.5, 262, 242, 1], [13.65, 262, 200, 1], [13.8, 305, 179, 1]]);
       else if (tt < 15.4) e0 = riding(tt, PCK, OFF);
       else if (tt < 17.0) e0 = K([[15.4, 432, 179, 1], [15.6, 470, 190, 1], [15.75, 470, 225, 1], [15.9, 447, 236, 1], [17.0, 447, 236, 1]]);
@@ -1471,7 +1475,9 @@
       FLASH.forEach(function (f) { if (tt >= f[0] && tt < f[1]) { fi = f; fo = Math.min(seg(tt, f[0], f[0] + 0.25), 1 - seg(tt, f[1] - 0.35, f[1])); } });
       var rk = S.legKey || (fi && fi[4]), rc = S.legKey ? S.legCol : (fi && fi[3]), rb = rk && lrBox(rk, PQ, PC, FD), ro = S.legKey ? 1 : fo;
       if (rb) {
-        [S.glow, S.ring].forEach(function (q, k) { q.setAttribute('x', rb[0].toFixed(1)); q.setAttribute('y', rb[1].toFixed(1)); q.setAttribute('width', rb[2]); q.setAttribute('height', rb[3]); q.setAttribute('rx', rb[4]); q.style.stroke = rc; q.setAttribute('opacity', (k ? ro : ro * 0.25).toFixed(2)); });
+        /* Rahmen blinkt nur einmal kurz auf, danach bleibt ein weicher Farbschein hinter dem Teil (verdeckt nichts) */
+        var bl = S.legKey ? 1 : (fi ? Math.min(seg(tt, fi[0], fi[0] + 0.15), 1 - seg(tt, fi[0] + 0.5, fi[0] + 0.95)) : 0);
+        [S.glow, S.ring].forEach(function (q, k) { q.setAttribute('x', rb[0].toFixed(1)); q.setAttribute('y', rb[1].toFixed(1)); q.setAttribute('width', rb[2]); q.setAttribute('height', rb[3]); q.setAttribute('rx', rb[4]); q.style.stroke = k ? rc : 'none'; q.style.fill = k ? 'none' : rc; q.setAttribute('opacity', (k ? Math.min(ro, bl) : ro * 0.16).toFixed(2)); });
       } else { S.glow.setAttribute('opacity', 0); S.ring.setAttribute('opacity', 0); }
       if (fi && S.full) {
         var tw2 = width(T(fi[2]), 16, 800) + 28, cx2 = W / 2;
