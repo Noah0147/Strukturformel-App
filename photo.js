@@ -1228,6 +1228,8 @@
   /* ================= Lichtreaktion neu: gleiche Hülle wie die Atmungskette (Sprecher, Zoom, Bilanzkarte, „Wie geht es weiter?“) ================= */
   var LVO = [10.16, 7.05, 5.25, 6.50, 5.59, 6.61, 6.84, 6.09, 6.87, 6.53], LZD = 3590, LCAP = [0.03, 0.25, 0.59, 0.99, 1.08, 1.24, 1.89, 1.98];
   var LRATE = [1.31, 2.12, 1.66, 1.62, 2.21, 2.37, 3.97, 1.18, 2.0];
+  var LRATE_EN = [1.38, 2.17, 1.75, 1.57, 2.19, 2.3, 4.08, 1.17, 2.0];
+  var LVO_EN = [11.00, 6.71, 5.20, 6.16, 5.83, 6.71, 7.11, 5.96, 6.95, 6.77];
   var LPAN = [[0, 0, 0], [11.0, 0, 0], [12.2, 60, 0], [14.4, 60, 0], [15.6, 170, 0], [19.8, 170, 0], [21.0, 260, 0], [25.6, 260, 0], [26.8, 300, 0]];
   var LGS = [0, 3.4, 7.6, 11.6, 15.0, 20.4, 26.4, 35.4, 38.4], LTT = 47;
   var LSTEPS = STEPS.slice(0, 7).map(function (s) { return [s[2], s[3]]; }).concat([
@@ -1246,12 +1248,14 @@
   }
   function LAnim2(box) {
     var S, svg, dyn, CTX = {}, DE = !(window.I18N && I18N.lang === 'en'), PA = window.PhotoAnim;
-    if (PA.voice && DE) {
-      box._vo = PA.voice('lr-de', LVO);
-      box._zd = function () { return box._vo.on() ? LZD : 500; };
-      box._pops = function () { return !box._vo.on() ? null : [{ label: 'ATP', fill: '#F2B01E', stroke: '#B7791F', ink: '#3A2900', w: 50, h: 24, fs: 13, k: window.__LS ? 0.55 : 1, t: [7.06, 7.27, 7.48], out: 9.73, pos: [[0.3, 0.62], [0.5, 0.68], [0.7, 0.62]] },
-        { label: 'NADPH', fill: '#1F9D55', stroke: '#157A41', ink: '#fff', w: 66, h: 24, fs: 13, k: window.__LS ? 0.55 : 1, t: [8.53, 8.74], out: 9.82, pos: [[0.42, 0.84], [0.66, 0.84]] }]; };
-      box._cap = function () { return !box._vo.on() ? null : { w: ['Was', 'passiert', 'eigentlich', 'in', 'der', 'Lichtreaktion', 'der', 'Photosynthese?'], t: LCAP, hi: 5 }; };
+    if (PA.voice) {
+      var LV = DE ? { vo: LVO, zd: LZD, cap: LCAP, w: ['Was', 'passiert', 'eigentlich', 'in', 'der', 'Lichtreaktion', 'der', 'Photosynthese?'], atp: [7.06, 7.27, 7.48], atpO: 9.73, nad: [8.53, 8.74], nadO: 9.82 }
+        : { vo: LVO_EN, zd: 3650, cap: [0.03, 0.16, 0.67, 1.08, 1.18, 1.31, 1.5, 1.98, 2.08], w: ['What', 'actually', 'happens', 'in', 'the', 'light', 'reactions', 'of', 'photosynthesis?'], atp: [8.86, 9.07, 9.28], atpO: 10.6, nad: [9.9, 10.11], nadO: 10.7 };
+      box._vo = PA.voice(DE ? 'lr-de' : 'lr-en', LV.vo);
+      box._zd = function () { return box._vo.on() ? LV.zd : 500; };
+      box._pops = function () { return !box._vo.on() ? null : [{ label: 'ATP', fill: '#F2B01E', stroke: '#B7791F', ink: '#3A2900', w: 50, h: 24, fs: 13, k: window.__LS ? 0.55 : 1, t: LV.atp, out: LV.atpO, pos: [[0.3, 0.62], [0.5, 0.68], [0.7, 0.62]] },
+        { label: 'NADPH', fill: '#1F9D55', stroke: '#157A41', ink: '#fff', w: 66, h: 24, fs: 13, k: window.__LS ? 0.55 : 1, t: LV.nad, out: LV.nadO, pos: [[0.42, 0.84], [0.66, 0.84]] }]; };
+      box._cap = function () { return !box._vo.on() ? null : { w: LV.w, t: LV.cap, hi: 5 }; };
       box._lead = 1100;
     }
     box._rest = 800;
@@ -1518,7 +1522,7 @@
       label: 'Animation der Lichtreaktion: Elektronentransportkette in der Thylakoidmembran', steps: LSTEPS, gs: LGS, T: LTT, leg: LEG2, idle: true,
       tail: function () { return 1.7; },
       /* mit Sprecher: Schritte, deren Bewegung kürzer ist als ihr Satz, laufen langsamer, damit nichts stehen bleibt */
-      rate: function (tt) { if (!(box._vo && box._vo.on())) return tt >= 26.4 && tt < 35.4 ? 2.6 : 1.6; for (var i = LGS.length - 1; i > 0 && tt < LGS[i]; i--); return LRATE[i]; },
+      rate: function (tt) { if (!(box._vo && box._vo.on())) return tt >= 26.4 && tt < 35.4 ? 2.6 : 1.6; for (var i = LGS.length - 1; i > 0 && tt < LGS[i]; i--); return (DE ? LRATE : LRATE_EN)[i]; },
       tip: 'Vereinfacht: PS II und PS I liegen nicht nebeneinander (PS II überwiegend in den Grana, PS I in den Stroma-Thylakoiden). Die ATP-Zahl ist ein gerundeter Lehrbuchwert.',
       build: function (svgEl, SS) { S = SS; svg = svgEl; buildL(); cam(0); },
       update: function (tt, SS) { if (tt > LGS[7] + 0.05) { drawL(Math.min(tt, LGS[7])); } else drawL(tt); decorL(tt); cam(tt); card(tt); }
