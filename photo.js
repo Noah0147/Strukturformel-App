@@ -1222,7 +1222,8 @@
   window.PATHWAYS = (window.PATHWAYS || []).concat([ps]);
 
   /* ================= Lichtreaktion neu: gleiche Hülle wie die Atmungskette (Sprecher, Zoom, Bilanzkarte, „Wie geht es weiter?“) ================= */
-  var LVO = [10.74, 8.12, 6.03, 7.47, 6.45, 7.60, 7.86, 7.00, 7.89, 7.50], LZD = 3200, LCAP = [0.03, 0.25, 0.6, 1.0, 1.1, 1.25];
+  var LVO = [11.68, 8.12, 6.03, 7.47, 6.45, 7.60, 7.86, 7.00, 7.89, 7.50], LZD = 4150, LCAP = [0.03, 0.29, 0.68, 1.14, 1.25, 1.43, 2.18, 2.29];
+  var LRATE = [1.13, 1.6, 1.44, 1.41, 1.6, 1.6, 2.6, 1.03, 1.6];
   var LPAN = [[0, 0, 0], [11.0, 0, 0], [12.2, 60, 0], [14.4, 60, 0], [15.6, 170, 0], [19.8, 170, 0], [21.0, 260, 0], [25.6, 260, 0], [26.8, 300, 0]];
   var LGS = [0, 3.4, 7.6, 11.6, 15.0, 20.4, 26.4, 35.4, 38.4], LTT = 47;
   var LSTEPS = STEPS.slice(0, 7).map(function (s) { return [s[2], s[3]]; }).concat([
@@ -1235,9 +1236,10 @@
     if (PA.voice && DE) {
       box._vo = PA.voice('lr-de', LVO);
       box._zd = function () { return box._vo.on() ? LZD : 500; };
-      box._pops = function () { return !box._vo.on() ? null : [{ label: 'ATP', fill: '#F2B01E', stroke: '#B7791F', ink: '#3A2900', w: 50, h: 24, fs: 13, k: window.__LS ? 0.55 : 1, t: [7.2, 7.45, 7.7], out: 10.3, pos: [[0.3, 0.62], [0.5, 0.68], [0.7, 0.62]] },
-        { label: 'NADPH', fill: '#1F9D55', stroke: '#157A41', ink: '#fff', w: 66, h: 24, fs: 13, k: window.__LS ? 0.55 : 1, t: [8.9, 9.15], out: 10.4, pos: [[0.42, 0.84], [0.66, 0.84]] }]; };
-      box._cap = function () { return !box._vo.on() ? null : { w: ['Was', 'passiert', 'eigentlich', 'in', 'der', 'Lichtreaktion?'], t: LCAP, hi: 5 }; };
+      box._pops = function () { return !box._vo.on() ? null : [{ label: 'ATP', fill: '#F2B01E', stroke: '#B7791F', ink: '#3A2900', w: 50, h: 24, fs: 13, k: window.__LS ? 0.55 : 1, t: [8.15, 8.4, 8.65], out: 11.25, pos: [[0.3, 0.62], [0.5, 0.68], [0.7, 0.62]] },
+        { label: 'NADPH', fill: '#1F9D55', stroke: '#157A41', ink: '#fff', w: 66, h: 24, fs: 13, k: window.__LS ? 0.55 : 1, t: [9.85, 10.1], out: 11.35, pos: [[0.42, 0.84], [0.66, 0.84]] }]; };
+      box._cap = function () { return !box._vo.on() ? null : { w: ['Was', 'passiert', 'eigentlich', 'in', 'der', 'Lichtreaktion', 'der', 'Photosynthese?'], t: LCAP, hi: 5 }; };
+      box._lead = 1100;
     }
     box._rest = 800;
     box._onFull = function (f) { if (!S) return; S.full = f; if (box._pa) box._pa.setT(box._pa.cfg ? parseFloat(box.querySelector('#pa-r').value) || 0 : 0); };
@@ -1489,7 +1491,8 @@
     PA.shell(box, {
       label: 'Animation der Lichtreaktion: Elektronentransportkette in der Thylakoidmembran', steps: LSTEPS, gs: LGS, T: LTT, leg: LEG2, idle: true,
       tail: function () { return 1.7; },
-      rate: function (tt) { return tt >= 26.4 && tt < 35.4 ? 2.6 : 1.6; },
+      /* mit Sprecher: Schritte, deren Bewegung kürzer ist als ihr Satz, laufen langsamer, damit nichts stehen bleibt */
+      rate: function (tt) { if (!(box._vo && box._vo.on())) return tt >= 26.4 && tt < 35.4 ? 2.6 : 1.6; for (var i = LGS.length - 1; i > 0 && tt < LGS[i]; i--); return LRATE[i]; },
       tip: 'Vereinfacht: PS II und PS I liegen nicht nebeneinander (PS II überwiegend in den Grana, PS I in den Stroma-Thylakoiden). Die ATP-Zahl ist ein gerundeter Lehrbuchwert.',
       build: function (svgEl, SS) { S = SS; svg = svgEl; buildL(); cam(0); },
       update: function (tt, SS) { if (tt > LGS[7] + 0.05) { drawL(Math.min(tt, LGS[7])); } else drawL(tt); decorL(tt); cam(tt); card(tt); }
