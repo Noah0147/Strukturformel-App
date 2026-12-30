@@ -192,7 +192,38 @@
     /* Überlagerte Welt-Zeichnung */
     var z = mk('svg', { class: 'pa-zoom', viewBox: C0.join(' '), preserveAspectRatio: 'xMidYMid slice', 'aria-hidden': 'true' });
     stage.insertBefore(z, stage.firstChild.nextSibling);
-    var wl = (cfg.world === 'chl' && PA.chlWorld ? PA.chlWorld : PA.ovWorld)(z);
+    /* Chloroplast: Kamerafahrt vom echten Blatt über ein Mikroskopbild der Blattzellen in den gezeichneten Chloroplasten.
+       Die Fotos stehen aufrecht; der Chloroplast im Mikroskopbild liegt schräg, darum dreht sich die Szene beim Hineinfahren. */
+    var MAC = cfg.world === 'chl' && !window.__LF ? { P: [180, 292], rot: 44 } : null, root = z;
+    if (MAC) {
+      MAC.rw = mk('g', {}, z);
+      MAC.cells = mk('image', { href: 'img/cells.webp', width: 1600, height: 1600, transform: 'translate(180 292) scale(3.514) translate(-943.75 -684.4)', preserveAspectRatio: 'none' }, MAC.rw);
+      MAC.bg = mk('rect', { x: -30000, y: -30000, width: 60000, height: 60000, fill: '#EEF5E6' }, MAC.rw);
+      MAC.dw = mk('g', { transform: 'rotate(' + (-MAC.rot) + ' 180 292)' }, MAC.rw);
+      MAC.leaf = mk('g', {}, MAC.rw);
+      mk('image', { href: 'img/leaf.webp', width: 1600, height: 1600, transform: 'translate(180 292) scale(4.224) translate(-900 -780)', preserveAspectRatio: 'none' }, MAC.leaf);
+      MAC.Cs = [180 + (800 - 900) * 4.224, 292 + (800 - 780) * 4.224];
+      root = MAC.dw;
+    }
+    var wl = (cfg.world === 'chl' && PA.chlWorld ? PA.chlWorld : PA.ovWorld)(root);
+    if (MAC) { var bgr = MAC.dw.querySelector('rect[width="1160"]'); if (bgr) bgr.style.display = 'none'; }
+    function sm(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
+    /* s = 0 … 1: Blatt (langsam näher) → Zellen → Chloroplast; danach steht die Kamera genau auf C0 */
+    function macro(s) {
+      var wE = C0[2], Ws = Math.min(3750, 6500 * A), w;
+      if (s < 0.5) { var u = s / 0.5; w = Ws * (1 - 0.25 * u * (2 - u)); }
+      else { var q = ease((s - 0.5) / 0.5), wa = 0.75 * Ws; w = Math.exp(Math.log(wa) + (Math.log(wE) - Math.log(wa)) * q); }
+      if (s >= 1) w = wE;
+      var f = Ws > wE ? (w - wE) / (Ws - wE) : 0, ce = [C0[0] + C0[2] / 2, C0[1] + C0[3] / 2];
+      var cx = ce[0] + (MAC.Cs[0] - ce[0]) * f, cy = ce[1] + (MAC.Cs[1] - ce[1]) * f;
+      setVB(cam(cx, cy, w));
+      MAC.leaf.style.opacity = (1 - sm((0.66 * Ws - w) / (0.16 * Ws))).toFixed(3);
+      MAC.dw.style.opacity = sm((1500 - w) / 600).toFixed(3); MAC.bg.style.opacity = sm((1250 - w) / 550).toFixed(3);
+      MAC.cells.style.opacity = s >= 1 ? 0 : 1;
+      var th = MAC.rot * sm((1700 - w) / (1700 - wE)); if (s >= 1) th = MAC.rot;
+      MAC.rw.setAttribute('transform', 'rotate(' + th.toFixed(2) + ' 180 292)');
+    }
+    if (MAC) { var zd0 = box._zd; box._zd = function () { var v = typeof zd0 === 'function' ? zd0() : 500; return v >= 2600 ? v : 4200; }; MAC.D = function () { var v = zdel(); return v >= 2600 && v !== 4200 ? v : 2600; }; }
     if (cfg.glc) {
       var g = mk('g', { transform: 'translate(290 128)' }, z);
       mk('ellipse', { rx: 30, ry: 19, fill: '#D6ECFA', stroke: '#2B7BB0', 'stroke-width': 2 }, g);
@@ -223,7 +254,7 @@
       cap.t.textContent = T('Wo findet das statt?'); cap.d.innerHTML = T(cfg.d);
       [].forEach.call(steps.querySelectorAll('[data-s]'), function (b) { b.setAttribute('aria-current', 'false'); });
       zb.setAttribute('aria-current', 'step');
-      cams(); z.classList.add('nt'); z.classList.remove('zoomed'); z.style.opacity = 1; setVB(C0); wl.lab.classList.add('on'); void z.getBoundingClientRect(); z.classList.remove('nt');
+      cams(); z.classList.add('nt'); z.classList.remove('zoomed'); z.style.opacity = 1; setVB(C0); if (MAC) macro(0); else wl.lab.classList.add('on'); void z.getBoundingClientRect(); z.classList.remove('nt');
       if (box._sync) box._sync();
     }
     function leave(playAfter) {
@@ -252,7 +283,7 @@
       if (cp && z.animate) {
         var cl = stage.querySelector('.pa-capl'); if (cl) cl.parentNode.removeChild(cl);
         var vb = z.getAttribute('viewBox').split(/[ ,]+/).map(Number), uu = vb[2] / 360, host = z;
-        if (cp.sub || cp.end) { /* eigene Ebene: der Text bleibt über das Ende des Zooms hinaus stehen */
+        if (cp.sub || cp.end || MAC) { /* eigene Ebene: der Text bleibt über das Ende des Zooms hinaus stehen */
           var sw = stage.clientWidth || 360, sh = stage.clientHeight || 640, VW0 = sw > sh * 1.5 ? 640 : 360; vb = [0, 0, VW0, VW0 * sh / sw]; uu = 1;
           host = mk('svg', { class: 'pa-capl', viewBox: vb.join(' '), preserveAspectRatio: 'xMidYMid meet', 'aria-hidden': 'true' }); stage.appendChild(host);
         }
@@ -296,9 +327,15 @@
         });
       } });
       box._capG = capG;
-      var t0 = null, ms = box._zms || 2200, go = false, xf = false;
+      var t0 = null, ts0 = null, ms = box._zms || 2200, go = false, xf = false;
       function fr(ts) {
         if (!box.isConnected || !zooming) return; if (t0 == null) t0 = ts + zdel() - (LF && LF.q ? LF.q * 1000 : 0); /* kurzer Moment Ruhe vor dem Zoom (mit Sprecher: bis „In der Matrix“) */
+        if (MAC && !go) {
+          if (ts0 == null) ts0 = ts; var sD = MAC.D(), s = (ts - ts0) / sD; macro(Math.min(1, s));
+          if (s >= 1 && ts < t0 - 300) wl.lab.classList.add('on'); /* ohne Sprecher: kurz die Beschriftung zeigen */
+          if (ts < t0) { raf = requestAnimationFrame(fr); return; }
+          macro(1);
+        }
         if (!go && ts >= t0) { go = true; wl.lab.classList.remove('on'); z.classList.add('zoomed'); }
         var k = Math.max(0, Math.min(1, (ts - t0) / ms)), q = ease(k), v = [], j;
         for (j = 0; j < 4; j++) v[j] = C0[j] + (C1[j] - C0[j]) * q;

@@ -88,22 +88,65 @@
     ['1 Lichtreaktion', '1 Light reactions'], ['2 Calvin-Zyklus', '2 Calvin cycle']].forEach(function (p) { tr[p[0]] = p[1]; });
   if (window.I18N && I18N.add) I18N.add(tr);
   var GR = [92, 180, 268], GY = 292;
+  var CHLN = 0;
   function drawChl(svg) {
+    var id = 'chl' + (++CHLN), defs = mk('defs', {}, svg);
+    function grad(n, stops, rad) {
+      var g = mk(rad ? 'radialGradient' : 'linearGradient', rad ? { id: id + n, cx: '45%', cy: '42%', r: '62%' } : { id: id + n, x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+      stops.forEach(function (q) { mk('stop', { offset: q[0], 'stop-color': q[1] }, g); }); return 'url(#' + id + n + ')';
+    }
+    var gStr = grad('s', [[0, '#EEF8E2'], [0.7, '#DDEFC8'], [1, '#C9E4AE']], true);
+    var gDisc = grad('d', [[0, '#7CC86A'], [0.45, '#4FA046'], [1, '#2F7A2D']]);
+    var gStarch = grad('k', [[0, '#FFFDF4'], [1, '#EADFBE']], true);
     mk('rect', { x: -400, y: -400, width: 1160, height: 1300, fill: '#EEF5E6' }, svg);
     [[30, 40], [300, 60], [250, 150], [40, 170], [330, 130], [110, 180], [200, 30], [80, 70]].forEach(function (p) { mk('circle', { cx: p[0], cy: p[1], r: 2.2, fill: '#CFE0C2', class: 'ov3gr' }, svg); });
-    mk('rect', { x: 20, y: 206, width: 320, height: 168, rx: 84, fill: '#CFE8B4', stroke: '#4E8A2A', 'stroke-width': 3 }, svg);
-    mk('rect', { x: 26, y: 212, width: 308, height: 156, rx: 78, fill: '#E4F3D3', stroke: '#6FA544', 'stroke-width': 1.8 }, svg);
-    /* Stroma-Thylakoide verbinden die Grana */
-    [[GR[0] + 20, GY - 18, GR[1] - 20, GY - 30], [GR[0] + 20, GY + 22, GR[1] - 20, GY + 10], [GR[1] + 20, GY - 30, GR[2] - 20, GY - 18], [GR[1] + 20, GY + 10, GR[2] - 20, GY + 22]].forEach(function (q) {
-      mk('line', { x1: q[0], y1: q[1], x2: q[2], y2: q[3], stroke: '#3F8F3A', 'stroke-width': 5, 'stroke-linecap': 'round' }, svg);
-      mk('line', { x1: q[0], y1: q[1], x2: q[2], y2: q[3], stroke: '#A9D98F', 'stroke-width': 2, 'stroke-linecap': 'round' }, svg);
+    /* Hülle: zwei Membranen mit Zwischenraum, leicht bohnenförmig statt einer glatten Kapsel */
+    var OUT = 'M60 212 C110 200 250 200 300 212 C335 221 344 262 342 292 C340 330 326 368 288 374 C230 383 130 383 72 374 C34 367 18 330 18 292 C18 254 28 220 60 212 Z';
+    var INN = 'M63 219 C112 208 248 208 297 219 C327 227 335 263 334 292 C333 327 320 361 286 367 C230 375 130 375 74 367 C40 360 26 327 26 292 C26 257 35 226 63 219 Z';
+    mk('path', { d: OUT, fill: '#BFDDA0', stroke: '#3F7A22', 'stroke-width': 3 }, svg);
+    mk('path', { d: INN, fill: gStr, stroke: '#5E9A38', 'stroke-width': 2 }, svg);
+    /* Ribosomen und Stroma-Körnchen */
+    var R = 7;
+    for (var i = 0; i < 70; i++) {
+      R = (R * 9301 + 49297) % 233280; var u = R / 233280; R = (R * 9301 + 49297) % 233280; var v = R / 233280;
+      var x = 40 + u * 280, y = 228 + v * 132, dx = (x - 180) / 150, dy = (y - 292) / 70;
+      if (dx * dx + dy * dy > 0.86) continue;
+      if (x > 30 && x < 76 && y > 276 && y < 318) continue; /* Calvin-Zoom: freie Stroma-Stelle */
+      mk('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: 0.9, fill: '#8DB46C', opacity: 0.8 }, svg);
+    }
+    /* DNA (Nucleoid) als feiner Faden */
+    mk('path', { d: 'M286 338 c4 -6 10 2 14 -4 s8 6 12 0 s-2 -10 -8 -8 s-10 8 -16 4', fill: 'none', stroke: '#7E9C5E', 'stroke-width': 0.9, 'stroke-linecap': 'round' }, svg);
+    /* Stroma-Thylakoide (Lamellen) verbinden die Grana, leicht geschwungen */
+    function lam(d, w) { mk('path', { d: d, fill: 'none', stroke: '#2F6E2C', 'stroke-width': w || 5, 'stroke-linecap': 'round' }, svg); mk('path', { d: d, fill: 'none', stroke: '#A9D98F', 'stroke-width': (w || 5) - 3, 'stroke-linecap': 'round' }, svg); }
+    lam('M80 296 C120 286 150 272 180 270 S262 266 326 282');
+    lam('M80 310 C130 320 190 318 232 308 S296 294 328 298');
+    lam('M106 266 C140 254 214 254 300 276', 4);
+    /* Grana: Stapel aus Thylakoid-Scheiben, unterschiedlich hoch */
+    function granum(cx, cy, n, w, rot) {
+      var g = mk('g', { transform: 'rotate(' + (rot || 0) + ' ' + cx + ' ' + cy + ')' }, svg), h = 9.5, gap = 11, y0 = cy - (n * gap) / 2;
+      mk('rect', { x: cx - w / 2 - 1.5, y: y0 - 1.5, width: w + 3, height: n * gap + 1, rx: 6, fill: '#2B5F28', opacity: 0.18 }, g);
+      for (var k = 0; k < n; k++) {
+        var y = y0 + k * gap, ww = w - (k % 2 ? 2 : 0);
+        mk('rect', { x: cx - ww / 2, y: y, width: ww, height: h, rx: h / 2, fill: gDisc, stroke: '#245A24', 'stroke-width': 1.2 }, g);
+        mk('rect', { x: cx - ww / 2 + 4, y: y + 2.6, width: ww - 8, height: 3.2, rx: 1.6, fill: '#B5E3A0', opacity: 0.85 }, g);
+        mk('circle', { cx: cx - ww / 2 + 3.2, cy: y + h / 2, r: 1.1, fill: '#1E4D1F', opacity: 0.6 }, g);
+        mk('circle', { cx: cx + ww / 2 - 3.2, cy: y + h / 2, r: 1.1, fill: '#1E4D1F', opacity: 0.6 }, g);
+      }
+    }
+    granum(92, 292, 5, 44, -3); granum(180, 286, 6, 46, 0); granum(268, 292, 5, 42, 3);
+    granum(136, 268, 3, 30, 4); granum(229, 300, 3, 30, -4); granum(314, 290, 3, 26, 6);
+    /* Stärkekörner mit Wachstumsringen, Plastoglobuli (Lipidtröpfchen) */
+    function starch(cx, cy, rx, ry, rot) {
+      var g = mk('g', { transform: 'rotate(' + rot + ' ' + cx + ' ' + cy + ')' }, svg);
+      mk('ellipse', { cx: cx, cy: cy, rx: rx, ry: ry, fill: gStarch, stroke: '#C2B17E', 'stroke-width': 1.2 }, g);
+      mk('ellipse', { cx: cx - 1, cy: cy, rx: rx * 0.62, ry: ry * 0.6, fill: 'none', stroke: '#DCCB98', 'stroke-width': 0.8 }, g);
+      mk('ellipse', { cx: cx - 1.5, cy: cy, rx: rx * 0.3, ry: ry * 0.28, fill: 'none', stroke: '#DCCB98', 'stroke-width': 0.7 }, g);
+    }
+    starch(140, 344, 15, 9, -6); starch(196, 238, 9, 5.5, 8);
+    [[62, 252, 2.8], [300, 330, 2.6], [226, 346, 2.4], [236, 240, 2.6], [122, 238, 2.2], [318, 262, 2], [96, 346, 2.2], [264, 252, 1.8]].forEach(function (p) {
+      mk('circle', { cx: p[0], cy: p[1], r: p[2], fill: '#E7C84E', stroke: '#C29A2A', 'stroke-width': 0.6 }, svg);
+      mk('circle', { cx: p[0] - p[2] * 0.35, cy: p[1] - p[2] * 0.35, r: p[2] * 0.35, fill: '#FFF3C2' }, svg);
     });
-    GR.forEach(function (x, j) {
-      var n = j === 1 ? 6 : 5;
-      for (var i = 0; i < n; i++) { var y = GY - (n * 11) / 2 + i * 11 + (j === 1 ? -6 : 0); mk('rect', { x: x - 22, y: y, width: 44, height: 9.5, rx: 4.75, fill: '#4FA046', stroke: '#2E6B2A', 'stroke-width': 1.3 }, svg); mk('rect', { x: x - 18, y: y + 3, width: 36, height: 3.5, rx: 1.75, fill: '#9BD487' }, svg); }
-    });
-    mk('ellipse', { cx: 140, cy: 344, rx: 15, ry: 9, fill: '#F7F1DE', stroke: '#C9B98A', 'stroke-width': 1.2, class: 'ov3gr' }, svg);
-    [[62, 252], [300, 330], [226, 346], [236, 240], [122, 238]].forEach(function (p) { mk('circle', { cx: p[0], cy: p[1], r: 2.6, fill: '#E7C84E', class: 'ov3gr' }, svg); });
     var world = {};
     world.lab = mk('g', { class: 'ov3w' }, svg);
     function lab(t, x, y, a, l) { if (l) mk('line', { x1: l[0], y1: l[1], x2: l[2], y2: l[3], stroke: '#5B6B76', 'stroke-width': 0.8 }, world.lab); tx(world.lab, x, y, T(t), 'ov3l', a); }
@@ -113,7 +156,7 @@
     lab('Granum', 180, 152, 'middle', [180, 155, 180, 256]);
     lab('Thylakoid', 320, 160, 'end', [282, 163, 270, 274]);
     lab('Stroma', 52, 300, 'middle');
-    lab('Stärkekorn', 140, 392, 'middle', [140, 381, 140, 354]);
+    lab('Stärkekorn', 140, 396, 'middle', [140, 385, 140, 353]);
     world.pl = mk('g', { class: 'ov3w' }, svg);
     return world;
   }
