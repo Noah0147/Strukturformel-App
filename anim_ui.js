@@ -234,7 +234,7 @@
       var th = MAC.rot * sm((1250 - w) / (1250 - wE)); if (s >= 1) th = MAC.rot;
       MAC.rw.setAttribute('transform', 'rotate(' + th.toFixed(2) + ' 180 292)');
     }
-    if (MAC) { var zd0 = box._zd; box._zd = function () { var v = typeof zd0 === 'function' ? zd0() : 500; return v >= 2600 ? v + 800 : 4800; }; MAC.D = function () { var v = zdel(); return v >= 2600 && v !== 4800 ? v : 3400; }; }
+    if (MAC) { var zd0 = box._zd; box._zd = function () { var v = typeof zd0 === 'function' ? zd0() : 500; return window.__SHORT ? v : v >= 2600 ? v + 800 : 4800; }; MAC.D = function () { var v = zdel(); return window.__SHORT || (v >= 2600 && v !== 4800) ? v : 3400; }; }
     if (cfg.glc) {
       var g = mk('g', { transform: 'translate(290 128)' }, z);
       mk('ellipse', { rx: 30, ry: 19, fill: '#D6ECFA', stroke: '#2B7BB0', 'stroke-width': 2 }, g);

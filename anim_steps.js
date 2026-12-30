@@ -999,6 +999,7 @@
   var CC = ['C₅', 'C₃', 'C₃', 'C₃', 'C₅'], CCOMP = ['ddddd', 'ddb', 'ddb', 'ddb', 'ddddd'];
   var CENZ = [_('RubisCO', 'RuBisCO'), _('Phosphoglycerat-Kinase', 'Phosphoglycerate kinase'), _('GAP-Dehydrogenase', 'GAP dehydrogenase'), _('Regeneration|(mehrere Enzyme)', 'Regeneration|(several enzymes)'), _('Phosphoribulo-|kinase', 'Phosphoribulo-|kinase')];
   PA.mountCal = function (box) {
+    var phG, PHN = [[1, 'Fixierung', '#C2410C'], [2, 'Reduktion', '#1D4ED8'], [2, 'Reduktion', '#1D4ED8'], [3, 'Regeneration', '#15803D'], [3, 'Regeneration', '#15803D']];
     var flow, nodes, arcs, pop, cd, ho, cofs, fx, tags = [], grays = [], anims = [], H = function (full) { return full ? (window.__LS ? 540 : 640) : 580; };
     var LS = false, ROT = function (p) { return p; }, LCX = 0, MXr = 0, AXL, AXR, TOP, S, YT, YB, RC, LOOP = [], NI = [], NN = 5;
     function NP0(k) { return k === 0 ? [AXL, TOP] : k <= 3 ? [AXR, TOP + (k - 1) * S] : [AXL, TOP + 2 * S]; }
@@ -1064,14 +1065,17 @@
     }
     var BC = ['#E8590C', '#B3440A', '#fff'], BP = ['#FCE7A6', '#B7791F', '#4A3300'], BE = ['#2563EB', '#1E40AF', '#fff'];
     var EN = !!(window.I18N && I18N.lang === 'en');
-    if (PA.voice && !EN) box._vo = PA.voice('calvin-de', [8.65, 10.08, 7.68, 10.06, 7.68, 8.23, 9.20, 16.85]);
+    /* Kurzfassung für Shorts (window.__SHORT): eigene, kürzere Sprechertexte, kurzer Einstieg, keine Einblendungen der App (Untertitel kommen beim Schnitt dazu) */
+    var SHORT = !!window.__SHORT;
+    if (PA.voice && !EN) box._vo = SHORT ? PA.voice('calvin-sh-de', [5.12, 8.59, 4.86, 5.17, 2.93, 6.77, 5.25, 4.10]) : PA.voice('calvin-de', [8.65, 10.08, 7.68, 10.06, 7.68, 8.23, 9.20, 16.85]);
     function von() { return !!(box._vo && box._vo.on()); }
-    box._rest = 1500; box._zd = function () { return von() ? 3000 : 500; };
+    box._rest = SHORT ? 250 : 1500; box._zd = function () { return von() ? (SHORT ? 3000 : 3000) : 500; };
+    if (SHORT) box._zms = 1500;
     /* zu „aus Kohlenstoffdioxid Zucker“ ploppen CO₂ auf, dann Zucker */
-    box._pops = function () { return !von() ? null : [{ label: 'CO₂', fill: '#E8590C', stroke: '#B3440A', ink: '#fff', w: 46, h: 24, fs: 13, k: window.__LS ? 0.55 : 1, t: [6.75, 6.95, 7.15], out: 8.0, pos: [[0.3, 0.6], [0.5, 0.66], [0.7, 0.6]] },
+    box._pops = function () { return !von() || SHORT ? null : [{ label: 'CO₂', fill: '#E8590C', stroke: '#B3440A', ink: '#fff', w: 46, h: 24, fs: 13, k: window.__LS ? 0.55 : 1, t: [6.75, 6.95, 7.15], out: 8.0, pos: [[0.3, 0.6], [0.5, 0.66], [0.7, 0.6]] },
       { label: T('Zucker'), fill: '#D6ECFA', stroke: '#2B7BB0', ink: '#17506F', w: 70, h: 26, fs: 14, k: window.__LS ? 0.55 : 1, t: [8.05], out: 9.4, pos: [[0.5, 0.52]] }]; };
-    box._cap = function () { return !von() ? null : { w: ['Was', 'passiert', 'eigentlich', 'im', 'Calvin-Zyklus?'], t: [0.03, 0.25, 0.6, 1.08, 1.24], hi: 4 }; };
-    function DT(k) { var b = k === 3 ? 4600 : 3800; return von() ? Math.max(b, Math.min(6000, box._vo.d[k + 1] * 600)) : b; }
+    box._cap = function () { return !von() || SHORT ? null : { w: ['Was', 'passiert', 'eigentlich', 'im', 'Calvin-Zyklus?'], t: [0.03, 0.25, 0.6, 1.08, 1.24], hi: 4 }; };
+    function DT(k) { var b = k === 3 ? 4600 : 3800; if (SHORT && von()) return Math.max(1800, Math.min(9000, box._vo.d[k + 1] * 1000 - 700)); return von() ? Math.max(b, Math.min(6000, box._vo.d[k + 1] * 600)) : b; }
     function T2(i) { return 450 + DT(i) + 50; }
     function travel(k) {
       stopFx();
@@ -1104,7 +1108,7 @@
       marks: { 5: '✓', 6: '→' },
       leg: function () { return '<i class="sa-dot"></i>' + T('C aus RuBP') + ' <i class="sa-dot b"></i>' + T('C aus CO₂') + '<br>' + T('Die Zahlen gelten pro 3 CO₂: Daraus entsteht netto 1 G3P.'); },
       dur: function (i) { return i >= 6 ? 11500 : i >= 5 ? 6000 : T2(i) + 1500; },
-      voDur: function (i, a) { return i >= 6 ? Math.max(11500, a + 800) : i >= 5 ? Math.max(6000, a + 600) : Math.max(T2(i) + 450, a + 450); },
+      voDur: function (i, a) { if (SHORT) return i >= 5 ? a + 350 : Math.max(T2(i) + 150, a + 300); return i >= 6 ? Math.max(11500, a + 800) : i >= 5 ? Math.max(6000, a + 600) : Math.max(T2(i) + 450, a + 450); },
       t2: function (i) { return T2(i); },
       build: function (svg, full) {
         stopFx(); nodes = []; arcs = []; cofs = []; tags = []; grays = [];
@@ -1185,6 +1189,13 @@
           cofs.push(o);
         });
         CN.forEach(function (nm, k) { var p = NP(k), o = mk('g', { transform: 'translate(' + p[0] + ' ' + p[1] + ')' }, svg), a = mk('g', { class: 'sa-n' }, o); nodeChip(a, k); nodes.push(a); });
+        /* die drei Phasen des Zyklus (Fixierung, Reduktion, Regeneration) mittig im Kreislauf */
+        /* die drei Phasen (Fixierung, Reduktion, Regeneration) als farbige Marke direkt über dem Namensfeld */
+        phG = LS ? null : [[1, 'Fixierung', '#C2410C'], [2, 'Reduktion', '#1D4ED8'], [3, 'Regeneration', '#15803D']].map(function (q) {
+          var py = (full ? 74 : 64) - 38, s2 = T('Phase {n}', { n: q[0] }).toUpperCase() + ' · ' + T(q[1]).toUpperCase(), w = s2.length * 6.9 + 26;
+          var g = mk('g', { class: 'sa-ph', transform: 'translate(180 ' + py + ')' }, root);
+          mk('rect', { x: -w / 2, y: -11, width: w, height: 22, rx: 11, fill: q[2] }, g); tx(g, 0, 4, s2, 'sa-pht'); g.style.opacity = 0; return g;
+        });
         CENZ.forEach(function (en, k) {
           var s2 = T(en), l1 = s2, l2 = '', c = -1;
           if (s2.indexOf('|') > 0) { l1 = s2.split('|')[0]; l2 = s2.split('|')[1]; } else if (s2.length > 15) { c = s2.lastIndexOf('-', 16); if (c < 5) c = s2.lastIndexOf(' ', 16); if (c > 4) { l1 = s2.slice(0, c + 1); l2 = s2.slice(c + 1); if (l1.slice(-1) === ' ') l1 = l1.slice(0, -1); } }
@@ -1214,6 +1225,7 @@
       },
       apply: function (i, ph) {
         var bil = i >= 5;
+        if (phG) { var q = PHN[i]; phG.forEach(function (g, k) { g.style.opacity = q && q[0] === k + 1 ? 1 : 0; }); }
         cd.set(bil, i >= 6 ? 2 : ph); ho.set(i >= 6);
         if (box._lsov) box._lsov.bg.style.opacity = i >= 6 || (i === 5 && ph >= 1) ? 1 : 0;
         if (LS && i >= 6) { cd.undim(); cd.style.transition = 'opacity .4s .9s'; cd.style.opacity = 0.4; } else if (i >= 6) cd.dim(); else cd.undim();

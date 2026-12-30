@@ -892,3 +892,5 @@ body.rec .pa.pa-full { padding: 0 !important; }
 
 .etc-ov { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
 .pa-capl { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+.sa-ph { transition: opacity .45s ease; }
+.sa-pht { font: 800 11.5px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-anchor: middle; fill: #fff; letter-spacing: .04em; }
