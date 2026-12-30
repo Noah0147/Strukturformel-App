@@ -1067,10 +1067,10 @@
     var EN = !!(window.I18N && I18N.lang === 'en');
     /* Kurzfassung für Shorts (window.__SHORT): eigene, kürzere Sprechertexte, kurzer Einstieg, keine Einblendungen der App (Untertitel kommen beim Schnitt dazu) */
     var SHORT = !!window.__SHORT;
-    if (PA.voice && !EN) box._vo = SHORT ? PA.voice('calvin-sh-de', [5.12, 8.59, 4.86, 5.17, 2.93, 6.77, 5.25, 4.10]) : PA.voice('calvin-de', [8.65, 10.08, 7.68, 10.06, 7.68, 8.23, 9.20, 16.85]);
+    if (PA.voice && !EN) box._vo = SHORT ? PA.voice('calvin-sh-de', [5.69, 9.59, 5.43, 5.75, 3.27, 7.55, 5.88, 4.57]) : PA.voice('calvin-de', [8.65, 10.08, 7.68, 10.06, 7.68, 8.23, 9.20, 16.85]);
     function von() { return !!(box._vo && box._vo.on()); }
-    box._rest = SHORT ? 250 : 1500; box._zd = function () { return von() ? (SHORT ? 3000 : 3000) : 500; };
-    if (SHORT) box._zms = 1500;
+    box._rest = SHORT ? 250 : 1500; box._zd = function () { return von() ? (SHORT ? 3600 : 3000) : 500; };
+    if (SHORT) box._zms = 1700;
     /* zu „aus Kohlenstoffdioxid Zucker“ ploppen CO₂ auf, dann Zucker */
     box._pops = function () { return !von() || SHORT ? null : [{ label: 'CO₂', fill: '#E8590C', stroke: '#B3440A', ink: '#fff', w: 46, h: 24, fs: 13, k: window.__LS ? 0.55 : 1, t: [6.75, 6.95, 7.15], out: 8.0, pos: [[0.3, 0.6], [0.5, 0.66], [0.7, 0.6]] },
       { label: T('Zucker'), fill: '#D6ECFA', stroke: '#2B7BB0', ink: '#17506F', w: 70, h: 26, fs: 14, k: window.__LS ? 0.55 : 1, t: [8.05], out: 9.4, pos: [[0.5, 0.52]] }]; };
@@ -1108,8 +1108,8 @@
       marks: { 5: '✓', 6: '→' },
       leg: function () { return '<i class="sa-dot"></i>' + T('C aus RuBP') + ' <i class="sa-dot b"></i>' + T('C aus CO₂') + '<br>' + T('Die Zahlen gelten pro 3 CO₂: Daraus entsteht netto 1 G3P.'); },
       dur: function (i) { return i >= 6 ? 11500 : i >= 5 ? 6000 : T2(i) + 1500; },
-      voDur: function (i, a) { if (SHORT) return i >= 5 ? a + 350 : Math.max(T2(i) + 150, a + 300); return i >= 6 ? Math.max(11500, a + 800) : i >= 5 ? Math.max(6000, a + 600) : Math.max(T2(i) + 450, a + 450); },
-      t2: function (i) { return T2(i); },
+      voDur: function (i, a) { if (SHORT) return i >= 6 ? a + 350 : i === 5 ? Math.max(a + 700, 4600) : Math.max(T2(i) + 150, a + 300); return i >= 6 ? Math.max(11500, a + 800) : i >= 5 ? Math.max(6000, a + 600) : Math.max(T2(i) + 450, a + 450); },
+      t2: function (i) { return SHORT && i >= 5 ? 1500 : T2(i); }, /* Kurzfassung: Bilanzkarte baut sich zügig auf, damit die Produkte sichtbar sind, solange der Satz läuft */
       build: function (svg, full) {
         stopFx(); nodes = []; arcs = []; cofs = []; tags = []; grays = [];
         LS = !!(full && window.__LS);
@@ -1192,7 +1192,7 @@
         /* die drei Phasen des Zyklus (Fixierung, Reduktion, Regeneration) mittig im Kreislauf */
         /* die drei Phasen (Fixierung, Reduktion, Regeneration) als farbige Marke direkt über dem Namensfeld */
         phG = LS ? null : [[1, 'Fixierung', '#C2410C'], [2, 'Reduktion', '#1D4ED8'], [3, 'Regeneration', '#15803D']].map(function (q) {
-          var py = (full ? 74 : 64) - 38, s2 = T('Phase {n}', { n: q[0] }).toUpperCase() + ' · ' + T(q[1]).toUpperCase(), w = s2.length * 6.9 + 26;
+          var py = (full ? 74 : 64) - 38, s2 = T('Phase {n}', { n: q[0] }).toUpperCase() + '  ' + T(q[1]).toUpperCase(), w = s2.length * 6.9 + 22;
           var g = mk('g', { class: 'sa-ph', transform: 'translate(180 ' + py + ')' }, root);
           mk('rect', { x: -w / 2, y: -11, width: w, height: 22, rx: 11, fill: q[2] }, g); tx(g, 0, 4, s2, 'sa-pht'); g.style.opacity = 0; return g;
         });

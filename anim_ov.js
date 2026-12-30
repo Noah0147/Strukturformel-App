@@ -124,7 +124,6 @@
     /* Grana: Stapel aus Thylakoid-Scheiben, unterschiedlich hoch */
     function granum(cx, cy, n, w, rot) {
       var g = mk('g', { transform: 'rotate(' + (rot || 0) + ' ' + cx + ' ' + cy + ')' }, svg), h = 9.5, gap = 11, y0 = cy - (n * gap) / 2;
-      mk('rect', { x: cx - w / 2 - 1.5, y: y0 - 1.5, width: w + 3, height: n * gap + 1, rx: 6, fill: '#2B5F28', opacity: 0.18 }, g);
       for (var k = 0; k < n; k++) {
         var y = y0 + k * gap, ww = w - (k % 2 ? 2 : 0);
         mk('rect', { x: cx - ww / 2, y: y, width: ww, height: h, rx: h / 2, fill: gDisc, stroke: '#245A24', 'stroke-width': 1.2 }, g);
