@@ -206,24 +206,35 @@
       root = MAC.dw;
     }
     var wl = (cfg.world === 'chl' && PA.chlWorld ? PA.chlWorld : PA.ovWorld)(root);
-    if (MAC) { var bgr = MAC.dw.querySelector('rect[width="1160"]'); if (bgr) bgr.style.display = 'none'; }
+    if (MAC) {
+      var bgr = MAC.dw.querySelector('rect[width="1160"]'); if (bgr) bgr.style.display = 'none';
+      /* Name über dem gezeichneten Chloroplasten, solange die Kamera ihn ganz zeigt */
+      MAC.lab = mk('text', { x: 180, y: 192, 'text-anchor': 'middle', class: 'pa-chl' }, MAC.dw); MAC.lab.textContent = T('Chloroplast'); MAC.lab.style.opacity = 0;
+    }
     function sm(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
     /* s = 0 … 1: Blatt (langsam näher) → Zellen → Chloroplast; danach steht die Kamera genau auf C0 */
     function macro(s) {
       var wE = C0[2], Ws = Math.min(3750, 6500 * A), w;
-      if (s < 0.5) { var u = s / 0.5; w = Ws * (1 - 0.25 * u * (2 - u)); }
-      else { var q = ease((s - 0.5) / 0.5), wa = 0.75 * Ws; w = Math.exp(Math.log(wa) + (Math.log(wE) - Math.log(wa)) * q); }
+      /* Stützpunkte (Zeit → Bildbreite, logarithmisch): Blatt kurz, dann ruhig durch die Zellen, damit man die echten Chloroplasten erkennt */
+      var K = [[0, Ws], [0.24, 0.8 * Ws], [0.36, Math.min(0.48 * Ws, 1850)], [0.66, Math.min(0.32 * Ws, 1180)], [1, wE]], j = 0;
+      while (j < K.length - 2 && s > K[j + 1][0]) j++;
+      var u = Math.max(0, Math.min(1, (s - K[j][0]) / (K[j + 1][0] - K[j][0]))), la = Math.log(K[j][1]), lb = Math.log(K[j + 1][1]);
+      /* Steigungen an den Stützpunkten (Mittelwert der Nachbarn), am Ende 0: die Fahrt läuft weich, ohne Ruck an den Punkten */
+      function sl(i) { if (i === 0 || i === K.length - 1) return 0; var d0 = (Math.log(K[i][1]) - Math.log(K[i - 1][1])) / (K[i][0] - K[i - 1][0]), d1 = (Math.log(K[i + 1][1]) - Math.log(K[i][1])) / (K[i + 1][0] - K[i][0]); return (d0 + d1) / 2; }
+      var h = K[j + 1][0] - K[j][0], m0 = sl(j) * h, m1 = sl(j + 1) * h, u2 = u * u, u3 = u2 * u;
+      w = Math.exp((2 * u3 - 3 * u2 + 1) * la + (u3 - 2 * u2 + u) * m0 + (-2 * u3 + 3 * u2) * lb + (u3 - u2) * m1);
       if (s >= 1) w = wE;
       var f = Ws > wE ? (w - wE) / (Ws - wE) : 0, ce = [C0[0] + C0[2] / 2, C0[1] + C0[3] / 2];
       var cx = ce[0] + (MAC.Cs[0] - ce[0]) * f, cy = ce[1] + (MAC.Cs[1] - ce[1]) * f;
       setVB(cam(cx, cy, w));
-      MAC.leaf.style.opacity = (1 - sm((0.66 * Ws - w) / (0.16 * Ws))).toFixed(3);
-      MAC.dw.style.opacity = sm((1500 - w) / 600).toFixed(3); MAC.bg.style.opacity = sm((1250 - w) / 550).toFixed(3);
+      MAC.leaf.style.opacity = (1 - sm((0.64 * Ws - w) / (0.14 * Ws))).toFixed(3);
+      MAC.dw.style.opacity = sm((1080 - w) / 420).toFixed(3); MAC.bg.style.opacity = sm((900 - w) / 380).toFixed(3);
+      if (MAC.lab) MAC.lab.style.transition = 'none', MAC.lab.style.opacity = wl.lab.classList.contains('on') ? 0 : sm((720 - w) / 260).toFixed(3);
       MAC.cells.style.opacity = s >= 1 ? 0 : 1;
-      var th = MAC.rot * sm((1700 - w) / (1700 - wE)); if (s >= 1) th = MAC.rot;
+      var th = MAC.rot * sm((1250 - w) / (1250 - wE)); if (s >= 1) th = MAC.rot;
       MAC.rw.setAttribute('transform', 'rotate(' + th.toFixed(2) + ' 180 292)');
     }
-    if (MAC) { var zd0 = box._zd; box._zd = function () { var v = typeof zd0 === 'function' ? zd0() : 500; return v >= 2600 ? v : 4200; }; MAC.D = function () { var v = zdel(); return v >= 2600 && v !== 4200 ? v : 2600; }; }
+    if (MAC) { var zd0 = box._zd; box._zd = function () { var v = typeof zd0 === 'function' ? zd0() : 500; return v >= 2600 ? v + 800 : 4800; }; MAC.D = function () { var v = zdel(); return v >= 2600 && v !== 4800 ? v : 3400; }; }
     if (cfg.glc) {
       var g = mk('g', { transform: 'translate(290 128)' }, z);
       mk('ellipse', { rx: 30, ry: 19, fill: '#D6ECFA', stroke: '#2B7BB0', 'stroke-width': 2 }, g);
@@ -336,7 +347,7 @@
           if (ts < t0) { raf = requestAnimationFrame(fr); return; }
           macro(1);
         }
-        if (!go && ts >= t0) { go = true; wl.lab.classList.remove('on'); z.classList.add('zoomed'); }
+        if (!go && ts >= t0) { go = true; wl.lab.classList.remove('on'); z.classList.add('zoomed'); if (MAC && MAC.lab) { MAC.lab.style.transition = 'opacity .5s'; MAC.lab.style.opacity = 0; } }
         var k = Math.max(0, Math.min(1, (ts - t0) / ms)), q = ease(k), v = [], j;
         for (j = 0; j < 4; j++) v[j] = C0[j] + (C1[j] - C0[j]) * q;
         setVB(v);
