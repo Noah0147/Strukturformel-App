@@ -417,7 +417,7 @@
         if (tt >= w[1] && tt < w[1] + 0.8) fl = [w[4], w[5], (tt - w[1]) / 0.8];
       });
       if (fl) { S.flash.setAttribute('cx', fl[0]); S.flash.setAttribute('cy', fl[1]); S.flash.setAttribute('r', 12 + 34 * fl[2]); S.flash.setAttribute('opacity', (0.85 * (1 - fl[2])).toFixed(2)); } else S.flash.setAttribute('opacity', 0);
-      setC(S.p680, (tt >= 1.7 && tt < 1.95) || (tt >= 2.5 && tt < 2.75) ? 'P680*' : (tt >= 1.95 && tt < 6.9 ? 'P680^+' : 'P680'));
+      setC(S.p680, (tt >= 1.7 && tt < 1.95) || (tt >= 2.5 && tt < 2.75) ? 'P680*' : (tt >= 1.95 && tt < 6.4 ? 'P680^+' : 'P680'));
       setC(S.p700, (tt >= 15.8 && tt < 16.3) || (tt >= 20.2 && tt < 20.7) ? 'P700*' : 'P700');
 
       /* Wasserspaltung: H2O wackelt kurz, zerplatzt, die Produkte poppen in verschiedene Richtungen heraus */
@@ -425,7 +425,7 @@
       put(S.water, track(tt, [[3.4, 60, 108, 0], [3.7, 60, 108, 1], [4.7, 95, 192, 1], [5.0, 95, 192, 1], [5.06, 95, 192, 0]]).map(function (v, k) { return k === 0 ? v + wob : v; }));
       put(S.o2, track(tt, [[5.0, 95, 192, 0], [5.05, 95, 192, 1], [5.3, 72, 170, 1], [5.8, 42, 150, 1], [6.6, 42, 150, 1], [7.4, 26, 104, 0]]), pop(tt, 5.0));
       put(S.we[0], track(tt, [[5.0, 95, 192, 0], [5.05, 95, 192, 1], [5.35, 80, 214, 1], [5.9, 62, 236, 1], [6.2, 62, 236, 1], [6.35, 62, 236, 0]]), pop(tt, 5.0));
-      put(S.we[1], track(tt, [[5.3, 95, 192, 0], [5.35, 95, 192, 1], [5.65, 110, 214, 1], [6.2, 128, 236, 1], [6.8, 128, 236, 1], [6.95, 128, 236, 0]]), pop(tt, 5.3));
+      put(S.we[1], track(tt, [[5.3, 95, 192, 0], [5.35, 95, 192, 1], [5.65, 110, 214, 1], [6.1, 124, 234, 1], [6.25, 124, 234, 1], [6.38, 124, 234, 0]]), pop(tt, 5.3));
 
       /* Träger */
       PQ = track(tt, PQK); var red = tt >= 8.2 && tt < 12.5;
@@ -1405,7 +1405,7 @@
         if (tt >= w[1] && tt < w[1] + 0.8) fl = [w[4], w[5], (tt - w[1]) / 0.8];
       });
       if (fl) { S.flash.setAttribute('cx', fl[0]); S.flash.setAttribute('cy', fl[1]); S.flash.setAttribute('r', 12 + 34 * fl[2]); S.flash.setAttribute('opacity', (0.85 * (1 - fl[2])).toFixed(2)); } else S.flash.setAttribute('opacity', 0);
-      setC(S.p680, (tt >= 1.7 && tt < 1.95) || (tt >= 2.5 && tt < 2.75) ? 'P680*' : (tt >= 1.95 && tt < 6.9 ? 'P680^+' : 'P680'));
+      setC(S.p680, (tt >= 1.7 && tt < 1.95) || (tt >= 2.5 && tt < 2.75) ? 'P680*' : (tt >= 1.95 && tt < 6.4 ? 'P680^+' : 'P680'));
       setC(S.p700, (tt >= 15.8 && tt < 16.3) || (tt >= 20.2 && tt < 20.7) ? 'P700*' : 'P700');
 
       /* Wasserspaltung: H2O wackelt kurz, zerplatzt, die Produkte poppen in verschiedene Richtungen heraus */
@@ -1417,8 +1417,8 @@
       var fb = seg(tt, 5.0, 5.45); S.oecF.setAttribute('r', (10 + 26 * fb).toFixed(1)); S.oecF.setAttribute('opacity', (tt >= 5.0 && tt < 5.45 ? 0.9 * (1 - fb) : 0).toFixed(2));
       S.oec.setAttribute('transform', 'translate(95 218) scale(' + (1 + 0.06 * gl).toFixed(3) + ') translate(-95 -218)');
       put(S.o2, track(tt, [[5.0, 95, 192, 0], [5.05, 95, 192, 1], [5.3, 72, 170, 1], [5.8, 42, 150, 1], [6.6, 42, 150, 1], [7.4, 26, 104, 0]]), pop(tt, 5.0));
-      put(S.we[0], track(tt, [[5.0, 92, 214, 0], [5.05, 92, 214, 1], [5.35, 80, 226, 1], [5.9, 62, 240, 1], [6.2, 62, 240, 1], [6.35, 62, 240, 0]]), pop(tt, 5.0));
-      put(S.we[1], track(tt, [[5.3, 98, 214, 0], [5.35, 98, 214, 1], [5.65, 110, 226, 1], [6.2, 128, 240, 1], [6.8, 128, 240, 1], [6.95, 128, 240, 0]]), pop(tt, 5.3));
+      put(S.we[0], track(tt, [[5.0, 92, 214, 0], [5.05, 92, 214, 1], [5.35, 80, 226, 1], [5.8, 72, 244, 1], [6.15, 90, 256, 1], [6.38, 90, 256, 0]]), pop(tt, 5.0));
+      put(S.we[1], track(tt, [[5.3, 98, 214, 0], [5.35, 98, 214, 1], [5.65, 110, 226, 1], [5.9, 118, 244, 1], [6.15, 100, 256, 1], [6.38, 100, 256, 0]]), pop(tt, 5.3));
 
       /* Träger */
       PQ = track(tt, PQK); var red = tt >= 8.2 && tt < 12.5;

@@ -962,7 +962,8 @@
     var defs = mk('defs', {}, g), cp = mk('clipPath', { id: id }, defs); mk('rect', { x: 10, y: y0, width: 340, height: y1 - y0, rx: 18 }, cp);
     var sc = 340 / 300, ox = 10 - 30 * sc, oy = (y0 + 44 + y1) / 2 - 262 * sc;
     var scene = mk('g', { 'clip-path': 'url(#' + id + ')' }, g); scene.style.opacity = 0; scene.style.transition = 'opacity .6s ease';
-    var Wd = mk('g', { transform: 'translate(' + ox + ' ' + oy + ') scale(' + sc + ')' }, scene);
+    var zg = mk('g', {}, scene); zg.style.transformBox = 'view-box'; zg.style.transformOrigin = (10 + 170) + 'px ' + ((y0 + y1) / 2) + 'px';
+    var Wd = mk('g', { transform: 'translate(' + ox + ' ' + oy + ') scale(' + sc + ')' }, zg);
     if (PA.chlWorld) { var wd = PA.chlWorld(Wd); wd.lab.style.display = 'none'; }
     var frm = mk('rect', { x: 10, y: y0, width: 340, height: y1 - y0, rx: 18, fill: 'none', class: 'sa-hof' }, g); frm.style.opacity = 0;
     var ttl = tx(g, 180, y0 + 30, T('Wie geht es weiter?'), 'sa-ct'); ttl.style.opacity = 0; ttl.style.transition = 'opacity .5s ease';
@@ -981,6 +982,8 @@
     g.set = function (on) {
       if (on === was) return; was = on;
       stop(); scene.style.opacity = on ? 1 : 0; ttl.style.opacity = on ? 1 : 0; frm.style.opacity = on ? 1 : 0;
+      /* ruhige Kamerafahrt, damit das Bild nicht stehen bleibt */
+      if (on && zg.animate) an2.push(zg.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.05)' }], { duration: 14000, easing: 'ease-in-out', fill: 'forwards' }));
       items.forEach(function (it) { it[0].style.opacity = 0; if (on && it[0].animate) an2.push(it[0].animate([{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1)' }], { delay: it[1], duration: 450, easing: 'cubic-bezier(.3,1.3,.5,1)', fill: 'forwards' })); });
       fl.forEach(function (f) {
         f.el.style.opacity = 0; if (!on || !f.el.animate) return;
