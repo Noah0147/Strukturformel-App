@@ -186,7 +186,7 @@
       var vb = (asvg.getAttribute('viewBox') || '0 0 720 592').split(/\s+/).map(Number); A = vb[2] / vb[3];
       C0 = A >= 1 ? cam(180, 262, 384) : cam(180, 250, 372); C1 = cam(cfg.cx, cfg.cy, cfg.w * (A < 0.7 ? 0.86 : 1));
       /* Querformat (Langvideo): ganze Zelle mit Platz für die Frage oben; Ziel mittig, dort steht das Namensfeld der Szene */
-      if (window.__LS && A > 1.5) { C0 = cam(180, 226, 580); if (cfg.ls) C1 = cam(cfg.ls[0], cfg.ls[1], cfg.ls[2]); }
+      if (window.__LS && A > 1.5) { C0 = cam(180, cfg.world === 'chl' ? 256 : 226, 580); if (cfg.ls) C1 = cam(cfg.ls[0], cfg.ls[1], cfg.ls[2]); }
     }
     cams();
     /* Überlagerte Welt-Zeichnung */

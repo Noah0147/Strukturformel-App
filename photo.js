@@ -1253,8 +1253,8 @@
         : { vo: LVO_EN, zd: 3650, cap: [0.03, 0.16, 0.67, 1.08, 1.18, 1.31, 1.5, 1.98, 2.08], w: ['What', 'actually', 'happens', 'in', 'the', 'light', 'reactions', 'of', 'photosynthesis?'], atp: [8.86, 9.07, 9.28], atpO: 10.6, nad: [9.9, 10.11], nadO: 10.7 };
       box._vo = PA.voice(DE ? 'lr-de' : 'lr-en', LV.vo);
       box._zd = function () { return box._vo.on() ? LV.zd : 500; };
-      box._pops = function () { return !box._vo.on() ? null : [{ label: 'ATP', fill: '#F2B01E', stroke: '#B7791F', ink: '#3A2900', w: 50, h: 24, fs: 13, k: window.__LS ? 0.55 : 1, t: LV.atp, out: LV.atpO, pos: [[0.3, 0.62], [0.5, 0.68], [0.7, 0.62]] },
-        { label: 'NADPH', fill: '#1F9D55', stroke: '#157A41', ink: '#fff', w: 66, h: 24, fs: 13, k: window.__LS ? 0.55 : 1, t: LV.nad, out: LV.nadO, pos: [[0.42, 0.84], [0.66, 0.84]] }]; };
+      box._pops = function () { return !box._vo.on() ? null : [{ label: 'ATP', fill: '#F2B01E', stroke: '#B7791F', ink: '#3A2900', w: 50, h: 24, fs: 13, k: window.__LS ? 0.55 : 1, t: LV.atp, out: LV.atpO, pos: window.__LS ? [[0.2, 0.72], [0.32, 0.76], [0.44, 0.72]] : [[0.3, 0.62], [0.5, 0.68], [0.7, 0.62]] },
+        { label: 'NADPH', fill: '#1F9D55', stroke: '#157A41', ink: '#fff', w: 66, h: 24, fs: 13, k: window.__LS ? 0.55 : 1, t: LV.nad, out: LV.nadO, pos: window.__LS ? [[0.26, 0.87], [0.42, 0.87]] : [[0.42, 0.84], [0.66, 0.84]] }]; };
       box._cap = function () { return !box._vo.on() ? null : { w: LV.w, t: LV.cap, hi: 5 }; };
       box._lead = 1100;
     }

@@ -973,6 +973,7 @@
     function tg(t, p) { var q = mk('g', { class: 'sa-hot' }, top), s2 = T(t), w = s2.length * 5.9 + 14, c = S(p); mk('rect', { x: c[0] - w / 2, y: c[1] - 10, width: w, height: 20, rx: 10, fill: '#fff', stroke: '#0F6E64', 'stroke-width': 1.4 }, q); tx(q, c[0], c[1] + 3.5, s2, 'ov3t'); return q; }
     SP.lab.forEach(function (l) { pop(lbl(l[0], l[1], l[3]), l[2]); });
     SP.tag.forEach(function (l) { pop(tg(l[0], l[1]), l[2]); });
+    (SP.img || []).forEach(function (l) { var c = S(l[1]), w = l[3], q = mk('g', {}, top), im = mk('image', { href: l[0], x: c[0] - w / 2, y: c[1] - w / 2, width: w, height: w, preserveAspectRatio: 'xMidYMid meet' }, q); q.style.transformBox = 'fill-box'; q.style.transformOrigin = 'center'; pop(q, l[2]); });
     var FL = SP.fl; /* Flüge in Weltkoordinaten: [Ausgangskapsel, Ziel, Start ms] */
     var fl = FL.map(function (f) { var o = cd.outs[f[0]], w = mk('g', {}, top); w.appendChild(o.a.querySelector('g').cloneNode(true)); w.style.opacity = 0; return { el: w, from: [o.x, o.y], to: S(f[1]), t: f[2], stay: !!f[3] }; });
     function stop() { an2.forEach(function (a) { try { a.cancel(); } catch (e) {} }); an2 = []; }
@@ -1022,7 +1023,10 @@
       for (i = i0; i <= i1; i++) out.push(LOOP[i % LOOP.length]);
       if (!cut) return out;
       var L = 0, acc = [0]; for (i = 1; i < out.length; i++) { L += Math.hypot(out[i][0] - out[i - 1][0], out[i][1] - out[i - 1][1]); acc.push(L); }
-      return out.filter(function (q, i) { return acc[i] >= cut && acc[i] <= L - cut; });
+      /* Abstand zum Kästchen: waagerecht halbe Breite, senkrecht halbe Höhe, plus Luft für die Pfeilspitze */
+      function cw(n, a, b) { var hw = Math.round(Math.max(CN[n].length * 6.3 + 18, 58)) / 2, dx = Math.abs(b[0] - a[0]), dy = Math.abs(b[1] - a[1]); return (dx > dy ? hw : 17) + 9; }
+      var m = Math.min(6, out.length - 1), c0 = cut === true ? cw(k, out[0], out[m]) : cut, c1 = cut === true ? cw((k + 1) % NN, out[out.length - 1 - m], out[out.length - 1]) : cut;
+      return out.filter(function (q, i) { return acc[i] >= c0 && acc[i] <= L - c1; });
     }
     function along(pts, f) {
       var L = [0], i; for (i = 1; i < pts.length; i++) L.push(L[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
@@ -1093,7 +1097,7 @@
       if (k === 2) { onArc(c, 0.05, 0.5, 'e⁻', BE, a0, a1); onArc(c, 0.05, 0.5, 'e⁻', BE, a0 + 0.05 * D, a1); draw(c, a0, b0 + b1); }
       if (k === 3) draw(c, 0.35 * D, 0.75 * D);
     }
-    var CALHO = { lab: [['Cytosol', [110, 176], 700], ['Stroma', [236, 354], 700], ['Stärke', [140, 368], 10200, 'sa-hl2'], ['Saccharose', [250, 160], 13600, 'sa-hl2']],
+    var CALHO = { lab: [['Cytosol', [110, 176], 700], ['Stroma', [236, 354], 700], ['Stärke', [140, 368], 10200, 'sa-hl2']], img: [['img/sugar.webp', [250, 158], 13600, 40]],
       tag: [['Lichtreaktion', [180, 226], 3500]], fl: [[1, [180, 262], 1400], [3, [92, 262], 1600], [2, [268, 262], 1800], [0, [140, 344], 8000], [0, [250, 186], 11800]] };
     function calHo(svg, cd) { return chlHo(svg, cd, CALHO); }
     engine(box, {
@@ -1122,7 +1126,7 @@
         flow = mk('g', {}, root); svg = flow;
         var k;
         for (k = 0; k < NN; k++) {
-          var pp = seg(k, 21), d0 = 'M' + pp.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' L');
+          var pp = seg(k, true), d0 = 'M' + pp.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' L');
           var gl = mk('path', { d: d0, fill: 'none', class: 'sa-ar sa-tg' }, svg);
           var e1 = pp[pp.length - 1], e0 = pp[pp.length - 3], an2 = Math.atan2(e1[1] - e0[1], e1[0] - e0[0]) * 180 / Math.PI;
           grays.push([gl, mk('path', { d: 'M-7 -5 L0 0 L-7 5', transform: 'translate(' + e1[0].toFixed(1) + ' ' + e1[1].toFixed(1) + ') rotate(' + an2.toFixed(1) + ')', fill: 'none', class: 'sa-ar sa-tg' }, svg)]);
@@ -1185,13 +1189,19 @@
           else if (k === 3) o = tcof('B', MX, YB, -1, null, c.o);
           else o = tcof('L', AXL, TOP + S, -1, c.i, c.o);
           if (c.x) { var gx = mk('g', { transform: 'translate(' + o.po[0].toFixed(1) + ' ' + (o.po[1] + (LS ? -24 : 24)).toFixed(1) + ')' }, o.g), m = mk('g', { class: 'sa-co' }, gx); mini(m, T(c.x[0]), c.x[1]); o.ex.push(m); }
-          if (k === 3) { var lab = LS ? tx(o.g, o.po[0], o.po[1] + 34, T('→ Zucker'), 'sa-hol') : tx(o.g, MX, YB + 70, T('→ Zucker'), 'sa-hol'); o.ex.push(lab); }
+          if (k === 3) { var lx = LS ? o.po[0] - 8 : MX - 26, ly = LS ? o.po[1] + 34 : YB + 70, lab = tx(o.g, lx, ly, T('→ Zucker'), 'sa-hol'), zi = mk('image', { href: 'img/sugar.webp', x: lx + 46, y: ly - 33, width: 46, height: 46, preserveAspectRatio: 'xMidYMid meet' }, o.g); o.ex.push(lab); o.ex.push(zi); }
           cofs.push(o);
         });
         CN.forEach(function (nm, k) { var p = NP(k), o = mk('g', { transform: 'translate(' + p[0] + ' ' + p[1] + ')' }, svg), a = mk('g', { class: 'sa-n' }, o); nodeChip(a, k); nodes.push(a); });
         /* die drei Phasen des Zyklus (Fixierung, Reduktion, Regeneration) mittig im Kreislauf */
         /* die drei Phasen (Fixierung, Reduktion, Regeneration) als farbige Marke direkt über dem Namensfeld */
-        phG = LS ? null : [[1, 'Fixierung', '#C2410C'], [2, 'Reduktion', '#1D4ED8'], [3, 'Regeneration', '#15803D']].map(function (q) {
+        if (LS) {
+          phG = [[1, 'Fixierung', '#C2410C', [128, 372]], [2, 'Reduktion', '#1D4ED8', [480, 118]], [3, 'Regeneration', '#15803D', [480, 494]]].map(function (q) {
+            var s2 = q[0] + '  ' + T(q[1]).toUpperCase(), w = s2.length * 7.6 + 26, g = mk('g', { class: 'sa-ph', transform: 'translate(' + q[3][0] + ' ' + q[3][1] + ')' }, root);
+            mk('rect', { x: -w / 2, y: -13, width: w, height: 26, rx: 13, fill: q[2] }, g); var tt = tx(g, 0, 5, s2, 'sa-pht'); tt.style.fontSize = '13px'; g.style.transition = 'opacity .5s ease'; g._ls = true; return g;
+          });
+        } else
+        phG = [[1, 'Fixierung', '#C2410C'], [2, 'Reduktion', '#1D4ED8'], [3, 'Regeneration', '#15803D']].map(function (q) {
           var py = (full ? 74 : 64) - 38, s2 = T('Phase {n}', { n: q[0] }).toUpperCase() + '  ' + T(q[1]).toUpperCase(), w = s2.length * 6.9 + 22;
           var g = mk('g', { class: 'sa-ph', transform: 'translate(180 ' + py + ')' }, root);
           mk('rect', { x: -w / 2, y: -11, width: w, height: 22, rx: 11, fill: q[2] }, g); tx(g, 0, 4, s2, 'sa-pht'); g.style.opacity = 0; return g;
@@ -1225,7 +1235,7 @@
       },
       apply: function (i, ph) {
         var bil = i >= 5;
-        if (phG) { var q = PHN[i]; phG.forEach(function (g, k) { g.style.opacity = q && q[0] === k + 1 ? 1 : 0; }); }
+        if (phG) { var q = PHN[i]; phG.forEach(function (g, k) { g.style.opacity = g._ls ? (bil ? 0 : !q || (i === 0 && ph === 0) ? 1 : q[0] === k + 1 ? 1 : 0.4) : q && q[0] === k + 1 ? 1 : 0; }); }
         cd.set(bil, i >= 6 ? 2 : ph); ho.set(i >= 6);
         if (box._lsov) box._lsov.bg.style.opacity = i >= 6 || (i === 5 && ph >= 1) ? 1 : 0;
         if (LS && i >= 6) { cd.undim(); cd.style.transition = 'opacity .4s .9s'; cd.style.opacity = 0.4; } else if (i >= 6) cd.dim(); else cd.undim();
