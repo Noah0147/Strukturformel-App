@@ -390,7 +390,7 @@
     };
   }
 
-  ['mount', 'mountCalvin', 'mountOv'].forEach(function (n) { wrap(n, n === 'mountOv' ? 'ov-play' : 'pa-play'); });
+  ['mount', 'mountCalvin', 'mountOv', 'mountBo'].forEach(function (n) { wrap(n, n === 'mountOv' ? 'ov-play' : 'pa-play'); });
   Object.keys(INTRO).forEach(function (n) {
     var orig = PA[n]; if (!orig) return;
     PA[n] = function (box, cb) {

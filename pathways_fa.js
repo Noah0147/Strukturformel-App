@@ -6,7 +6,7 @@
     hyd: { n: 'L-3-Hydroxyacyl-CoA', m: 'hydroxyacylcoa' }, keto: { n: '3-Ketoacyl-CoA', m: 'ketoacylcoa' }, acoa: { n: 'Acetyl-CoA', m: 'acetylcoa' }
   };
   var bo = {
-    id: 'betaoxidation', type: 'steps', name: 'β-Oxidation', sub: 'Mitochondrienmatrix · Fettsäure → Acetyl-CoA',
+    id: 'betaoxidation', type: 'steps', anim: 'bo', name: 'β-Oxidation', sub: 'Mitochondrienmatrix · Fettsäure → Acetyl-CoA',
     intro: 'Die β-Oxidation baut Fettsäuren in der Mitochondrienmatrix schrittweise zu Acetyl-CoA ab. Pro Durchlauf entstehen FADH₂, NADH und ein Acetyl-CoA, die Fettsäure wird dabei um zwei C-Atome kürzer. Vorher wird die Fettsäure im Cytosol zu Acyl-CoA aktiviert (Schritt 1) und über Carnitin in die Matrix gebracht. Das Acetyl-CoA geht in den Citratzyklus, FADH₂ und NADH in die Atmungskette. Tipp: Tippe auf ein Zwischenprodukt oder ein Enzym-Sechseck.',
     mets: M, start: ['fa'],
     steps: [
